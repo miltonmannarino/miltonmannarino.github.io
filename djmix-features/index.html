@@ -160,16 +160,57 @@ const AREAS = {
 const AREA_ORDER = ['pro', 'ui', 'automix', 'analysis', 'library', 'engine', 'platform', 'tooling'];
 
 const CHECKS = {
-  ranAt: '2026-10-30 23:36 (session 62fae4bc, at 060a4c9)',
+  ranAt: '2026-11-29 (session 2b05fa23, at f652c81)',
   rows: [
     ['npx tsc --noEmit', 'ok', '0 errors'],
-    ['npm test (vitest)', 'ok', '245 / 245 tests pass, 29 files (offlineMix.test.ts, flaky under load earlier today, passed)'],
-    ['npm run test:live (Playwright, ~2.5 min)', 'ok', '1 passed in 2.4 min: transition 1 a 32-bar loop mix (intro played 3×, deck jumped back 15.0 s twice), transition 2 a 16-bar blend; stopped decks at −120 dBFS, fades monotone (worst rise −1.5 dB / −2.1 dB), longest master gap 0.00 s over 140 s. Run it with NODE_ENV unset: with NODE_ENV=production in the shell Vite serves a production-mode page, the test hook window.__djmix never appears, and the test times out after 8 min'],
-    ['npm run analyze (42-track baseline)', 'ok', 'last run 2026-10-20: 28 tracks changed, phrases only; baseline updated (not re-run since: no analysis change)'],
+    ['npm test (vitest)', 'ok', '251 / 251 tests pass, 101 files'],
+    ['npm run test:live (Playwright, ~2.5 min)', 'ok', '1 passed in 2.4 min: transition 1 a 32-bar loop mix (intro played 3×, deck jumped back 15.0 s twice), transition 2 a 16-bar blend; stopped decks at −120 dBFS, no master gap over 140 s. The test now renders to no audio device: with the Mac\'s output unavailable the headless AudioContext clock stood still at 0.01 s and every deck read "playing" without moving'],
+    ['npm run analyze (42-track baseline)', 'ok', 'rewritten for analyser version 10: 42 tempos agree with the tags (0 octave, 0 at 3:2/4:3, 0 other)'],
+    ['scripts/gridAudit.ts (Traktor + madmom referees, 73 tracks)', 'ok', 'no tempo-class disagreement; beat phase within −26…+21 ms of madmom on 51 reliable tracks (sd 6 ms); downbeat disagreements only on the tracks listed as open'],
   ],
 };
 
 const FEATURES = [
+  {
+    id: 'grid-referees', area: 'analysis', title: 'Beat grid audited against two referees: right tempo class, beat on the audible hit, downbeat scoring rewritten', date: '2026-11-29', session: '2b05fa23',
+    commits: [{ hash: 'f652c81', subject: 'feat(analysis): beat grid audited against Traktor and madmom; the beat sits on the audible hit' }],
+    changed: [
+      'Every track is re-analysed on the next launch (analyser version 10). Nine tracks had the wrong tempo class: the tempo estimator read 2/3, 3/4 or 4/5 of the beat where hats or bass run in eighths or sixteenths (Calor 120 → 180 BPM, Wudang → 190, iguana → 135, Recorddeals → 134, Canto → 65, Rise N Fall → 85, SHIFT → 70, Good Cop Bad Cop → 149, Walking Wounded → 156). The kick onsets now have to fold onto the beat and onto the bar more sharply before a tempo is accepted.',
+      'Four tracks had their beat grid on the off-beat bassline instead of the kick (Silk, Big Deal, My Boo, Unfinished Sympathy); every blend into them was half a beat out. The backbeat decides now: claps and snares sit on beats 2 and 4, and when their onsets fold into one dominant peak over two beats that fixes the beat. Off-beat chord tracks (The Knife) fold into two equal peaks and are left to the old low-band punch rule.',
+      'The beat now sits on the hit you hear. It used to sit on the 50 % rise of the low band, which lags a soft kick by up to 60 ms and, on a track whose low end is a bassline rather than a kick, sat 50–60 ms before the audible hit (Recorddeals, Big Deal, Fourmis, Celestica). Blends between such tracks rendered with their kicks 60–100 ms apart while the beat lock held. The grid now follows the steepest rise of the 1–5 kHz band (kick click, clap, snare) averaged over all beats, within 80 ms of the low-band grid. Against madmom over 51 tracks the spread of our beat phase went from ±23 ms to ±6 ms.',
+      'Downbeat (which beat is the one): Woozy, Hellifornia, How Can You Tell, Nik Com and Spectral Hearts had it half a bar or a beat off, so their 8-bar phrases, cue points and bass swaps landed mid-bar. The scoring now weighs section changes, bar changes, the backbeat (only as far as it is clean) and the kick on the one. True South, Mirrorball and Love Sweet Sound keep their downbeat: madmom was wrong there (checked at the drops, which return exactly on our bar lines).',
+      'Measured tempo anchors are dropped when they bridge a kick-less gap longer than 32 bars (Fourmis: the beat count across the gap was off) or imply a local tempo jump over 2.5 % (22 tracks; the straight grid fitted madmom better on all of them). Auto no longer has to abandon its beat lock (Woozy → Us Ephemeral did).',
+      'Planner: a blend never runs past the end of a short incoming track (Canto, 28 bars, used to run into silence). A cue on an irregular leading phrase (a 4-bar kick intro before the drop, Rise N Fall) now starts the outgoing track half a phrase before its line, so the incoming\'s drop lands on an outgoing phrase line. A phrase grid drifting apart inside the blend costs a point per bar instead of half: misaligned-phrase plans fell from 313 to 19 of 21,024 in a sweep of every library pair, the 19 left are tracks whose own grid moves mid-blend.',
+      'Tooling: scripts/gridAudit.ts compares every analysis with Traktor\'s tag grid (scripts/refs/traktor_tags.py reads the PRIV:TRAKTOR4 frame) and with madmom (scripts/refs/run_madmom.py, a Python venv). npm run mixset prints "hit p95", the alignment of the hits as heard, next to the low-band grid p95. Offline renders no longer abort on long tracks (suspend times were drifting off the render-quantum grid). The live test renders to no audio device, so a stalled Mac output can no longer freeze its clock.',
+    ],
+    test: {
+      steps: [
+        'Start the app → every track shows a spinner and re-analyses (version 10); wait for it to finish once.',
+        'Browse to Calor, Wudang, iguana, Recorddeals, Canto, Rise N Fall, SHIFT → their BPM now matches the tag column (180, 190, 135, 134, 65, 85, 70).',
+        'Load Silk on A and play. Zoom the waveform → the beat lines sit on the kicks, not on the bass notes between them. Same for My Boo, Big Deal, Unfinished Sympathy.',
+        'Load Pantalón on A, True South on B, SYNC = Beat, play both → the kicks sit together; no flam. Repeat with Recorddeals → Silk and Celestica → Pantalón, the pairs that used to flam by 60–100 ms.',
+        'Load Woozy on A → the bar lines fall where the kick on the one is (it was on the and-of-one); drops in How Can You Tell and Hellifornia start on a bar line.',
+        'AUTO on with Woozy playing and Us Ephemeral cued → the status no longer says "Beat clocks disagree: not beat-locked".',
+        'MIX = Blend, play So Weit Wie Noch Nie, cue Rise N Fall, MIX NOW → the next mix strip shows the blend starting half a phrase before a So Weit line, and Rise N Fall\'s drop (its bar 8) lands on a So Weit phrase line.',
+        'Listen to one of the pairs the referees still disagree on (below) and say which beat is the one.',
+      ],
+      automated: [
+        'scripts/gridAudit.ts over 73 library tracks against Traktor (46 tagged) and madmom: no tempo-class disagreement left; beat phase within −26…+21 ms of madmom on all 51 reliably measurable tracks (median −2 ms, sd 6 ms; was sd 23 ms with outliers at +72); downbeat agrees with madmom everywhere except the tracks listed as open or verified ours',
+        'npm run mixset on 14 real pairs: no lock abandoned; hits within 3 ms (True South → So Weit), 10 ms (Big Deal → Wrong, Celestica → Pantalón), 2 ms (Fourmis → Leash). Two pairs still read 27–47 ms because the incoming plays a sparse intro whose only 1–5 kHz element is a hat off the beat: the metric, not the grid',
+        'Library plan sweep (21,024 plans): cues on phrase lines, overlaps whole phrases, swaps on bars, loops on the grid, no blend past the incoming\'s end; 19 plans with a grid that moves mid-blend, 6 degenerate Mix-now cuts on tracks shorter than their tempo ramp',
+        'npx tsc --noEmit 0 errors; npm test 251 / 251 pass in 101 files (new: refineTempoClass, the off-beat stab track, short incoming, 4-bar kick intro, transient onsets); npm run test:live 1 passed in 2.4 min (32-bar loop mix, jumps at 15.0 s ×2, 16-bar blend, stopped decks −120 dBFS, no master gap)',
+        'fixtures/analysis-baseline.json rewritten for version 10',
+      ],
+    },
+    missing: [
+      { text: 'Still disagree with a referee and have no rule behind them, for your ears: Twenty Four Seven (both referees put the beat on our off-beats; hits come in eighth pairs, probably a 198 BPM track), Calor at 180 (madmom\'s downbeat two beats off ours), iguana at 135 (madmom split 2/3 of the bar), SHIFT at 70 (downbeat one beat off per madmom), Get Down, Enoough, Good Life (madmom says our downbeat is half a bar off; its intro riff may be a 2-beat pickup), Untitled 279, Good Cop Bad Cop, Us Ephemeral (no clear pattern at all), Fields.', owner: 'Milton' },
+      { text: 'Not heard by ear yet. The two check pairs worth a listen first: Pantalón → True South (hits read 13–21 ms apart, the only tight pair above 10 ms) and Silk → Sfire 6.', owner: 'Milton' },
+      { text: 'The "hit" alignment metric reads the loudest 1–5 kHz element near each beat; on a sparse intro that can be a hat 40 ms off the beat (Silk → Sfire 6, Recorddeals → Silk read 27–47 ms with the kicks locked). It should use the same steepest-rise rule as the analyser.', owner: 'unowned' },
+      { text: 'Tracks tagged half-time (Song 4 Mutya 60, Baccata 68, Confessions 56, Fields 70, SHIFT 70, Canto 65) keep the tagged octave, so they only ever cut into the 120–130 BPM tracks; whether to mix them at double tempo is a decision.', owner: 'Milton' },
+      { text: 'Mix now on a track shorter than its tempo ramp (Canto, 28 bars) cuts on the last bar instead of a phrase line.', owner: 'unowned' },
+      { text: 'madmom and Traktor references live in the chat temp folder only; rerunning scripts/refs/run_madmom.py needs the Python venv described in its header (about an hour for the library).', owner: 'unowned' },
+    ],
+  },
   {
     id: 'loop-seam', area: 'engine', title: 'Loops close cleanly: no click at the seam, no drifting off the beat', date: '2026-10-30', session: '62fae4bc',
     commits: [{ hash: '060a4c9', subject: 'fix(engine): loop seams no longer click or drift off the beat' }],
