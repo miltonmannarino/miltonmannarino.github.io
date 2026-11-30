@@ -111,8 +111,8 @@
       <p>Find the outline, place it in Top View, save it, set north from it, flag rooms and scans outside the building, four <code>cadastre-outline-*</code> agent tools.</p>
     </div>
     <div>
-      <span class="tag local">Local commit, not pushed</span>
-      <p>"Building from outside": the official 3D model's roof and heights, the floors against them, the 3D model in the 3D View, agent tools <code>exterior-evidence</code> and <code>site-pictures</code>. Commit <span class="id">ce8d980da</span> on Milton's local <code>agentic-dev</code>, 26 Nov 2026.</p>
+      <span class="tag local">On agentic-dev, not yet on main</span>
+      <p>"Building from outside": the official 3D model's roof and heights, the floors against them, the 3D model in the 3D View, agent tools <code>exterior-evidence</code> and <code>site-pictures</code>. Commit <span class="id">3ef58f101</span> on GitHub's <code>agentic-dev</code> since 27 Nov 2026; not yet merged into <code>development</code> or <code>main</code>.</p>
     </div>
   </div>
 
@@ -185,7 +185,7 @@
 
     <li class="new">
       <div class="body">
-        <h3>See the building from outside <span class="tag local">new, local</span></h3>
+        <h3>See the building from outside <span class="tag local">new, agentic-dev</span></h3>
         <p class="sees">At the top of the tab, the card <strong>Building from outside</strong> lists Roof, Height, Floors, Footprint and Use, then <strong>Against the model</strong>: where each modelled floor sits. <strong>Show 3D model in 3D View</strong> lays the official 3D building over the model, see-through, with the houses around it in faint grey.</p>
         <p>The source is <dfn>LoD2</dfn> (“level of detail 2”): Germany's official 3D model of every building, walls plus the real roof shape, built by the state survey offices from airborne laser scans and the cadastre footprint. The federal mapping agency publishes it nationwide as <em>basemap.de 3D Gebäude</em>, free under CC BY 4.0, in <dfn>3D Tiles</dfn> (map tiles, but each tile is a small 3D file). The app downloads the tiles around the building; every triangle in them carries the building's id and whether it is roof or wall.</p>
         <p>The 3D building is found by id: the LoD2 id is the cadastre outline's id without its last two letters, so the placed outline finds its exact twin. When ids don't match (one state), it falls back to footprint overlap of at least 50 %. The roof triangles are grouped into faces, which give the roof shape (flat, mono-pitch, gable, hip, mansard, complex), its pitch and ridge direction; the lowest sloped edge is the <dfn>eaves</dfn>, the top the <dfn>ridge</dfn>.</p>
@@ -297,7 +297,7 @@
       </ul>
     </section>
     <section class="area" aria-labelledby="a-3d">
-      <h3 id="a-3d">3D View <span class="tag local">local</span></h3>
+      <h3 id="a-3d">3D View <span class="tag local">agentic-dev</span></h3>
       <ul>
         <li>The official 3D building, orange roof and beige walls at 60 % opacity with its edges drawn, neighbours within 25 m in faint grey.</li>
         <li>Placed exactly like the outline, standing on the ground floor's level. Session only, writes nothing.</li>
@@ -319,7 +319,7 @@
       </ul>
     </section>
     <section class="area" aria-labelledby="a-data">
-      <h3 id="a-data">Data underneath <span class="tag local">local</span></h3>
+      <h3 id="a-data">Data underneath <span class="tag local">agentic-dev</span></h3>
       <ul>
         <li>Cadastre outlines now carry their use (residential, hospital…) where the state records it.</li>
         <li>One shared reader for floor levels (<code>readStoreyLevels</code>), used by the card, the 3D View and the tools.</li>
@@ -360,7 +360,7 @@ pnpm calvin spawn --stop</pre>
   <table>
     <thead><tr><th style="width:34%">Open point</th><th>Why it matters</th><th style="width:16%">Who</th></tr></thead>
     <tbody>
-      <tr><td>Push the “from outside” commit</td><td>It exists only on Milton's machine (<span class="id">ce8d980da</span>). GitHub's <code>agentic-dev</code> has two commits the local branch lacks, so it needs a pull first.</td><td>Milton says when</td></tr>
+      <tr><td>Merge “from outside” into <code>development</code></td><td>It is on GitHub's <code>agentic-dev</code> (<span class="id">3ef58f101</span>), which is 41 commits ahead of <code>development</code> (30 Nov 2026). Only a merge puts it on the dev site and later in production.</td><td>Milton says when</td></tr>
       <tr><td>The 3D model over real walls, by eye</td><td>Calvin's headless screenshots draw no walls, so the overlay has only been checked by a unit test (the 3D model and the outline share one placement), never seen over a modelled building.</td><td>Milton</td></tr>
       <tr><td>Marvin using the new tools in a chat</td><td>The tools are in the shared catalogue, but no chat has called them yet.</td><td>Claude, next session</td></tr>
       <tr><td>OpenStreetMap path for the new card</td><td>Covers Bayern and Sachsen-Anhalt, which have no connected cadastre. The OpenStreetMap server answered 502 during the check.</td><td>Claude, retry</td></tr>
@@ -385,7 +385,7 @@ pnpm calvin spawn --stop</pre>
     <dt>Calvin, Marvin</dt><dd>The two agents that work in LumoCad: Calvin drives a headless LumoCad tab from the terminal, Marvin is the chat assistant inside the editor. Both use the same catalogue of lab tools.</dd>
   </dl>
 
-  <footer>Project: Lumoview-Building-Analytics-GmbH/platform · Built from the repository state of 26–27 Nov 2026 (main for the outline parts, local commit ce8d980da for “Building from outside”). 3D building data: © basemap.de / BKG | Datenquellen: © GeoBasis-DE, CC BY 4.0.</footer>
+  <footer>Project: Lumoview-Building-Analytics-GmbH/platform · Built from the repository state of 26–27 Nov 2026 (main for the outline parts, agentic-dev 3ef58f101 for “Building from outside”; status re-checked 30 Nov 2026). 3D building data: © basemap.de / BKG | Datenquellen: © GeoBasis-DE, CC BY 4.0.</footer>
 </main>
 </body>
 </html>
