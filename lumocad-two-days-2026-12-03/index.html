@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="project" content="Lumoview-Building-Analytics-GmbH/platform">
+<title>LumoCad, 2 and 3 December 2026: what changed</title>
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #fbfaf7;
+    --panel: #ffffff;
+    --ink: #1d1f22;
+    --ink-2: #555a63;
+    --rule: #dcd8cf;
+    --accent: #257de0;
+    --before: #a3a7ae;
+    --ok: #0b7a2a;
+    --wait: #9a5b00;
+    --local: #6a4ce2;
+    --chip: #f0ede6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --paper: #17181a;
+      --panel: #1f2023;
+      --ink: #ecebe7;
+      --ink-2: #a6a9ae;
+      --rule: #34363a;
+      --accent: #338ced;
+      --before: #6b6f76;
+      --ok: #4cc46a;
+      --wait: #e0a145;
+      --local: #9887ef;
+      --chip: #2a2b2f;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink);
+    font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif; }
+  main { max-width: 1040px; margin: 0 auto; padding: 56px 40px 96px; }
+  h1, h2, h3 { font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif; font-weight: 600; line-height: 1.25; }
+  h1 { font-size: 40px; margin: 6px 0 12px; letter-spacing: -0.01em; }
+  h2 { font-size: 28px; margin: 64px 0 8px; padding-top: 18px; border-top: 1px solid var(--rule); }
+  h3 { font-size: 20px; margin: 32px 0 6px; }
+  p, li { max-width: 74ch; }
+  a { color: var(--accent); }
+  a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
+  code, .id { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.88em; background: var(--chip); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+  .kicker { color: var(--ink-2); font-size: 14px; }
+  .lede { font-size: 19px; color: var(--ink); max-width: 68ch; }
+  .muted { color: var(--ink-2); }
+
+  /* where things stand */
+  .where { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0; margin: 28px 0 8px; border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; background: var(--panel); }
+  .where > div { padding: 18px 20px; border-right: 1px solid var(--rule); }
+  .where > div:last-child { border-right: 0; }
+  .where h3 { margin: 0 0 6px; font-size: 17px; display: flex; align-items: center; gap: 8px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
+  .where ul { margin: 6px 0 0; padding-left: 18px; font-size: 15px; }
+  .where li { margin: 2px 0; }
+
+  /* journey strip */
+  .journey { margin: 26px 0 10px; background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 22px 24px 18px; }
+  .journey ol { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); position: relative; }
+  .journey ol::before { content: ""; position: absolute; left: 8%; right: 8%; top: 13px; border-top: 2px dashed var(--rule); }
+  .journey li { position: relative; text-align: center; padding: 0 8px; max-width: none; }
+  .journey .mark { width: 28px; height: 28px; margin: 0 auto 8px; border-radius: 50%; background: var(--panel); border: 2px solid var(--ink-2); position: relative; }
+  .journey li:last-child .mark { border-color: var(--accent); background: var(--accent); }
+  .journey .num { font-family: "Iowan Old Style", Georgia, serif; font-size: 30px; font-weight: 600; line-height: 1.1; }
+  .journey li:last-child .num { color: var(--accent); }
+  .journey .what { font-size: 13.5px; color: var(--ink-2); line-height: 1.4; margin-top: 4px; }
+
+  /* chart */
+  .viz { margin: 18px 0 6px; background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 20px 24px 16px; position: relative; }
+  .legend { display: flex; gap: 20px; font-size: 14px; color: var(--ink-2); margin-bottom: 12px; }
+  .legend span { display: inline-flex; align-items: center; gap: 7px; }
+  .sw { width: 14px; height: 10px; border-radius: 2px; display: inline-block; }
+  .row { display: grid; grid-template-columns: 190px 1fr; gap: 14px; align-items: center; padding: 8px 0; border-top: 1px solid var(--rule); }
+  .row:first-of-type { border-top: 0; }
+  .row .label { font-size: 15px; }
+  .row .label small { display: block; color: var(--ink-2); font-size: 12.5px; }
+  .bars { display: grid; gap: 4px; }
+  .bar { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-variant-numeric: tabular-nums; color: var(--ink); }
+  .bar i { display: block; height: 14px; border-radius: 0 4px 4px 0; min-width: 3px; cursor: default; }
+  .bar i.b { background: var(--before); }
+  .bar i.a { background: var(--accent); }
+  .bar i:hover, .bar i:focus-visible { filter: brightness(1.1); outline: 2px solid var(--ink); outline-offset: 1px; }
+  .tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--paper); font-size: 13px; padding: 6px 9px; border-radius: 6px; white-space: nowrap; opacity: 0; transform: translate(-50%, -120%); }
+  .tip.on { opacity: 1; }
+  .axis { display: grid; grid-template-columns: 190px 1fr; gap: 14px; font-size: 12px; color: var(--ink-2); margin-top: 4px; }
+  .axis div:last-child { display: flex; justify-content: space-between; }
+
+  table { border-collapse: collapse; width: 100%; margin: 14px 0; font-size: 15px; background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; }
+  th, td { text-align: left; padding: 9px 14px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th { font-weight: 600; background: var(--chip); font-size: 14px; }
+  tr:last-child td { border-bottom: 0; }
+  td.n { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  .area { display: grid; grid-template-columns: 220px 1fr; gap: 28px; margin: 26px 0; }
+  .area .tag { font-size: 13px; color: var(--ink-2); padding-top: 4px; }
+  .area .tag strong { display: block; font-family: "Iowan Old Style", Georgia, serif; font-size: 20px; color: var(--ink); font-weight: 600; margin-bottom: 6px; line-height: 1.25; }
+  .area h3 { margin-top: 0; font-size: 18px; font-family: inherit; font-weight: 650; }
+  .area .item + .item { margin-top: 22px; }
+  .status { display: inline-block; font-size: 12.5px; padding: 1px 8px; border-radius: 99px; border: 1px solid currentColor; margin-left: 6px; vertical-align: 2px; white-space: nowrap; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-weight: 500; }
+  .s-dev { color: var(--ok); }
+  .s-local { color: var(--local); }
+  .s-none { color: var(--ink-2); }
+
+  ol.steps { padding-left: 22px; }
+  ol.steps li { margin: 6px 0; }
+  .test { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 6px 24px 14px; margin: 16px 0; }
+  .test h3 { margin-top: 16px; }
+  footer { margin-top: 72px; color: var(--ink-2); font-size: 13.5px; border-top: 1px solid var(--rule); padding-top: 16px; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  @media print { .tip { display: none; } }
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker">Lumoview platform · LumoCad · as of 3 December 2026, 08:00</p>
+  <h1>Two days of LumoCad work, in plain words</h1>
+  <p class="lede">Over 2 and 3 December: a flat now always gets its own sheet. The room book can report commercial rentable area. Room numbers typed into room names are recognised. Marvin's step-by-step fixer learned two new repairs. A dev building can be copied from production with one button. And the floor plan, which froze the church for minutes, now opens in under a second of frozen time.</p>
+
+  <div class="where" role="list">
+    <div role="listitem">
+      <h3><span class="dot" style="background:var(--ok)"></span>On <code>development</code></h3>
+      <p class="muted" style="margin:0;font-size:14px">Merged through PR #126 on 2 Dec, 19:42. Not on <code>main</code> yet (main = PR #125, 1 Dec).</p>
+      <ul>
+        <li>Flat sheets at 1:50</li>
+        <li>gif MFG in the room book</li>
+        <li>Room numbers from names</li>
+        <li>Marvin's Next: two new fixes</li>
+        <li>Two catalogue test repairs</li>
+        <li>Portfolio map: more public sources</li>
+      </ul>
+    </div>
+    <div role="listitem">
+      <h3><span class="dot" style="background:var(--local)"></span>Only on Milton's computer</h3>
+      <p class="muted" style="margin:0;font-size:14px">Committed on <code>agentic-dev</code> and in the api repo, not pushed yet.</p>
+      <ul>
+        <li>"Copy from production" button (platform + api task)</li>
+        <li>Floor plan speed, three commits</li>
+      </ul>
+    </div>
+    <div role="listitem">
+      <h3><span class="dot" style="background:var(--ink-2)"></span>Looked at, nothing to change</h3>
+      <p class="muted" style="margin:0;font-size:14px">Investigated and closed without a commit.</p>
+      <ul>
+        <li>The CI check "Marvin browser fixtures (cancelled)" on <code>ba7ba7c</code></li>
+      </ul>
+    </div>
+  </div>
+
+  <h2 id="changed">What changed</h2>
+
+  <div class="area">
+    <div class="tag"><strong>Floor plan speed</strong>CAD: Floor Plan mode, any building. Biggest effect on the Höven 170 church.</div>
+    <div>
+      <div class="item">
+        <h3>The church went from frozen for minutes to under a second <span class="status s-local">local, 3 commits</span></h3>
+        <p>When you opened the floor plan of the Höven 170 church, the page stopped answering for more than two minutes. "Frozen" here means the browser cannot react to a click or a key because it is busy calculating. We measured it with a real Chrome browser that clicks "CAD: Floor Plan" like a person would and records every moment the page is stuck.</p>
+        <div class="journey" aria-label="How long the church floor plan froze the page, step by step">
+          <strong>The church floor plan, frozen time per opening</strong>
+          <ol>
+            <li><div class="mark"></div><div class="num">&gt;120 s</div><div class="what">Before: the page did not answer at all (2 Dec, evening)</div></li>
+            <li><div class="mark"></div><div class="num">20.8 s</div><div class="what">Ceiling heights looked up once instead of millions of times</div></li>
+            <li><div class="mark"></div><div class="num">2.8 s</div><div class="what">Plan built once, sections worked out in small slices</div></li>
+            <li><div class="mark"></div><div class="num">0.86 s</div><div class="what">Canvas no longer hidden, hidden lines skip what cannot matter (3 Dec)</div></li>
+          </ol>
+          <p class="muted" style="font-size:13px;margin:16px 0 0">Each number comes from the session it was measured in. Measurements move by 20–50 % with how busy the computer is, so only numbers taken side by side in one session are compared directly (chart below).</p>
+        </div>
+
+        <p><strong>Why it was slow, and what changed:</strong></p>
+        <ul>
+          <li><strong>Surveyed vaulted ceilings were recalculated for every point.</strong> Drawing which stair lines hide behind walls asks "how high is this wall here?" about 7.5 million times. Each answer re-built the shape of the vaulted ceiling. Now each ceiling shape is built once, and answers are remembered.</li>
+          <li><strong>The whole plan was built twice on opening</strong>, because a change counter started empty and ticked once. It now starts at the right value.</li>
+          <li><strong>All 11 sections were worked out in one go</strong>, only to show their warnings. Now the plan appears first and the sections follow in small slices, so the page keeps answering in between. A slice also pauses inside a section, after each stair line and roof edge.</li>
+          <li><strong>The 3D canvas was hidden and shown again.</strong> The floor plan is the first place that uses certain fonts. A 3D text waits for its font, and since all views share one canvas, every view was hidden while it waited, then every label and handle was set up again. All fonts now load once when LumoCad starts. This helps every building, not only the church.</li>
+          <li><strong>Every edit handle woke all the others</strong> when it appeared, by "releasing" a mouse cursor it never held. Releasing nothing is now silent.</li>
+          <li><strong>Walls that cannot hide a line are skipped.</strong> A wall that is too low, too high or off to the side is no longer tested.</li>
+        </ul>
+
+        <div class="viz" id="viz">
+          <strong>Frozen time when opening the floor plan, today's change, old and new code alternating in one session</strong>
+          <div class="legend" aria-hidden="true">
+            <span><i class="sw" style="background:var(--before)"></i>Before today's change</span>
+            <span><i class="sw" style="background:var(--accent)"></i>After</span>
+          </div>
+          <div id="rows"></div>
+          <div class="tip" id="tip" role="status" aria-live="polite"></div>
+        </div>
+        <table aria-label="Measured frozen time per building">
+          <thead><tr><th>Building</th><th>Before today's change</th><th>After</th><th>Longest single freeze</th><th>Output the same?</th></tr></thead>
+          <tbody>
+            <tr><td>Höven 170 church, ground floor (11 sections, vaulted ceilings)</td><td class="n">4.4 s</td><td class="n">0.86 s</td><td class="n">2.1 s → 0.45 s</td><td>Yes, byte for byte</td></tr>
+            <tr><td>Gewobag Flughafenstr. 19, OG04 (42 rooms)</td><td class="n">2.3 s</td><td class="n">0.89 s</td><td class="n">0.87 s → 0.44 s</td><td>Yes, byte for byte</td></tr>
+            <tr><td>Hohental, ground floor (7 rooms)</td><td class="n">0.32 s</td><td class="n">0.23 s</td><td class="n">0.19 s → 0.13 s</td><td>Yes, byte for byte</td></tr>
+          </tbody>
+        </table>
+        <p class="muted" style="font-size:14px">"Output the same" was checked with a fingerprint (SHA-256) of the warning list on all three buildings and of the church's complete plan document with its 11 sections, before and after each step. All measurements ran on the local dev server, which adds React's development checks; the live site is somewhat faster.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="area">
+    <div class="tag"><strong>Floor plan delivery</strong>Sheets, room numbers and the delivery check.</div>
+    <div>
+      <div class="item">
+        <h3>Every flat gets its own sheet, drawn at 1:50 <span class="status s-dev">on development</span></h3>
+        <p>Pressing "Flats" in the Views header makes one sheet per flat (rental unit). On Gewobag OG04, 2 of 6 flats silently had no page in the PDF: their outline touched itself at a corner, and the PDF dropped it without a message. The outline is now cleaned so every flat comes out (37 of 37 on Gewobag). A flat's sheet is drawn at 1:50 when it fits, like Rio's reference marketing plan. Flat sheets made before this keep their old outline until "Flats" is pressed again.</p>
+      </div>
+      <div class="item">
+        <h3>Room numbers written into the room name are recognised <span class="status s-dev">on development</span></h3>
+        <p>Surveyors often type the number into the name on site, for example "05 Kirchenschiff". The number then sits inside the name and the Room Number field stays empty. On the church, the delivery check blocked 18 of 19 rooms for "every room has a number". The Floor Plan's Rooms menu now offers "Take N room numbers from names": "05" goes to Room Number and "Kirchenschiff" stays the name, in one undo step. It only acts on a floor where most rooms follow this pattern, so a single "2 Zimmer Küche" is never cut apart.</p>
+      </div>
+      <div class="item">
+        <h3>A wall gap warning names both walls <span class="status s-dev">on development</span></h3>
+        <p>A "wall join gap" is a wall that stops short of the wall it should meet. The warning used to name only the wall that stops short. It now names the neighbour too, so a fix can be planned without searching the floor again.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="area">
+    <div class="tag"><strong>Room book</strong>The room book export (PDF and Excel).</div>
+    <div>
+      <div class="item">
+        <h3>Commercial rentable area after gif MF/G <span class="status s-dev">on development</span></h3>
+        <p>Rio asked for clear documentation of the gif area calculation, a German standard for the rentable area of commercial space. Each room now has an "MFG Class": not rentable (stairs, lifts, shafts), one tenant (a room in a rental unit), or shared. LumoCad suggests a class, shown as "Auto" in the room sidebar, and you can change it there or for many rooms at once. A "gif MFG" switch in the Room Book header adds an MFG page to the PDF and an "MFG" sheet to the Excel. Living-area numbers are unchanged. Not included yet, and printed under each table: walls between rental units, and the covered/uncovered split of outside areas, because the model does not record that information yet.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="area">
+    <div class="tag"><strong>Marvin</strong>The AI assistant in LumoCad.</div>
+    <div>
+      <div class="item">
+        <h3>Marvin's "Next" can fix two more things <span class="status s-dev">on development</span></h3>
+        <p>"Next" is Marvin's step-by-step fixer for a floor's delivery check: it proposes one fix at a time, and a person approves it. It now proposes room numbers taken from the names (same rule as above), and it closes a wall gap by moving the short wall's end onto its neighbour, by up to 300 mm. When neither wall may move (doors attached, or an irregular wall shape), it says why instead. Every failing check now names the tool that can fix it.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="area">
+    <div class="tag"><strong>Building Management</strong>Dev site only, admin page.</div>
+    <div>
+      <div class="item">
+        <h3>"Copy from production" button <span class="status s-local">local, platform + api</span></h3>
+        <p>To try a real customer building safely, we need a copy of it on the development site. On the dev site's Building Management page there is now a field: paste a production link or building id and press "Copy to dev". The dev server reads the building, its files, scans and objects from production (production itself is only read), copies the files into the dev storage, shows progress, and opens the copy when it is done. If the building is already on dev, it simply opens it. The button never appears on the production site, and the server refuses to run this anywhere but dev.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="area">
+    <div class="tag"><strong>Housekeeping</strong>Checks and data sources.</div>
+    <div>
+      <div class="item">
+        <h3>The "cancelled" CI check was not a failure <span class="status s-none">no change</span></h3>
+        <p>CI (the automatic checks GitHub runs on every push) showed "Marvin browser fixtures (cancelled)". A delayed run started after the merge and was stopped by a newer run of the same branch, which is the rule that saves duplicate work. The same code passed all six check jobs on the merge commit, and the browser stage also passed when run locally (209 s). Nothing needed fixing.</p>
+      </div>
+      <div class="item">
+        <h3>Two catalogue checks green again <span class="status s-dev">on development</span></h3>
+        <p>Marvin could not reach one tool on the live build because it was missing from a list, and one tool description was 3 characters over the limit. A panorama test also matched an exact code spelling that had changed; it now checks the behaviour instead.</p>
+      </div>
+      <div class="item">
+        <h3>Portfolio map: more public data sources <span class="status s-dev">on development</span></h3>
+        <p>Monument registers for more German states, plus land value, planning, climate, energy, ground movement and protected-area sources. Where no register is open, the heritage section says "not checked".</p>
+      </div>
+    </div>
+  </div>
+
+  <h2 id="test">How to test</h2>
+  <div class="test">
+    <h3>Floor plan speed (after the push)</h3>
+    <ol class="steps">
+      <li>Open the Höven 170 church copy on dev, ground floor, in LumoCad.</li>
+      <li>Click "CAD: Floor Plan" in the mode rail on the left. The plan should appear within about a second, and the page should answer clicks right away.</li>
+      <li>The section warnings in the QA panel appear 1.5–2 s after the plan, while you can already work.</li>
+      <li>Repeat on Gewobag OG04: switching in should feel short, not like a stall.</li>
+    </ol>
+    <h3>Flats, room numbers, MFG (on development now)</h3>
+    <ol class="steps">
+      <li>Gewobag OG04, CAD: Floor Plan, Views header, press "Flats", export the PDF: every flat has a page, at 1:50.</li>
+      <li>On the church, Floor Plan, Rooms menu: "Take 18 room numbers from names". Room Number shows "05", the name keeps "Kirchenschiff". One Ctrl+Z undoes it all.</li>
+      <li>Room sidebar of a commercial room: "MFG Class" shows "Auto (…)". Room Book header: switch on "gif MFG", export PDF and Excel: an MFG page and an "MFG" sheet appear.</li>
+      <li>In Marvin's chat on a floor with a failing delivery check, press "Next": it proposes numbers from names, or a wall gap join, one at a time.</li>
+    </ol>
+    <h3>Copy from production (after push and api deploy)</h3>
+    <ol class="steps">
+      <li>On the dev site, Building Management: paste a production building link into "Copy from production", press "Copy to dev".</li>
+      <li>Progress shows per step; at the end the copy opens with its scans and photos.</li>
+    </ol>
+    <h3>Automated checks that ran</h3>
+    <ul>
+      <li>Speed work: 13,593 LumoCad tests passed in the wide run; 4,942 again in the affected folders after the last change. Typecheck and lint clean.</li>
+      <li>The new tests were checked by breaking the code on purpose 16 ways: 14 were caught; the other 2 change nothing visible in the drawing.</li>
+      <li>Copy button: 10 platform tests; api import task: 12 tests (205 in the related api suites green).</li>
+      <li>Floor plan delivery and Marvin: unit suites green (4,089 for Marvin's fixer), typecheck clean.</li>
+    </ul>
+  </div>
+
+  <h2 id="missing">What's missing</h2>
+  <table>
+    <thead><tr><th>Open item</th><th>Why it matters</th><th>Who</th></tr></thead>
+    <tbody>
+      <tr><td>Push <code>agentic-dev</code> (4 commits) and the api repo (2 commits)</td><td>The speed work and the copy button exist only on Milton's computer. An automatic push was blocked by the safety check this morning.</td><td>Milton</td></tr>
+      <tr><td>Merge <code>development</code> into <code>main</code></td><td>Flats, MFG, room numbers and Marvin's fixes reach the live site only then. Planned for today.</td><td>Milton</td></tr>
+      <tr><td>Copy button: deploy the api task and give the dev worker read access to production</td><td>It needs the production database address and read access to the production file storage on the dev server, ideally a read-only user. Large buildings may exceed the 10-minute task limit. The copy has no project and no shares: share it with the dev bot for Calvin. To refresh a copy, delete it first.</td><td>Milton</td></tr>
+      <tr><td>Not tried in the real app yet</td><td>MFG sidebar row and exports; Marvin's names-first numbering and a successful wall gap join through the chat; the copy button end to end.</td><td>Milton</td></tr>
+      <tr><td>Floor plan: entering CAD mode on large floors</td><td>On Gewobag the plan itself takes 40 ms. Most of the remaining 0.9 s is LumoCad creating an edit handle for every corner and edge of 42 rooms. Every "CAD: …" button pays this. A larger change, not started.</td><td>Open, proposed next</td></tr>
+      <tr><td>Speed guard</td><td>The benchmark script lives only in a temporary folder, so nothing stops speed from slipping back. Proposal: add it as <code>pnpm bench:floorplan</code>.</td><td>Milton to decide</td></tr>
+      <tr><td>Questions for Rio</td><td>Ten questions were drafted in the chat, not sent.</td><td>Milton</td></tr>
+    </tbody>
+  </table>
+
+  <footer>
+    Sources: git history of <code>Lumoview-Building-Analytics-GmbH/platform</code> (<code>agentic-dev</code>, <code>development</code>, <code>main</code>) and the api repo, read on 3 Dec 2026. Commits: <span class="id">eef513c6e</span> flats · <span class="id">5710a99d0</span> MFG · <span class="id">c6ae13f1b</span> room numbers · <span class="id">f8d9ea189</span> gap names · <span class="id">08a69ee16</span> Marvin Next · <span class="id">5a111a200</span>, <span class="id">ba7ba7c78</span> checks · <span class="id">b84634316</span> portfolio sources · <span class="id">01a254acf</span> + api <span class="id">196216c</span> copy button · <span class="id">90e38f133</span>, <span class="id">57cb716f3</span>, <span class="id">4f942053c</span> speed. Technical notes for developers: <code>manuals/lumocad-plans/floorplan/prepared-plan-schema.md</code>, section "Keeping the preview fast".
+  </footer>
+</main>
+<script>
+  (function () {
+    var data = [
+      { name: 'Höven 170 church', sub: 'ground floor', before: 4.4, after: 0.86 },
+      { name: 'Gewobag', sub: 'OG04', before: 2.3, after: 0.89 },
+      { name: 'Hohental', sub: 'ground floor', before: 0.32, after: 0.23 }
+    ];
+    var max = 4.5;
+    var rows = document.getElementById('rows');
+    var tip = document.getElementById('tip');
+    var viz = document.getElementById('viz');
+    function fmt(v) { return (v < 1 ? v.toFixed(2) : v.toFixed(1)) + ' s'; }
+    data.forEach(function (d) {
+      var row = document.createElement('div'); row.className = 'row';
+      var label = document.createElement('div'); label.className = 'label';
+      label.textContent = d.name;
+      var small = document.createElement('small'); small.textContent = d.sub; label.appendChild(small);
+      var bars = document.createElement('div'); bars.className = 'bars';
+      [['b', d.before, 'before today’s change'], ['a', d.after, 'after']].forEach(function (p) {
+        var bar = document.createElement('div'); bar.className = 'bar';
+        var i = document.createElement('i'); i.className = p[0]; i.tabIndex = 0;
+        i.style.width = 'calc((100% - 70px) * ' + (p[1] / max) + ')';
+        var text = d.name + ', ' + p[2] + ': ' + fmt(p[1]) + ' frozen';
+        i.setAttribute('aria-label', text);
+        var show = function (e) {
+          tip.textContent = text;
+          var r = i.getBoundingClientRect(), v = viz.getBoundingClientRect();
+          tip.style.left = (r.left - v.left + r.width / 2) + 'px';
+          tip.style.top = (r.top - v.top) + 'px';
+          tip.classList.add('on');
+        };
+        var hide = function () { tip.classList.remove('on'); };
+        i.addEventListener('mouseenter', show); i.addEventListener('focus', show);
+        i.addEventListener('mouseleave', hide); i.addEventListener('blur', hide);
+        var val = document.createElement('span'); val.textContent = fmt(p[1]);
+        bar.appendChild(i); bar.appendChild(val); bars.appendChild(bar);
+      });
+      row.appendChild(label); row.appendChild(bars); rows.appendChild(row);
+    });
+  })();
+</script>
+</body>
+</html>
