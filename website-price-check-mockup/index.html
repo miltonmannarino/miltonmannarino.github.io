@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="project" content="Lumoview-Building-Analytics-GmbH/platform">
+<title>Price check mockup for lumoview.com</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* Brand values read from lumoview.com's Webflow stylesheet, 7 Dec 2026 */
+  :root {
+    --indigo: #2e2382;
+    --indigo-light: #e6e5f0;
+    --indigo-wash: #f2f3f7;
+    --red: #f03932;
+    --red-dark: #c52923;
+    --red-light: #fce7e3;
+    --black: #070514;
+    --text-2: #393743;
+    --text-3: #6a6972;
+    --grey-card: #f7f7f7;
+    --grey-line: #e4e3e8;
+    --ok: #027a48;
+    --ok-light: #ecfdf3;
+    --font: "Source Sans 3", "Source Sans Pro", Verdana, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 18px/1.5 var(--font); color: var(--black); background: #fff; }
+  button, input { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 60px; }
+
+  /* mockup banner */
+  .banner { background: var(--black); color: #fff; font-size: 14px; }
+  .banner .wrap { display: flex; justify-content: space-between; gap: 20px; padding-top: 10px; padding-bottom: 10px; }
+  .banner b { color: #ffb3ae; font-weight: 700; }
+  .banner a { color: #fff; }
+
+  /* fake site nav */
+  .nav { border-bottom: 1px solid var(--grey-line); box-shadow: 0 2px 12px rgba(7,5,20,.04); }
+  .nav .wrap { display: flex; align-items: center; height: 80px; gap: 40px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-size: 19px; letter-spacing: .18em; color: var(--black); }
+  .nav ul { display: flex; gap: 34px; list-style: none; margin: 0 0 0 auto; padding: 0; font-size: 16px; color: var(--text-2); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--indigo); background: var(--indigo); color: #fff; padding: 11px 22px; border-radius: 4px; font-size: 17px; cursor: pointer; text-decoration: none; }
+  .btn:hover { background: #241b6b; }
+  .btn.secondary { background: #fff; color: var(--indigo); }
+  .btn.secondary:hover { background: var(--indigo-wash); }
+  .btn.small { padding: 7px 18px; font-size: 15px; }
+  .btn.big { padding: 15px 28px; font-size: 19px; }
+  .btn[disabled] { opacity: .45; cursor: not-allowed; }
+
+  /* hero */
+  .hero { padding: 70px 0 30px; }
+  .pill { display: inline-block; background: var(--red-light); color: var(--red-dark); font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 4px; letter-spacing: .02em; }
+  h1 { font-size: 54px; line-height: 1.12; font-weight: 400; margin: 16px 0 18px; letter-spacing: -.01em; max-width: 900px; }
+  .mark { font-weight: 800; text-decoration: underline; text-decoration-color: var(--red); text-decoration-thickness: 6px; text-underline-offset: 3px; text-decoration-skip-ink: none; }
+  .hero p.lede { font-size: 20px; color: var(--text-2); max-width: 760px; margin: 0; }
+  .checks { list-style: none; padding: 0; margin: 18px 0 0; display: flex; gap: 28px; color: var(--text-2); font-size: 17px; }
+
+  /* widget */
+  .widget { margin: 34px 0 70px; display: grid; grid-template-columns: 1fr 360px; border: 1px solid var(--grey-line); border-radius: 8px; overflow: hidden; box-shadow: 0 18px 50px rgba(46,35,130,.08); min-height: 620px; }
+  .flow { padding: 30px 36px 34px; }
+  .stepbar { display: flex; gap: 8px; margin-bottom: 26px; }
+  .stepbar li { list-style: none; flex: 1; font-size: 14px; color: var(--text-3); border-top: 3px solid var(--grey-line); padding-top: 8px; }
+  .stepbar li.on { color: var(--black); border-top-color: var(--red); font-weight: 600; }
+  .stepbar li.done { color: var(--text-2); border-top-color: var(--indigo); }
+  .stepbar { padding: 0; margin-top: 0; }
+  .screen h2 { font-size: 32px; line-height: 1.2; font-weight: 400; margin: 0 0 8px; }
+  .screen h2 b { font-weight: 800; }
+  .screen .hint { color: var(--text-3); font-size: 16px; margin: 0 0 22px; }
+
+  .addr { position: relative; max-width: 620px; }
+  .addr input { width: 100%; padding: 16px 18px 16px 50px; border: 2px solid var(--black); border-radius: 8px; font-size: 20px; background: #fff; }
+  .addr input:focus { outline: none; border-color: var(--indigo); box-shadow: 0 0 0 4px var(--indigo-light); }
+  .addr svg.pin { position: absolute; left: 16px; top: 18px; }
+  .suggest { position: absolute; left: 0; right: 0; top: calc(100% + 6px); background: #fff; border: 1px solid var(--grey-line); border-radius: 8px; box-shadow: 0 12px 30px rgba(7,5,20,.1); list-style: none; margin: 0; padding: 6px; z-index: 5; }
+  .suggest button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 10px 12px; border-radius: 6px; cursor: pointer; font-size: 17px; }
+  .suggest button:hover, .suggest button:focus-visible { background: var(--indigo-wash); }
+  .suggest small { color: var(--text-3); }
+  .tryline { margin-top: 16px; font-size: 15px; color: var(--text-3); }
+  .linkbtn { border: 0; background: none; color: var(--indigo); text-decoration: underline; cursor: pointer; padding: 0; font-size: inherit; }
+
+  .progress { list-style: none; padding: 0; margin: 10px 0 0; max-width: 520px; }
+  .progress li { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--grey-line); font-size: 19px; color: var(--text-3); }
+  .progress li .dot { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--grey-line); flex: none; display: grid; place-items: center; font-size: 15px; }
+  .progress li.run { color: var(--black); }
+  .progress li.run .dot { border-color: var(--indigo); border-top-color: transparent; animation: spin .8s linear infinite; }
+  .progress li.ok { color: var(--black); }
+  .progress li.ok .dot { border-color: var(--ok); background: var(--ok); color: #fff; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .confirm { display: grid; grid-template-columns: 1fr 250px; gap: 26px; align-items: start; }
+  .map { border-radius: 8px; overflow: hidden; border: 1px solid var(--grey-line); background: #a9ab98; }
+  .map svg { display: block; width: 100%; height: auto; }
+  .bld { cursor: pointer; transition: fill .15s; }
+  .bld:hover { fill: #b8aaa2; }
+  .bld:focus { outline: none; }
+  .bld:focus-visible { stroke: #fff; stroke-width: 3; }
+  .bld.sel { fill: rgba(240,57,50,.35); stroke: var(--red); stroke-width: 3.5; }
+  .facts-mini { background: var(--grey-card); border-radius: 8px; padding: 18px; font-size: 16px; }
+  .facts-mini b { display: block; font-size: 18px; margin-bottom: 4px; }
+  .facts-mini p { margin: 0 0 12px; color: var(--text-2); }
+  .actions { display: flex; gap: 12px; margin-top: 22px; flex-wrap: wrap; align-items: center; }
+
+  .q { margin-bottom: 24px; }
+  .q h3 { font-size: 19px; margin: 0 0 10px; font-weight: 600; }
+  .opts { display: flex; gap: 12px; flex-wrap: wrap; }
+  .opt { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 150px; padding: 16px 18px; border: 1.5px solid var(--grey-line); border-radius: 8px; background: var(--grey-card); cursor: pointer; text-align: left; font-size: 17px; }
+  .opts.four { display: grid; grid-template-columns: repeat(4, 1fr); max-width: 760px; }
+  .opts.four .opt { min-width: 0; }
+  .opt:hover { border-color: var(--indigo); }
+  .opt[aria-pressed="true"] { border-color: var(--indigo); background: var(--indigo-wash); box-shadow: inset 0 0 0 1px var(--indigo); }
+  .opt small { color: var(--text-3); font-size: 14px; }
+  .opt.row { flex-direction: row; align-items: center; min-width: 0; padding: 11px 18px; }
+
+  .result-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; }
+  .result-head .where { font-size: 15px; color: var(--text-3); }
+  .numbers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin: 20px 0 22px; border-top: 1px solid var(--grey-line); border-bottom: 1px solid var(--grey-line); }
+  .numbers > div { padding: 16px 18px 16px 0; }
+  .numbers > div + div { padding-left: 18px; border-left: 1px solid var(--grey-line); }
+  .numbers .big { white-space: nowrap; font-size: 29px; font-weight: 800; line-height: 1.15; text-decoration: underline; text-decoration-color: var(--red); text-decoration-thickness: 4px; text-underline-offset: 4px; text-decoration-skip-ink: none; }
+  .numbers .lab { font-size: 15px; color: var(--text-2); margin-top: 6px; }
+  .tune { display: flex; gap: 30px; flex-wrap: wrap; align-items: center; background: var(--indigo-wash); border-radius: 8px; padding: 14px 18px; font-size: 16px; }
+  .stepper { display: inline-flex; align-items: center; border: 1px solid var(--indigo); border-radius: 4px; overflow: hidden; margin-left: 10px; background: #fff; }
+  .stepper button { border: 0; background: #fff; color: var(--indigo); width: 36px; height: 34px; font-size: 20px; cursor: pointer; }
+  .stepper button:hover { background: var(--indigo-light); }
+  .stepper output { min-width: 34px; text-align: center; font-weight: 700; }
+  .toggle { display: inline-flex; margin-left: 10px; border: 1px solid var(--indigo); border-radius: 4px; overflow: hidden; }
+  .toggle button { border: 0; background: #fff; color: var(--indigo); padding: 5px 14px; cursor: pointer; font-size: 15px; }
+  .toggle button[aria-pressed="true"] { background: var(--indigo); color: #fff; }
+  .price { display: grid; grid-template-columns: 1.2fr 1fr; gap: 26px; margin-top: 22px; }
+  .price .total { background: var(--black); color: #fff; border-radius: 8px; padding: 22px 24px; }
+  .price .total .t { font-size: 15px; color: #c9c7d6; }
+  .price .total .v { white-space: nowrap; font-size: 32px; font-weight: 800; line-height: 1.1; margin: 6px 0 6px; }
+  .price .total .s { font-size: 14px; color: #c9c7d6; }
+  .price .total table { width: 100%; font-size: 15px; margin-top: 12px; border-collapse: collapse; color: #e6e5f0; }
+  .price .total td { padding: 4px 0; border-top: 1px solid rgba(255,255,255,.15); }
+  .price .total td:last-child { text-align: right; white-space: nowrap; }
+  .incl { list-style: none; margin: 0; padding: 0; font-size: 17px; color: var(--text-2); }
+  .incl li { padding: 3px 0; }
+  .fine { font-size: 14px; color: var(--text-3); margin-top: 18px; }
+
+  form.quote { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; max-width: 640px; }
+  form.quote label { font-size: 15px; font-weight: 600; display: flex; flex-direction: column; gap: 6px; }
+  form.quote label span { font-weight: 400; color: var(--text-3); }
+  form.quote input[type=text], form.quote input[type=email], form.quote input[type=tel] { padding: 12px 14px; border: 1px solid #b3b3b6; border-radius: 4px; font-size: 17px; }
+  form.quote input:focus { outline: none; border-color: var(--indigo); box-shadow: 0 0 0 3px var(--indigo-light); }
+  form.quote .full { grid-column: 1 / -1; }
+  form.quote .consent { flex-direction: row; align-items: flex-start; gap: 10px; font-weight: 400; color: var(--text-2); }
+  .summary { background: var(--grey-card); border-radius: 8px; padding: 14px 18px; font-size: 16px; color: var(--text-2); margin-bottom: 20px; max-width: 640px; }
+  .done { text-align: left; max-width: 620px; }
+  .done .tick { width: 56px; height: 56px; border-radius: 50%; background: var(--ok-light); color: var(--ok); display: grid; place-items: center; font-size: 30px; margin-bottom: 14px; }
+  .notfound { border-left: 4px solid var(--red); background: var(--red-light); padding: 14px 18px; border-radius: 0 8px 8px 0; margin-bottom: 22px; max-width: 640px; font-size: 17px; }
+
+  /* assistant column */
+  .assist { background: var(--indigo-wash); border-left: 1px solid var(--grey-line); display: flex; flex-direction: column; min-height: 0; }
+  .assist header { padding: 20px 22px 14px; border-bottom: 1px solid var(--grey-line); display: flex; gap: 12px; align-items: center; }
+  .avatar { width: 40px; height: 40px; border-radius: 50%; background: #fff; border: 1px solid var(--grey-line); display: grid; place-items: center; flex: none; }
+  .assist header b { display: block; font-size: 17px; }
+  .assist header small { color: var(--text-3); font-size: 13.5px; }
+  .log { flex: 1; overflow-y: auto; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; max-height: 470px; }
+  .msg { max-width: 92%; padding: 10px 14px; border-radius: 12px; font-size: 15.5px; line-height: 1.45; }
+  .msg.bot { background: #fff; border: 1px solid var(--grey-line); border-bottom-left-radius: 3px; align-self: flex-start; }
+  .msg.me { background: var(--indigo); color: #fff; border-bottom-right-radius: 3px; align-self: flex-end; }
+  .msg.typing { color: var(--text-3); font-style: italic; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 18px 10px; }
+  .chips button { border: 1px solid var(--indigo); color: var(--indigo); background: #fff; border-radius: 999px; padding: 4px 12px; font-size: 14px; cursor: pointer; }
+  .chips button:hover { background: var(--indigo-light); }
+  .ask { display: flex; gap: 8px; padding: 12px 14px 16px; border-top: 1px solid var(--grey-line); }
+  .ask input { flex: 1; padding: 10px 12px; border: 1px solid #b3b3b6; border-radius: 4px; font-size: 16px; background: #fff; min-width: 0; }
+  .ask input:focus { outline: none; border-color: var(--indigo); }
+  .ai-note { font-size: 12.5px; color: var(--text-3); padding: 0 18px 12px; }
+
+  /* corner bubble */
+  .corner { position: fixed; right: 28px; bottom: 28px; z-index: 30; }
+  .corner > button { width: 64px; height: 64px; border-radius: 50%; border: 3px solid #fff; background: var(--indigo); box-shadow: 0 8px 24px rgba(7,5,20,.25); cursor: pointer; display: grid; place-items: center; }
+  .corner .panel { position: absolute; right: 0; bottom: 80px; width: 380px; background: #fff; border-radius: 8px; box-shadow: 0 20px 60px rgba(7,5,20,.25); padding: 22px; }
+  .corner .panel h3 { margin: 0 0 6px; font-size: 22px; }
+  .corner .panel p { margin: 0 0 14px; font-size: 15px; color: var(--text-2); }
+  .corner .panel .row { display: flex; flex-direction: column; gap: 10px; }
+  .corner .panel .new { position: relative; }
+  .corner .panel .new::after { content: "new"; position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: var(--red); color: #fff; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 3px; }
+
+  /* explainer below */
+  .explain { background: var(--grey-card); padding: 70px 0 80px; border-top: 1px solid var(--grey-line); }
+  .explain h2 { font-size: 40px; font-weight: 400; margin: 10px 0 10px; line-height: 1.15; }
+  .explain h2 b { font-weight: 800; }
+  .explain > .wrap > p { color: var(--text-2); max-width: 780px; margin: 0 0 30px; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 46px; }
+  .card { background: #fff; border-radius: 8px; padding: 24px 26px; }
+  .card h3 { font-size: 20px; margin: 12px 0 8px; }
+  .card p, .card li { font-size: 16px; color: var(--text-2); margin: 0 0 6px; }
+  .card ul { padding-left: 18px; margin: 0; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+  .cols h3 { font-size: 22px; margin: 0 0 12px; }
+  table.dec { width: 100%; border-collapse: collapse; font-size: 16px; background: #fff; border-radius: 8px; overflow: hidden; }
+  table.dec th, table.dec td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--grey-line); vertical-align: top; }
+  table.dec th { font-size: 13px; color: var(--text-3); font-weight: 600; }
+  footer.foot { padding: 26px 0 40px; font-size: 14px; color: var(--text-3); }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<div class="banner"><div class="wrap">
+  <span><b>Mockup</b> · clickable design draft for the lumoview.com price check. All numbers and prices are invented; the assistant's replies are scripted.</span>
+  <span>Try <button class="linkbtn" style="color:#fff" data-demo="koeln">Köln</button> · <button class="linkbtn" style="color:#fff" data-demo="muenchen">München (not found)</button></span>
+</div></div>
+
+<nav class="nav" aria-label="Mock site navigation"><div class="wrap">
+  <span class="logo"><svg width="34" height="22" viewBox="0 0 34 22" aria-hidden="true"><path d="M2 6 L30 1 M2 12 L32 7 M4 18 L30 13" stroke="#f03932" stroke-width="3.2" stroke-linecap="round"/></svg>LUMOVIEW</span>
+  <ul><li>Use cases ⌄</li><li>Services ⌄</li><li>Resources ⌄</li><li>Company ⌄</li></ul>
+  <a class="btn small" href="#price">Get in touch</a>
+</div></nav>
+
+<main>
+<section class="hero" id="price"><div class="wrap">
+  <span class="pill">PRICE CHECK</span>
+  <h1><span class="mark">What does your building cost</span> to digitise?</h1>
+  <p class="lede">Enter the address. We find your building in official map data, estimate its floor area and show you a price range, in about 30 seconds.</p>
+  <ul class="checks"><li>✓ Free and without obligation</li><li>✓ No sign-up needed</li><li>✓ Exact quote within one working day</li></ul>
+
+  <div class="widget">
+    <div class="flow">
+      <ol class="stepbar" id="stepbar" aria-label="Progress">
+        <li data-s="1">STEP 1 · Address</li><li data-s="2">STEP 2 · Your building</li><li data-s="3">STEP 3 · What you need</li><li data-s="4">STEP 4 · Estimate</li>
+      </ol>
+      <div id="screen" class="screen" aria-live="polite"></div>
+    </div>
+
+    <aside class="assist" aria-label="Assistant">
+      <header>
+        <span class="avatar"><svg width="24" height="16" viewBox="0 0 34 22" aria-hidden="true"><path d="M2 6 L30 1 M2 12 L32 7 M4 18 L30 13" stroke="#f03932" stroke-width="3.6" stroke-linecap="round"/></svg></span>
+        <span><b>Questions? Just ask.</b><small>Lumoview assistant · answers in seconds</small></span>
+      </header>
+      <div class="log" id="log" aria-live="polite"></div>
+      <div class="chips" id="chips"></div>
+      <form class="ask" id="ask" autocomplete="off">
+        <input id="askIn" aria-label="Ask the assistant" placeholder="e.g. How much for my house in Köln?">
+        <button class="btn small" type="submit">Send</button>
+      </form>
+      <div class="ai-note">AI assistant. Areas and prices come from official map data and our price list, never from the AI.</div>
+    </aside>
+  </div>
+</div></section>
+
+<section class="explain" aria-labelledby="ex"><div class="wrap">
+  <span class="pill">ABOUT THIS MOCKUP</span>
+  <h2 id="ex"><b>Built from lumoview.com's</b> own design</h2>
+  <p>The price check should feel like part of the website, not like a separate tool. Everything above reuses what the site already does, read from its live stylesheet on 7 Dec 2026.</p>
+
+  <div class="cards">
+    <div class="card">
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#070514" stroke-width="2" aria-hidden="true"><path d="M5 26 L16 5 L27 26 Z"/><path d="M10 19 h12"/></svg>
+      <h3>Borrowed from the site</h3>
+      <ul><li>Source Sans font, black text on white</li><li>Bold key phrase with the red underline, as in "<b>Digital building data</b>, in 2 seconds"</li><li>Indigo rectangular buttons, outlined secondary buttons</li><li>Red "STEP" labels, light grey cards, ✓ lists</li></ul>
+    </div>
+    <div class="card">
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#070514" stroke-width="2" aria-hidden="true"><circle cx="16" cy="16" r="11"/><path d="M11 16 l4 4 l7 -8"/></svg>
+      <h3>What a customer never sees</h3>
+      <ul><li>Search radius, data source, latitude/longitude</li><li>Corner editing and edge lengths</li><li>Words like cadastre, LoD2, BGF, outline</li><li>One exact figure (always a range)</li></ul>
+    </div>
+    <div class="card">
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#070514" stroke-width="2" aria-hidden="true"><path d="M4 8 h24 v14 h-14 l-6 5 v-5 h-4 z"/></svg>
+      <h3>Three ways in, one tool</h3>
+      <ul><li><b>Own page</b> (this one), linked from ads and emails</li><li><b>Home page hero</b>: an address field next to "Get in touch"</li><li><b>Corner bubble</b>: "Get a price estimate" added above Book a meeting / Send inquiry (click it, bottom right)</li></ul>
+    </div>
+  </div>
+
+  <div class="cols">
+    <div>
+      <h3>What the mockup proposes</h3>
+      <table class="dec">
+        <thead><tr><th>Proposal</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td>Clicks first, chat beside it</td><td>An empty chat box makes beginners wonder what to type. Buttons get most people to a price in 4 taps; the assistant answers questions and can fill the steps for those who prefer typing.</td></tr>
+          <tr><td>"Is this your building?" with a photo</td><td>Seeing their own roof outlined is the moment that builds trust. Tapping a different roof is the only correction they need.</td></tr>
+          <tr><td>Floors and attic can be corrected</td><td>Our floor count is estimated from building height. The owner knows better, and the price updates live.</td></tr>
+          <tr><td>Leads go to Pipedrive</td><td>The site's Flyer and Newsletter forms already post to Pipedrive, so sales sees chatbot leads in the same place.</td></tr>
+          <tr><td>"Book a meeting" stays next to the quote</td><td>Reuses the Calendly booking the site already offers.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <h3>Open before building</h3>
+      <table class="dec">
+        <thead><tr><th>Question</th><th>Who</th></tr></thead>
+        <tbody>
+          <tr><td>Real price list per m² for each deliverable, minimum fee, what's included</td><td>Silvan / sales</td></tr>
+          <tr><td>Wording, German version, and which entry points to launch with</td><td>Anna</td></tr>
+          <tr><td>Confirm Pipedrive as the lead destination, and which fields sales needs</td><td>Anna</td></tr>
+          <tr><td>What the assistant may answer beyond pricing</td><td>Silvan, Tuesday call</td></tr>
+          <tr><td>Satellite photo source and licence for the public site</td><td>Milton (test)</td></tr>
+        </tbody>
+      </table>
+      <p class="fine">The real tool must also work on phones, because many visitors arrive from ads and email. This mockup page itself is a desktop draft.</p>
+    </div>
+  </div>
+</div></section>
+
+<footer class="foot"><div class="wrap">Project: Lumoview-Building-Analytics-GmbH/platform · mockup for the website price check · 7 Dec 2026 · Companion page: <a href="../website-estimator-chatbot/">how the setup fits together</a></div></footer>
+</main>
+
+<div class="corner">
+  <div class="panel" id="cornerPanel" hidden role="dialog" aria-label="Contact options">
+    <h3>Free initial consultation</h3>
+    <p>Let's talk about your project and find out whether Lumoview fits.</p>
+    <div class="row">
+      <button class="btn new" id="cornerPrice">Get a price estimate · 30 s</button>
+      <button class="btn secondary">Book a meeting</button>
+      <button class="btn secondary">Send inquiry</button>
+    </div>
+  </div>
+  <button id="cornerBtn" aria-expanded="false" aria-controls="cornerPanel" aria-label="Contact and price estimate">
+    <svg width="30" height="20" viewBox="0 0 34 22" aria-hidden="true"><path d="M2 6 L30 1 M2 12 L32 7 M4 18 L30 13" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/></svg>
+  </button>
+</div>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wait = ms => new Promise(r => setTimeout(r, reduce ? Math.min(ms, 150) : ms));
+  const $ = s => document.querySelector(s);
+  const el = (tag, attrs = {}, ...kids) => {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k === 'class') n.className = v;
+      else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+      else if (v !== false && v != null) n.setAttribute(k, v === true ? '' : v);
+    }
+    for (const kid of kids.flat()) if (kid != null) n.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+    return n;
+  };
+
+  // Invented example data
+  const ADDRESSES = [
+    { label: 'Lindenstraße 12, 50674 Köln', city: 'Köln' },
+    { label: 'Lindenstraße 12a, 50674 Köln', city: 'Köln' },
+    { label: 'Lindenstraße 12, 10969 Berlin', city: 'Berlin' },
+    { label: 'Leopoldstraße 40, 80802 München', city: 'München' },
+  ];
+  const BUILDINGS = {
+    b1: { use: 'Apartment building', footprint: 182, floors: 4, attic: true },
+    b2: { use: 'Apartment building', footprint: 214, floors: 5, attic: false },
+    b3: { use: 'Office building', footprint: 160, floors: 3, attic: false },
+    b4: { use: 'Detached house', footprint: 96, floors: 2, attic: true },
+    b5: { use: 'Garage / outbuilding', footprint: 38, floors: 1, attic: false },
+  };
+  const NEEDS = [
+    { id: 'plans', label: 'Floor plans', sub: '2D plans as PDF and DWG', rate: [2.2, 3.0] },
+    { id: 'bim', label: '3D model (BIM)', sub: 'for architects, Revit / IFC', rate: [3.5, 4.8] },
+    { id: 'rooms', label: 'Room book', sub: 'every room with its area', rate: [0.9, 1.3] },
+    { id: 'unsure', label: 'Not sure yet', sub: "we'll advise you", rate: [2.2, 3.0] },
+  ];
+  const MIN_FEE = 490;
+
+  const state = { step: 1, address: '', building: 'b1', floors: 4, attic: true, needs: new Set(['plans']), scope: 'whole', plans: 'unknown' };
+  const screen = $('#screen');
+  const eur = n => '€ ' + Math.round(n).toLocaleString('en-US');
+  const r10 = n => Math.round(n / 10) * 10;
+
+  function setStep(n) {
+    state.step = n;
+    document.querySelectorAll('#stepbar li').forEach(li => {
+      const s = Number(li.dataset.s);
+      li.className = s === n ? 'on' : s < n ? 'done' : '';
+    });
+  }
+  function show(...nodes) { screen.replaceChildren(...nodes); const f = screen.querySelector('[data-focus]'); if (f) f.focus(); }
+
+  const pinSvg = () => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('class', 'pin'); s.setAttribute('width', '20'); s.setAttribute('height', '24'); s.setAttribute('viewBox', '0 0 20 24'); s.setAttribute('aria-hidden', 'true'); s.innerHTML = '<path d="M10 23 C10 23 2 14 2 9 a8 8 0 0 1 16 0 c0 5 -8 14 -8 14z" fill="none" stroke="#070514" stroke-width="2"/><circle cx="10" cy="9" r="3" fill="#f03932"/>'; return s; };
+
+  // STEP 1
+  function screenAddress() {
+    setStep(1);
+    const input = el('input', { type: 'text', 'aria-label': 'Building address', placeholder: 'Street, house number, city', value: state.address, 'data-focus': true, autocomplete: 'off' });
+    const list = el('ul', { class: 'suggest', hidden: true, role: 'listbox' });
+    const refresh = () => {
+      const q = input.value.trim().toLowerCase();
+      list.replaceChildren();
+      if (q.length < 2) { list.hidden = true; return; }
+      const hits = ADDRESSES.filter(a => a.label.toLowerCase().includes(q));
+      const items = hits.length ? hits : [{ label: input.value.trim(), city: '' }];
+      for (const a of items.slice(0, 4)) {
+        const [street, ...rest] = a.label.split(',');
+        list.append(el('li', {}, el('button', { type: 'button', onclick: () => search(a.label) }, street, el('small', {}, rest.length ? ' ·' + rest.join(',') : ''))));
+      }
+      list.hidden = false;
+    };
+    input.addEventListener('input', refresh);
+    input.addEventListener('keydown', e => { if (e.key === 'Enter' && input.value.trim()) search(list.querySelector('button')?.textContent.replace(' ·', ',') || input.value.trim()); });
+    show(
+      el('h2', {}, 'Where is ', el('b', {}, 'your building'), '?'),
+      el('p', { class: 'hint' }, 'Start typing the address and pick it from the list.'),
+      el('div', { class: 'addr' }, pinSvg(), input, list),
+      el('p', { class: 'tryline' }, 'Example: ', el('button', { class: 'linkbtn', onclick: () => { input.value = 'Linden'; refresh(); input.focus(); } }, 'Lindenstraße 12, Köln')),
+    );
+  }
+
+  // searching
+  async function search(label) {
+    state.address = label;
+    setStep(2);
+    const steps = ['Finding the address', 'Finding your building in official map data', 'Counting floors from the 3D city model'];
+    const items = steps.map(s => el('li', {}, el('span', { class: 'dot' }), s));
+    show(el('h2', {}, 'One moment…'), el('p', { class: 'hint' }, label), el('ul', { class: 'progress' }, items));
+    const notFound = /münchen|munich|bayern|leopold/i.test(label);
+    for (let i = 0; i < items.length; i++) {
+      items[i].className = 'run';
+      await wait(650);
+      if (notFound && i === 1) { screenNotFound(); return false; }
+      items[i].className = 'ok'; items[i].querySelector('.dot').textContent = '✓';
+    }
+    await wait(250);
+    screenConfirm();
+    return true;
+  }
+
+  // STEP 2
+  function mapSvg() {
+    const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    s.setAttribute('viewBox', '0 0 600 360');
+    s.setAttribute('role', 'group');
+    s.setAttribute('aria-label', 'Satellite view with buildings. The highlighted one is the building we found.');
+    s.innerHTML = `
+      <rect width="600" height="360" fill="#9fa38c"/>
+      <path d="M0 250 L600 205" stroke="#d9d5c8" stroke-width="34"/>
+      <path d="M0 250 L600 205" stroke="#f4f1e8" stroke-width="2" stroke-dasharray="14 12"/>
+      <path d="M392 0 L428 360" stroke="#d9d5c8" stroke-width="26"/>
+      <g fill="#7c8f63" opacity=".9"><circle cx="70" cy="300" r="20"/><circle cx="104" cy="316" r="16"/><circle cx="520" cy="300" r="22"/><circle cx="560" cy="320" r="15"/><circle cx="300" cy="300" r="18"/><circle cx="470" cy="40" r="20"/></g>
+      <g fill="#b9b7ad"><rect x="34" y="275" width="10" height="70" opacity=".6"/></g>`;
+    const shapes = [
+      ['b1', 'M150 96 L292 84 L302 196 L160 208 Z'],
+      ['b2', 'M28 108 L142 98 L152 214 L38 222 Z'],
+      ['b3', 'M302 62 L380 56 L390 186 L312 192 Z'],
+      ['b4', 'M450 70 L530 64 L538 150 L458 156 Z'],
+      ['b5', 'M210 22 L262 18 L266 58 L214 62 Z'],
+    ];
+    const ridge = { b1: 'M155 152 L297 140', b2: 'M33 165 L147 156', b3: 'M346 59 L351 189', b4: 'M454 113 L534 107' };
+    for (const [id, d] of shapes) {
+      const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      p.setAttribute('d', d); p.setAttribute('fill', id === 'b5' ? '#8d8a86' : '#a5978f');
+      p.setAttribute('class', 'bld' + (id === state.building ? ' sel' : ''));
+      p.setAttribute('tabindex', '0'); p.setAttribute('role', 'button');
+      p.setAttribute('aria-label', `${BUILDINGS[id].use}, ${BUILDINGS[id].footprint} square metres on the ground` + (id === state.building ? ', selected' : ''));
+      const pick = () => { state.building = id; state.floors = BUILDINGS[id].floors; state.attic = BUILDINGS[id].attic; screenConfirm(true); };
+      p.addEventListener('click', pick);
+      p.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+      s.append(p);
+      if (ridge[id]) { const r = document.createElementNS('http://www.w3.org/2000/svg', 'path'); r.setAttribute('d', ridge[id]); r.setAttribute('stroke', 'rgba(0,0,0,.25)'); r.setAttribute('stroke-width', '2'); r.setAttribute('pointer-events', 'none'); s.append(r); }
+    }
+    return s;
+  }
+  function screenConfirm(picked = false) {
+    setStep(2);
+    const b = BUILDINGS[state.building];
+    show(
+      el('h2', {}, 'Is this ', el('b', {}, 'your building'), '?'),
+      el('p', { class: 'hint' }, picked ? 'Got it. Confirm, or tap another roof.' : 'We marked it in red. If it is a different one, just tap the right roof.'),
+      el('div', { class: 'confirm' },
+        el('div', { class: 'map' }, mapSvg()),
+        el('div', { class: 'facts-mini' },
+          el('b', {}, state.address.split(',')[0]),
+          el('p', {}, b.use),
+          el('p', {}, 'About ', el('strong', {}, b.footprint + ' m²'), ' on the ground'),
+          el('p', {}, el('strong', {}, b.floors + (b.floors === 1 ? ' floor' : ' floors')), b.attic ? ' plus an attic' : ''),
+          el('p', { style: 'font-size:13px;color:var(--text-3);margin:0' }, 'Source: official state map data'))),
+      el('div', { class: 'actions' },
+        el('button', { class: 'btn big', 'data-focus': true, onclick: screenNeeds }, 'Yes, that’s it'),
+        el('button', { class: 'btn secondary', onclick: () => document.querySelector('.bld:not(.sel)')?.focus() }, 'No, a different one'),
+        el('button', { class: 'linkbtn', onclick: screenAddress }, 'Change address')),
+    );
+  }
+
+  // STEP 3
+  function screenNeeds() {
+    setStep(3);
+    const needBtns = NEEDS.map(n => el('button', { class: 'opt', 'aria-pressed': String(state.needs.has(n.id)), onclick: e => {
+      if (n.id === 'unsure') { state.needs = new Set(['unsure']); }
+      else { state.needs.delete('unsure'); state.needs.has(n.id) ? state.needs.delete(n.id) : state.needs.add(n.id); if (!state.needs.size) state.needs.add(n.id); }
+      screenNeeds();
+    } }, el('span', {}, n.label), el('small', {}, n.sub)));
+    const one = (key, val, label) => el('button', { class: 'opt row', 'aria-pressed': String(state[key] === val), onclick: () => { state[key] = val; screenNeeds(); } }, label);
+    show(
+      el('h2', {}, 'What do ', el('b', {}, 'you need'), '?'),
+      el('p', { class: 'hint' }, 'Pick one or more. Not sure? That’s fine, we’ll advise you.'),
+      el('div', { class: 'q' }, el('h3', {}, 'Deliverables'), el('div', { class: 'opts four' }, needBtns)),
+      el('div', { class: 'q' }, el('h3', {}, 'Which part?'), el('div', { class: 'opts' }, one('scope', 'whole', 'Whole building'), one('scope', 'part', 'One flat or floor'))),
+      el('div', { class: 'q' }, el('h3', {}, 'Are there old plans of the building?'), el('div', { class: 'opts' }, one('plans', 'yes', 'Yes'), one('plans', 'no', 'No'), one('plans', 'unknown', 'I don’t know'))),
+      el('div', { class: 'actions' }, el('button', { class: 'btn big', onclick: screenResult }, 'Show my estimate'), el('button', { class: 'linkbtn', onclick: () => screenConfirm() }, 'Back')),
+    );
+    screen.querySelector('.opt')?.focus();
+  }
+
+  function calc() {
+    const b = BUILDINGS[state.building];
+    let area = b.footprint * state.floors + (state.attic ? b.footprint * 0.5 : 0);
+    if (state.scope === 'part') area = b.footprint * 0.85;
+    const lo = r10(area * 0.9), hi = r10(area * 1.1);
+    const lines = [...state.needs].map(id => { const n = NEEDS.find(x => x.id === id); return { label: n.id === 'unsure' ? 'Floor plans (typical start)' : n.label, lo: lo * n.rate[0], hi: hi * n.rate[1] }; });
+    let tlo = lines.reduce((s, l) => s + l.lo, 0), thi = lines.reduce((s, l) => s + l.hi, 0);
+    tlo = Math.max(MIN_FEE, Math.round(tlo / 50) * 50); thi = Math.max(MIN_FEE + 200, Math.round(thi / 50) * 50);
+    return { b, lo, hi, lines, tlo, thi };
+  }
+
+  // STEP 4
+  function screenResult() {
+    setStep(4);
+    const c = calc();
+    const stepper = el('span', { class: 'stepper' },
+      el('button', { 'aria-label': 'One floor fewer', onclick: () => { if (state.floors > 1) { state.floors--; screenResult(); } } }, '−'),
+      el('output', { 'aria-live': 'polite' }, state.floors),
+      el('button', { 'aria-label': 'One floor more', onclick: () => { if (state.floors < 30) { state.floors++; screenResult(); } } }, '+'));
+    const attic = el('span', { class: 'toggle' },
+      el('button', { 'aria-pressed': String(state.attic), onclick: () => { state.attic = true; screenResult(); } }, 'Yes'),
+      el('button', { 'aria-pressed': String(!state.attic), onclick: () => { state.attic = false; screenResult(); } }, 'No'));
+    show(
+      el('div', { class: 'result-head' },
+        el('div', {}, el('h2', {}, el('b', {}, 'Your estimate')), el('div', { class: 'where' }, state.address + ' · ' + c.b.use)),
+        el('button', { class: 'linkbtn', style: 'font-size:15px', onclick: screenNeeds }, 'Change answers')),
+      el('div', { class: 'numbers' },
+        el('div', {}, el('div', { class: 'big' }, c.b.footprint + ' m²'), el('div', { class: 'lab' }, 'on the ground')),
+        el('div', {}, el('div', { class: 'big' }, state.scope === 'part' ? '1 unit' : state.floors + (state.attic ? ' + attic' : ' floors')), el('div', { class: 'lab' }, state.scope === 'part' ? 'one flat or floor' : (state.attic ? state.floors + ' full floors and a usable attic' : 'full floors'))),
+        el('div', {}, el('div', { class: 'big' }, c.lo.toLocaleString('en-US') + '–' + c.hi.toLocaleString('en-US') + ' m²'), el('div', { class: 'lab' }, 'estimated floor area'))),
+      state.scope === 'whole' ? el('div', { class: 'tune' },
+        el('span', {}, 'Number of floors right?', stepper),
+        el('span', {}, 'Attic in use?', attic),
+        el('span', { style: 'color:var(--text-3);font-size:14px' }, 'You know your building best. The price updates.')) : null,
+      el('div', { class: 'price' },
+        el('div', { class: 'total' },
+          el('div', { class: 't' }, 'Price range'),
+          el('div', { class: 'v' }, eur(c.tlo) + ' – ' + eur(c.thi)),
+          el('div', { class: 's' }, 'excl. VAT · example prices'),
+          el('table', {}, el('tbody', {}, c.lines.map(l => el('tr', {}, el('td', {}, l.label), el('td', {}, eur(Math.round(l.lo / 50) * 50) + ' – ' + eur(Math.round(l.hi / 50) * 50))))))),
+        el('div', {},
+          el('ul', { class: 'incl' },
+            el('li', {}, '✓ On-site scan by our team'),
+            el('li', {}, '✓ Furniture and people removed automatically'),
+            el('li', {}, '✓ Delivery as PDF, DWG or IFC'),
+            el('li', {}, '✓ Your data in LumoCloud')),
+          el('div', { class: 'actions' },
+            el('button', { class: 'btn big', 'data-focus': true, onclick: () => screenQuote() }, 'Get my exact quote'),
+            el('button', { class: 'btn secondary' }, 'Book a meeting')))),
+      el('p', { class: 'fine' }, 'This is an estimate from official map data, not an offer. The exact price follows after a short call. Map data: © GeoBasis-DE / state survey offices.'),
+    );
+  }
+
+  // quote
+  function screenQuote(notFound = false) {
+    if (!notFound) setStep(4);
+    const c = notFound ? null : calc();
+    const form = el('form', { class: 'quote', onsubmit: e => { e.preventDefault(); const f = new FormData(e.target); screenDone(String(f.get('name') || '').trim()); } },
+      el('label', { class: 'full' }, 'Email', el('input', { type: 'email', name: 'email', required: true, 'data-focus': true, placeholder: 'you@company.com' })),
+      el('label', {}, 'Name ', el('span', {}, 'optional'), el('input', { type: 'text', name: 'name' })),
+      el('label', {}, 'Phone ', el('span', {}, 'optional, for a quick call'), el('input', { type: 'tel', name: 'phone' })),
+      el('label', { class: 'full consent' }, el('input', { type: 'checkbox', required: true }), el('span', {}, 'I agree that Lumoview may contact me about this request. Privacy notice.')),
+      el('div', { class: 'full actions' }, el('button', { class: 'btn big', type: 'submit' }, 'Send request'), notFound ? null : el('button', { class: 'linkbtn', type: 'button', onclick: screenResult }, 'Back to estimate')));
+    const nodes = [];
+    if (!notFound) {
+      nodes.push(el('h2', {}, el('b', {}, 'Your exact quote'), ', within one working day'));
+      nodes.push(el('p', { class: 'hint' }, 'Only your email is needed. Your answers come with it, so you don’t have to repeat anything.'));
+      nodes.push(el('div', { class: 'summary' }, state.address + ' · ' + [...state.needs].map(id => NEEDS.find(n => n.id === id).label).join(', ') + ' · ' + eur(c.tlo) + ' – ' + eur(c.thi)));
+    }
+    nodes.push(form);
+    show(...nodes);
+    screen.querySelector('input[type=email]')?.focus();
+    return nodes;
+  }
+  function screenDone(name) {
+    show(el('div', { class: 'done' },
+      el('div', { class: 'tick', 'aria-hidden': 'true' }, '✓'),
+      el('h2', {}, el('b', {}, name ? 'Thank you, ' + name + '!' : 'Thank you!')),
+      el('p', {}, 'We’ve got your request and will send your exact quote within one working day.'),
+      el('p', { class: 'hint' }, 'Want to talk sooner? Book a 20-minute call with our team.'),
+      el('div', { class: 'actions' }, el('button', { class: 'btn secondary' }, 'Book a meeting'), el('button', { class: 'linkbtn', onclick: reset }, 'Check another building'))));
+  }
+  function screenNotFound() {
+    setStep(2);
+    show(
+      el('h2', {}, 'We couldn’t measure ', el('b', {}, 'this one automatically')),
+      el('div', { class: 'notfound' }, 'For ', el('strong', {}, state.address), ' there is no free official map data we can read yet. No problem: our team calculates it by hand and sends you the price within one working day.'),
+      ...screenQuote(true).slice(-1),
+      el('p', { class: 'tryline' }, el('button', { class: 'linkbtn', onclick: screenAddress }, 'Try another address')));
+    screen.querySelector('input[type=email]')?.focus();
+  }
+  function reset() { state.address = ''; state.building = 'b1'; state.floors = 4; state.attic = true; state.needs = new Set(['plans']); state.scope = 'whole'; state.plans = 'unknown'; screenAddress(); }
+
+  // assistant (scripted)
+  const log = $('#log'), chips = $('#chips');
+  const say = (text, who = 'bot') => { const m = el('div', { class: 'msg ' + who }, text); log.append(m); log.scrollTop = log.scrollHeight; return m; };
+  async function bot(text) { const t = say('typing…'); t.classList.add('typing'); await wait(700); t.remove(); say(text); }
+  const ANSWERS = [
+    [/access|flat|tenant|zugang|wohnung/i, 'We need access to the rooms you want measured. For a whole building that usually means a few hours on site; tenants don’t need to clear anything, our scanner removes furniture and people automatically.'],
+    [/accura|precise|genau|exact/i, 'The estimate uses official map data, so the floor area is usually close, but it’s a range on purpose. The scan itself measures to the centimetre, and the exact price follows after a short call.'],
+    [/long|time|when|dauer|wie lange|deliver/i, 'Scanning a typical apartment building takes a few hours. Plans are usually ready in about two weeks (example timing in this mockup).'],
+    [/include|what do i get|deliver|format|dwg|ifc|pdf/i, 'You get the deliverables you pick (floor plans, 3D model or room book) as PDF, DWG or IFC, plus access to your data in LumoCloud.'],
+    [/privacy|data|gdpr|datenschutz/i, 'We only use your address to look up the building and your email to send the quote. Details are in our privacy notice.'],
+    [/\bai\b|chatgpt|robot|\bbot\b/i, 'I’m an AI assistant. I can explain and guide you, but every area and price comes from official map data and our price list, not from me.'],
+  ];
+  async function handle(text) {
+    say(text, 'me');
+    const addr = text.match(/([A-ZÄÖÜ][\wäöüß.\-]*(straße|strasse|str\.|weg|platz|allee|gasse|ring)\s*\d+\w?)/i);
+    const city = /köln|koeln|berlin|münchen|munich/i.exec(text);
+    if (addr || (city && /\d/.test(text))) {
+      const label = addr ? addr[1] + (city ? ', ' + city[0] : '') : text;
+      await bot('Let me look that up for you. You’ll see your building on the left in a second.');
+      const found = await search(label);
+      await bot(found ? 'Found it! Is the building marked in red yours? If not, tap the right roof.' : 'I couldn’t find official map data for that address, it’s in Bavaria where it isn’t freely available yet. Leave your email on the left and our team calculates it by hand within a day.');
+      return;
+    }
+    if (/price|cost|kost|how much|preis/i.test(text)) { await bot('Happy to estimate that. What’s the address of the building? You can type it here or in the field on the left.'); return; }
+    const hit = ANSWERS.find(([re]) => re.test(text));
+    await bot(hit ? hit[1] : 'Good question. I’ll pass it to our team. If you leave your email in the form, they’ll answer within one working day.');
+  }
+  $('#ask').addEventListener('submit', e => { e.preventDefault(); const v = $('#askIn').value.trim(); if (!v) return; $('#askIn').value = ''; handle(v); });
+  for (const q of ['What do I get?', 'Do you need access to every flat?', 'How accurate is this?', 'Lindenstraße 12, Köln']) chips.append(el('button', { type: 'button', onclick: () => handle(q) }, q));
+  say('Hi! I can estimate what digitising your building costs, or answer questions about how it works. Start on the left, or just type here.');
+
+  // demo links + corner bubble
+  document.querySelectorAll('[data-demo]').forEach(b => b.addEventListener('click', () => { document.getElementById('price').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); reset(); search(b.dataset.demo === 'koeln' ? 'Lindenstraße 12, 50674 Köln' : 'Leopoldstraße 40, 80802 München'); }));
+  const cb = $('#cornerBtn'), cp = $('#cornerPanel');
+  cb.addEventListener('click', () => { const open = cp.hidden; cp.hidden = !open; cb.setAttribute('aria-expanded', String(open)); if (open) $('#cornerPrice').focus(); });
+  $('#cornerPrice').addEventListener('click', () => { cp.hidden = true; cb.setAttribute('aria-expanded', 'false'); document.getElementById('price').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); screenAddress(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !cp.hidden) { cp.hidden = true; cb.setAttribute('aria-expanded', 'false'); cb.focus(); } });
+
+  screenAddress();
+})();
+</script>
+</body>
+</html>
