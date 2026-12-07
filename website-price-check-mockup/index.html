@@ -183,21 +183,6 @@
   .corner .panel .new { position: relative; }
   .corner .panel .new::after { content: "new"; position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: var(--red); color: #fff; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 3px; }
 
-  /* explainer below */
-  .explain { background: var(--grey-card); padding: 70px 0 80px; border-top: 1px solid var(--grey-line); }
-  .explain h2 { font-size: 40px; font-weight: 400; margin: 10px 0 10px; line-height: 1.15; }
-  .explain h2 b { font-weight: 800; }
-  .explain > .wrap > p { color: var(--text-2); max-width: 780px; margin: 0 0 30px; }
-  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 46px; }
-  .card { background: #fff; border-radius: 8px; padding: 24px 26px; }
-  .card h3 { font-size: 20px; margin: 12px 0 8px; }
-  .card p, .card li { font-size: 16px; color: var(--text-2); margin: 0 0 6px; }
-  .card ul { padding-left: 18px; margin: 0; }
-  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
-  .cols h3 { font-size: 22px; margin: 0 0 12px; }
-  table.dec { width: 100%; border-collapse: collapse; font-size: 16px; background: #fff; border-radius: 8px; overflow: hidden; }
-  table.dec th, table.dec td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--grey-line); vertical-align: top; }
-  table.dec th { font-size: 13px; color: var(--text-3); font-weight: 600; }
   footer.foot { padding: 26px 0 40px; font-size: 14px; color: var(--text-3); }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
@@ -246,59 +231,6 @@
   </div>
 </div></section>
 
-<section class="explain" aria-labelledby="ex"><div class="wrap">
-  <span class="pill">ABOUT THIS MOCKUP</span>
-  <h2 id="ex"><b>Built from lumoview.com's</b> own design</h2>
-  <p>The price check should feel like part of the website, not like a separate tool. Everything above reuses what the site already does, read from its live stylesheet on 7 Dec 2026.</p>
-
-  <div class="cards">
-    <div class="card">
-      <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#070514" stroke-width="2" aria-hidden="true"><path d="M5 26 L16 5 L27 26 Z"/><path d="M10 19 h12"/></svg>
-      <h3>Borrowed from the site</h3>
-      <ul><li>Source Sans font, black text on white</li><li>Bold key phrase with the red underline, as in "<b>Digital building data</b>, in 2 seconds"</li><li>Indigo rectangular buttons, outlined secondary buttons</li><li>Red "STEP" labels, light grey cards, ✓ lists</li></ul>
-    </div>
-    <div class="card">
-      <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#070514" stroke-width="2" aria-hidden="true"><circle cx="16" cy="16" r="11"/><path d="M11 16 l4 4 l7 -8"/></svg>
-      <h3>What a customer never sees</h3>
-      <ul><li>Search radius, data source, latitude/longitude</li><li>Corner editing and edge lengths</li><li>Words like cadastre, LoD2, BGF, outline</li><li>One exact figure (always a range)</li></ul>
-    </div>
-    <div class="card">
-      <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#070514" stroke-width="2" aria-hidden="true"><path d="M4 8 h24 v14 h-14 l-6 5 v-5 h-4 z"/></svg>
-      <h3>Three ways in, one tool</h3>
-      <ul><li><b>Own page</b> (this one), linked from ads and emails</li><li><b>Home page hero</b>: an address field next to "Get in touch"</li><li><b>Corner bubble</b>: "Get a price estimate" added above Book a meeting / Send inquiry (click it, bottom right)</li></ul>
-    </div>
-  </div>
-
-  <div class="cols">
-    <div>
-      <h3>What the mockup proposes</h3>
-      <table class="dec">
-        <thead><tr><th>Proposal</th><th>Why</th></tr></thead>
-        <tbody>
-          <tr><td>Clicks first, chat beside it</td><td>An empty chat box makes beginners wonder what to type. Buttons get most people to a price in 4 taps; the assistant answers questions and can fill the steps for those who prefer typing.</td></tr>
-          <tr><td>"Is this your building?" with a photo</td><td>Seeing their own roof outlined is the moment that builds trust. Tapping a different roof is the only correction they need.</td></tr>
-          <tr><td>Floors and attic can be corrected</td><td>Our floor count is estimated from building height. The owner knows better, and the price updates live.</td></tr>
-          <tr><td>Leads go to Pipedrive</td><td>The site's Flyer and Newsletter forms already post to Pipedrive, so sales sees chatbot leads in the same place.</td></tr>
-          <tr><td>"Book a meeting" stays next to the quote</td><td>Reuses the Calendly booking the site already offers.</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <div>
-      <h3>Open before building</h3>
-      <table class="dec">
-        <thead><tr><th>Question</th><th>Who</th></tr></thead>
-        <tbody>
-          <tr><td>Real price list per m² for each deliverable, minimum fee, what's included</td><td>Silvan / sales</td></tr>
-          <tr><td>Wording, German version, and which entry points to launch with</td><td>Anna</td></tr>
-          <tr><td>Confirm Pipedrive as the lead destination, and which fields sales needs</td><td>Anna</td></tr>
-          <tr><td>What the assistant may answer beyond pricing</td><td>Silvan, Tuesday call</td></tr>
-          <tr><td>Satellite photo source and licence for the public site</td><td>Milton (test)</td></tr>
-        </tbody>
-      </table>
-      <p class="fine">The real tool must also work on phones, because many visitors arrive from ads and email. This mockup page itself is a desktop draft.</p>
-    </div>
-  </div>
-</div></section>
 
 <footer class="foot"><div class="wrap">Project: Lumoview-Building-Analytics-GmbH/platform · mockup for the website price check · 7 Dec 2026 · Companion page: <a href="../website-estimator-chatbot/">how the setup fits together</a></div></footer>
 </main>
