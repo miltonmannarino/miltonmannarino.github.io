@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="project" content="Lumoview-Building-Analytics-GmbH/platform">
+<title>Rio's review of the Höven 170 church — what he fixed after Marvin</title>
+<style>
+  :root {
+    --paper: #f7f6f2; --ink: #1d1f22; --muted: #5d6168; --rule: #d9d6ce; --panel: #ffffff;
+    --revit: #1f5fa8; --lumocad: #c8372d; --model: #7a4fb0; --field: #4d7a3a; --good: #2f7d4f;
+    --high: #b3261e; --med: #a86300; --low: #6b7280; --chip: #ecebe6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #16181b; --ink: #e8e6e1; --muted: #a3a7ad; --rule: #33363b; --panel: #1e2124;
+      --revit: #6aa5ea; --lumocad: #f0776c; --model: #b69be0; --field: #8fc275; --good: #6fcf97;
+      --high: #f2867d; --med: #f0b35a; --low: #9ca3af; --chip: #2a2d31;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink);
+    font: 16px/1.6 "Inter", "Segoe UI", system-ui, -apple-system, sans-serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 56px 48px 96px; }
+  a { color: inherit; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); text-underline-offset: 3px; }
+  a:focus-visible { outline: 2px solid var(--revit); outline-offset: 2px; border-radius: 3px; }
+  header { border-bottom: 2px solid var(--ink); padding-bottom: 28px; margin-bottom: 40px; }
+  .kicker { font: 600 13px/1 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .04em; color: var(--muted); }
+  h1 { font-size: 40px; line-height: 1.15; margin: 14px 0 16px; letter-spacing: -.01em; max-width: 900px; }
+  .meta { color: var(--muted); font-size: 15px; max-width: 900px; }
+  h2 { font-size: 26px; margin: 64px 0 8px; padding-top: 12px; border-top: 1px solid var(--rule); }
+  h2 .letter { font: 700 15px/1 ui-monospace, Menlo, monospace; color: var(--muted); margin-right: 10px; vertical-align: 3px; }
+  h3 { font-size: 18px; margin: 0 0 6px; line-height: 1.35; }
+  p { margin: 0 0 12px; max-width: 78ch; }
+  .lead { font-size: 18px; max-width: 80ch; }
+  code { font: 14px ui-monospace, Menlo, monospace; background: var(--chip); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+  a.t { font: 600 12.5px/1 ui-monospace, Menlo, monospace; white-space: nowrap; text-decoration: none;
+    background: var(--chip); padding: 3px 7px 3px 6px; border-radius: 4px; border-left: 3px solid var(--muted); }
+  a.t:hover { background: color-mix(in srgb, var(--chip) 60%, var(--revit) 18%); }
+  .short { display: grid; grid-template-columns: 1fr 1fr; gap: 0 48px; margin-top: 8px; }
+  .short ol { margin: 0; padding-left: 22px; }
+  .short li { margin-bottom: 10px; }
+  .short h3 { margin: 0 0 10px; font-size: 15px; color: var(--muted); font-weight: 600; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; margin: 16px 0 8px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th { font-size: 13px; color: var(--muted); font-weight: 600; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .where { font: 600 11.5px/1 ui-monospace, Menlo, monospace; padding: 3px 7px; border-radius: 3px; white-space: nowrap;
+    border: 1px solid currentColor; display: inline-block; }
+  .w-revit { color: var(--revit); } .w-lumocad { color: var(--lumocad); } .w-model { color: var(--model); } .w-field { color: var(--field); }
+  .finding { display: grid; grid-template-columns: 92px 1fr; gap: 0 20px; padding: 22px 0; border-bottom: 1px solid var(--rule); }
+  .finding.with-fig { grid-template-columns: 92px minmax(0, 1fr) minmax(0, 560px); }
+  a.zoom { display: block; cursor: zoom-in; }
+  a.zoom:focus-visible { outline: 2px solid var(--revit); outline-offset: 3px; }
+  .sev { font: 700 12px/1.2 ui-monospace, Menlo, monospace; padding-top: 4px; }
+  .sev .id { display: block; font-size: 20px; color: var(--ink); margin-bottom: 6px; }
+  .s-high { color: var(--high); } .s-med { color: var(--med); } .s-low { color: var(--low); }
+  .finding p:last-child { margin-bottom: 0; }
+  .fix { border-left: 3px solid var(--ink); padding-left: 12px; margin-top: 10px; }
+  .hyp { border-left: 3px dashed var(--med); padding-left: 12px; margin-top: 10px; }
+  figure { margin: 0; }
+  figure img { width: 100%; height: auto; display: block; border: 1px solid var(--rule); border-radius: 4px; background: #fff; }
+  figcaption { font-size: 13.5px; color: var(--muted); margin-top: 8px; line-height: 1.45; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 18px 0 0 112px; }
+  .quote { font-style: italic; }
+  ul.plain { padding-left: 20px; margin: 8px 0 0; max-width: 85ch; }
+  ul.plain li { margin-bottom: 8px; }
+  .good li::marker { color: var(--good); }
+  .note { font-size: 14px; color: var(--muted); }
+  footer { margin-top: 72px; padding-top: 20px; border-top: 2px solid var(--ink); font-size: 14px; color: var(--muted); }
+  @media print { a.t { border: 1px solid var(--rule); } .finding { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <div class="kicker">Lumoview-Building-Analytics-GmbH/platform · delivery review · as of 8 Dec 2026</div>
+  <h1>What Rio fixed after Marvin: the Höven 170 church, from LumoCad to a Kips 2D plan</h1>
+  <p class="meta">Rio Weber recorded 17 screen videos (5 h 41 min, 2–8 Dec 2026) while taking Marvin's model of the
+  church through LumoCad and Revit to the client Kips. He says the set is about 80 % complete; room tags and areas are
+  still to come. This page reads all of it: what he said, and what was on screen when he said it.
+  Source: <a href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f">Notion, "2. Documentation Improvements after Marvins output"</a>.
+  Every grey chip like <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42b14a002f2c801a8635cd0dd4fa1db7" title="2. Wall Check in Rooms EG — open in Notion, then go to 12:50">S2.3 12:50</a> opens that video in Notion; jump to the time shown. Click a screenshot for full size.</p>
+</header>
+
+<section aria-labelledby="short">
+  <h2 id="short">In short</h2>
+  <p class="lead">Rio rebuilds little; he corrects a lot. Most of his time goes into moving walls and point clouds by a
+  few centimetres and fixing what the Revit import does to walls, doors and windows. Five things would save most of it:</p>
+  <div class="short">
+    <div>
+      <h3>Biggest fixes</h3>
+      <ol>
+        <li><strong>Straighten the point clouds before walls are built.</strong> A leftover 0.2° turn is why walls come out
+        too thick on one side and too thin on the other (B1, B2).</li>
+        <li><strong>Revit import: attach walls to levels and use Rio's join rule.</strong> Every wall arrives "Unconnected"
+        with a fixed height, and joins leave slivers (A1, A2).</li>
+        <li><strong>Fix the arched window and door families.</strong> Arched windows show up in the plan below, and doors
+        lose their leaf. Both reach the client's plan (A3, A4).</li>
+        <li><strong>Doors narrower and centred.</strong> Doors come out up to 25 cm too wide, "happening quite often" (B3).</li>
+        <li><strong>Don't throw away scans the sorter was unsure about,</strong> and place the section scans (C1, C2).</li>
+      </ol>
+    </div>
+    <div>
+      <h3>What already works</h3>
+      <ul class="plain good">
+        <li>Point clouds "very clean … the line is very thin, it's really a dream" <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42a14a002f2c8017bf9ee1f8354a7e23" title="0. First Impression of the Building after import to Revit — open in Notion, then go to 5:53">S0.1 5:53</a>.</li>
+        <li>Model straight to the drawing axes with the right true north; "apply true north" on import works <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42a14a002f2c8017bf9ee1f8354a7e23" title="0. First Impression of the Building after import to Revit — open in Notion, then go to 11:27">S0.1 11:27</a> <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42f14a002f2c80c2b845c7879a539218" title="6. Import corrected Pointclouds in file with right Template — open in Notion, then go to 1:47">S6.1 1:47</a>.</li>
+        <li>First plan "very clean" <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42a14a002f2c8017bf9ee1f8354a7e23" title="0. First Impression of the Building after import to Revit — open in Notion, then go to 3:25">S0.1 3:25</a>; Marvin found the facade wall behind bushes <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42a14a002f2c808b88bfdd1af2f365c7" title="1. Checking and readjusting outside Pointclouds — open in Notion, then go to 0:50">S1.1 0:50</a> and read the section scans right <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42f14a002f2c8031aa51f7d4b90d59c0" title="3. Small Wall adjustment in EG and OG — open in Notion, then go to 11:54">S3.1 11:54</a>.</li>
+        <li>Round window turned into a rectangle with good proportions, the right call for a 2D plan <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#43014a002f2c809c831ad6ff58a17957" title="8. Openings corrections — open in Notion, then go to 15:11">S8.1 15:11</a>.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="time">
+  <h2 id="time">Where the time went</h2>
+  <p>Rio works in two programs: <span class="where w-lumocad">LumoCad</span> on production to straighten and puzzle the
+  point clouds, and <span class="where w-revit">Revit</span> 2026.4 with our Lumoview plugin to correct the model and
+  prepare the client's plans.</p>
+  <table>
+    <thead><tr><th>Section of his recording</th><th>Program</th><th class="num">Minutes</th></tr></thead>
+    <tbody>
+      <tr><td>0. First impression after the Revit import</td><td><span class="where w-revit">Revit</span></td><td class="num">13</td></tr>
+      <tr><td>1. Outside point clouds</td><td><span class="where w-lumocad">LumoCad</span></td><td class="num">46</td></tr>
+      <tr><td>2. Wall check, ground floor (EG)</td><td><span class="where w-revit">Revit</span> <span class="where w-lumocad">LumoCad</span></td><td class="num">105</td></tr>
+      <tr><td>3. Wall adjustment, ground and first floor</td><td><span class="where w-revit">Revit</span> <span class="where w-lumocad">LumoCad</span></td><td class="num">49</td></tr>
+      <tr><td>4. Puzzling the basement</td><td><span class="where w-lumocad">LumoCad</span></td><td class="num">39</td></tr>
+      <tr><td>5. Switching to the Kips template</td><td><span class="where w-revit">Revit</span></td><td class="num">12</td></tr>
+      <tr><td>6. Re-importing the corrected point clouds</td><td><span class="where w-revit">Revit</span></td><td class="num">5</td></tr>
+      <tr><td>7. Wall adjustment, basement (UG)</td><td><span class="where w-revit">Revit</span></td><td class="num">52</td></tr>
+      <tr><td>8. Opening corrections</td><td><span class="where w-revit">Revit</span></td><td class="num">21</td></tr>
+      <tr><td>9. Room tags and areas</td><td>—</td><td class="num">not yet</td></tr>
+      <tr><th>Total</th><th></th><th class="num">341</th></tr>
+    </tbody>
+  </table>
+  <p class="note">Walls (sections 2, 3, 7): about 3 h 26 min. Point clouds (1, 4, 6): about 1 h 30 min.</p>
+</section>
+
+<section aria-labelledby="a">
+  <h2 id="a"><span class="letter">A</span>Revit import (our Lumoview plugin)</h2>
+
+  <div class="finding with-fig">
+    <div class="sev s-high"><span class="id">A1</span>high</div>
+    <div>
+      <h3>Walls arrive unattached: "Top Constraint: Unconnected" with a fixed height</h3>
+      <p>Every wall Rio selects has a fixed height (6.151 m, 4.33 m, 4.00 m, 7.673 m) instead of running to the level above
+      or the roof, so nothing follows when a level or the roof changes. He re-attaches them by hand:
+      <span class="quote">"better to have the walls using the level as a constraint and not a random height … edits easier, more automatic"</span> <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42f14a002f2c8082a818cc61250a2022" title="3. Small Wall adjustment in EG and OG — open in Notion, then go to 4:38">S3.2 4:38</a>.</p>
+      <p>Seen <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42a14a002f2c8017bf9ee1f8354a7e23" title="0. First Impression of the Building after import to Revit — open in Notion, then go to 0:47">S0.1 0:47</a> <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42a14a002f2c8017bf9ee1f8354a7e23" title="0. First Impression of the Building after import to Revit — open in Notion, then go to 1:52">S0.1 1:52</a> <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42a14a002f2c8017bf9ee1f8354a7e23" title="0. First Impression of the Building after import to Revit — open in Notion, then go to 4:35">S0.1 4:35</a> <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42b14a002f2c80dd9733f0ef8ac2e6cf" title="2. Wall Check in Rooms EG — open in Notion, then go to 4:50">S2.2 4:50</a>, fixed by hand <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42f14a002f2c8031aa51f7d4b90d59c0" title="3. Small Wall adjustment in EG and OG — open in Notion, then go to 1:26">S3.1 1:26</a> <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42f14a002f2c8082a818cc61250a2022" title="3. Small Wall adjustment in EG and OG — open in Notion, then go to 3:38">S3.2 3:38</a> <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42f14a002f2c804e985fc51562eab44a" title="7. Wall adjustment UG — open in Notion, then go to 14:31">S7.1 14:31</a>.</p>
+      <p class="hyp">The plugin's own documentation says walls get "Top Constraint = next higher storey level"
+      (<code>manuals/lumocad-subsystems/revit-plugin/GEOMETRY-IMPORT.md</code>, written 6 Oct), and LumoCad stores wall top
+      constraints. So either Rio's plugin build is older than that, or it fails on this building. Not yet checked.</p>
+    </div>
+    <figure><a class="zoom" href="frames/S0.1_0-47.jpg" aria-label="Open the full-size screenshot"><img src="frames/S0.1_0-47.jpg" alt="Revit 3D view of the church with a gable wall selected; the Properties panel shows Top Constraint Unconnected, Unconnected Height 6.151" width="1600" height="716" loading="lazy"></a>
+      <figcaption><a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42a14a002f2c8017bf9ee1f8354a7e23" title="0. First Impression of the Building after import to Revit — open in Notion, then go to 0:47">S0.1 0:47</a> Gable wall <code>LumoWall_514mm</code>: Top Constraint "Unconnected", height 6.151 m, not attached to <code>LumoRoof_300mm</code>.</figcaption></figure>
+  </div>
+
+  <div class="finding with-fig">
+    <div class="sev s-high"><span class="id">A2</span>high</div>
+    <div>
+      <h3>Wall joins: leftover slivers and the wrong join rule</h3>
+      <p>The plugin mitres every join. Rio wants one rule: <strong>the outer wall runs straight through and takes the mitre
+      at outside corners; inner walls just butt into the inner face</strong> <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42b14a002f2c80dd9733f0ef8ac2e6cf" title="2. Wall Check in Rooms EG — open in Notion, then go to 3:13">S2.2 3:13</a> <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42f14a002f2c8082a818cc61250a2022" title="3. Small Wall adjustment in EG and OG — open in Notion, then go to 7:30">S3.2 7:30</a> <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42f14a002f2c8082a818cc61250a2022" title="3. Small Wall adjustment in EG and OG — open in Notion, then go to 14:16">S3.2 14:16</a>.
+      Where a straight wall meets the curved apse wall, the joins leave a small triangle <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42a14a002f2c8017bf9ee1f8354a7e23" title="0. First Impression of the Building after import to Revit — open in Notion, then go to 4:35">S0.1 4:35</a> <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42b14a002f2c803a81d9c5d1c239f6fd" title="2. Wall Check in Rooms EG — open in Notion, then go to 10:58">S2.1 10:58</a>;
+      moving one wall drags a chain of joined walls until he turns joins off <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42f14a002f2c804e985fc51562eab44a" title="7. Wall adjustment UG — open in Notion, then go to 28:37">S7.1 28:37</a>.
+      <span class="quote">"Marvin did some strange wall joins here"</span> <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42f14a002f2c8082a818cc61250a2022" title="3. Small Wall adjustment in EG and OG — open in Notion, then go to 4:24">S3.2 4:24</a>.</p>
+      <p class="fix">Plugin: outer walls mitre, inner walls butt; no join between a straight and a curved wall unless their ends meet.</p>
+    </div>
+    <figure><a class="zoom" href="frames/S0.1_4-35.jpg" aria-label="Open the full-size screenshot"><img src="frames/S0.1_4-35.jpg" alt="Revit floor plan EG00: a selected straight wall meets the curved wall, leaving a thin wedge of wall at the join" width="1600" height="626" loading="lazy"></a>
+      <figcaption><a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42a14a002f2c8017bf9ee1f8354a7e23" title="0. First Impression of the Building after import to Revit — open in Notion, then go to 4:35">S0.1 4:35</a> The blue wedge where <code>LumoWall_520mm</code> meets the curved wall is the leftover triangle.</figcaption></figure>
+  </div>
+
+  <div class="finding with-fig">
+    <div class="sev s-high"><span class="id">A3</span>high</div>
+    <div>
+      <h3>Arched windows appear in the plan of the level below</h3>
+      <p>Ground-floor <code>Lumoview_Multi_Window_Arc</code> windows are drawn in the basement plan, also where there is no
+      basement. <span class="quote">"An error coming from the family … the arch projection places the window on the level below …
+      this is a topic for the plugin … very important"</span> <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42f14a002f2c804e985fc51562eab44a" title="7. Wall adjustment UG — open in Notion, then go to 0:25">S7.1 0:25</a>. Visible right after the first import too
+      <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42a14a002f2c8017bf9ee1f8354a7e23" title="0. First Impression of the Building after import to Revit — open in Notion, then go to 2:39">S0.1 2:39</a>. He hides them view by view, and for Kips swaps arches for rectangles.</p>
+      <p class="fix">Fix the arc window family's plan representation.</p>
+    </div>
+    <figure><a class="zoom" href="frames/S7.1_0-30.jpg" aria-label="Open the full-size screenshot"><img src="frames/S7.1_0-30.jpg" alt="Revit basement plan UG00: a row of window symbols floats outside the basement walls; the selected one is Lumoview_Multi_Window_Arc on level EG" width="1400" height="750" loading="lazy"></a>
+      <figcaption><a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42f14a002f2c804e985fc51562eab44a" title="7. Wall adjustment UG — open in Notion, then go to 0:30">S7.1 0:30</a> Basement plan: the floating row is the ground floor's arched windows (selected: Level EG, sill 1.80 m).</figcaption></figure>
+  </div>
+
+  <div class="finding">
+    <div class="sev s-high"><span class="id">A4</span>high</div>
+    <div>
+      <h3>Doors lose their leaf</h3>
+      <p>Doors such as <code>Lumoview_Multi_SingleDoor1 : Interior_Wood Door 2</code> show as bare holes <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42f14a002f2c804e985fc51562eab44a" title="7. Wall adjustment UG — open in Notion, then go to 34:03">S7.1 34:03</a>
+      <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42f14a002f2c804e985fc51562eab44a" title="7. Wall adjustment UG — open in Notion, then go to 47:16">S7.1 47:16</a> <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#43014a002f2c809c831ad6ff58a17957" title="8. Openings corrections — open in Notion, then go to 9:44">S8.1 9:44</a>. Rio tries our single and double door families and concludes
+      <span class="quote">"it's an import issue, very clear, this is for the plugin"</span>.</p>
+      <p class="hyp">Probably not the importer: in the original project the doors still have their swing (left picture,
+      3 Dec). The leafless doors appear only in the copy pasted into the Kips template (right, 7 Dec), and the <code>1</code> /
+      <code>2</code> suffixes are what Revit adds when pasted families clash with families already in a template. If so,
+      fixing A5 fixes this. To be checked in Revit.</p>
+    </div>
+  </div>
+  <div class="pair">
+    <figure><a class="zoom" href="frames/S2.4_35-25.jpg" aria-label="Open the full-size screenshot"><img src="frames/S2.4_35-25.jpg" alt="Revit plan of the original project on 3 December: a door with its swing arc drawn" width="1600" height="716" loading="lazy"></a>
+      <figcaption><a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42b14a002f2c80b89116d0c8bbeb122b" title="2. Wall Check in Rooms EG — open in Notion, then go to 35:25">S2.4 35:25</a> Original project, 3 Dec: door swing drawn.</figcaption></figure>
+    <figure><a class="zoom" href="frames/S7.1_48-12.jpg" aria-label="Open the full-size screenshot"><img src="frames/S7.1_48-12.jpg" alt="Revit plan of the Kips template project on 7 December: a door opening with frame but no leaf or swing" width="1600" height="716" loading="lazy"></a>
+      <figcaption><a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42f14a002f2c804e985fc51562eab44a" title="7. Wall adjustment UG — open in Notion, then go to 48:12">S7.1 48:12</a> Kips-template copy, 7 Dec: <code>Interior_Wood Door 2</code> with no leaf.</figcaption></figure>
+  </div>
+
+  <div class="finding">
+    <div class="sev s-high"><span class="id">A5</span>high</div>
+    <div>
+      <h3>The import cannot go into the client's template</h3>
+      <p>The import only works into our template, so Rio opens a new Kips-template project, copy-pastes the whole model and
+      fights levels that land one floor or one metre off <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42f14a002f2c8079acf6f9537433717b" title="5. Changing from genaral Template to Kips Template — open in Notion, then go to 0:14">S5.1 0:14</a> <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42f14a002f2c80fa90e7f8091d65afe2" title="5. Changing from genaral Template to Kips Template — open in Notion, then go to 0:18">S5.2 0:18</a>: 12 minutes, and
+      <span class="quote">"I have to clarify with Karl how this template works"</span>.</p>
+      <p class="fix">Let the plugin import into the template that is open (map our storeys onto its levels), or ship the Kips template with our families already in it.</p>
+    </div>
+  </div>
+
+  <div class="finding with-fig">
+    <div class="sev s-med"><span class="id">A9</span>medium</div>
+    <div>
+      <h3>A window at the joint of two walls cuts only one of them</h3>
+      <p>The window where the straight wall meets the curved apse wall is hosted by one wall, so the other stays closed
+      <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42b14a002f2c803a81d9c5d1c239f6fd" title="2. Wall Check in Rooms EG — open in Notion, then go to 11:39">S2.1 11:39</a> <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42b14a002f2c80dd9733f0ef8ac2e6cf" title="2. Wall Check in Rooms EG — open in Notion, then go to 0:00">S2.2 0:00</a> <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42f14a002f2c804e985fc51562eab44a" title="7. Wall adjustment UG — open in Notion, then go to 45:58">S7.1 45:58</a>. Rio calls it a Revit limitation, "not a Marvin issue", but we can avoid it.</p>
+      <p class="fix">Never place an opening across a wall junction (move it, or split the wall at the opening).</p>
+    </div>
+    <figure><a class="zoom" href="frames/S2.2_0-50.jpg" aria-label="Open the full-size screenshot"><img src="frames/S2.2_0-50.jpg" alt="Revit plan: a window sits exactly where a straight wall meets the curved apse wall" width="1420" height="734" loading="lazy"></a>
+      <figcaption><a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42b14a002f2c80dd9733f0ef8ac2e6cf" title="2. Wall Check in Rooms EG — open in Notion, then go to 0:50">S2.2 0:50</a> The window spans the joint between <code>LumoWall_520mm</code> and the curved wall.</figcaption></figure>
+  </div>
+
+  <div class="finding">
+    <div class="sev s-med"><span class="id">A6–8</span>smaller</div>
+    <div>
+      <p><strong>A6 · "Sync RCS" doesn't say which way it syncs.</strong> <span class="quote">"Is it only Revit to LumoCad or the other way?"</span>,
+      then "point clouds not updated"; he deletes and re-imports the clouds by hand <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42b14a002f2c80b89116d0c8bbeb122b" title="2. Wall Check in Rooms EG — open in Notion, then go to 22:20">S2.4 22:20</a> <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42b14a002f2c80b89116d0c8bbeb122b" title="2. Wall Check in Rooms EG — open in Notion, then go to 16:48">S2.4 16:48</a>.
+      Name the direction on the button and report what changed.</p>
+      <p><strong>A7 · Curved floor slab arrives as straight segments.</strong> <span class="quote">"I can do it with a real curve, much cleaner"</span> <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42f14a002f2c8082a818cc61250a2022" title="3. Small Wall adjustment in EG and OG — open in Notion, then go to 23:22">S3.2 23:22</a>.</p>
+      <p><strong>A8 · Walls with an edited profile leave a hole</strong> until the profile is reset <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42b14a002f2c80b89116d0c8bbeb122b" title="2. Wall Check in Rooms EG — open in Notion, then go to 42:14">S2.4 42:14</a> <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42f14a002f2c8082a818cc61250a2022" title="3. Small Wall adjustment in EG and OG — open in Notion, then go to 9:52">S3.2 9:52</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="b">
+  <h2 id="b"><span class="letter">B</span>The model Marvin built</h2>
+
+  <div class="finding">
+    <div class="sev s-high"><span class="id">B1</span>high<br>root cause</div>
+    <div>
+      <h3>Point clouds keep a small rotation, so walls come out too thick or too thin</h3>
+      <p>After puzzling, rooms are still turned by about 0.2°, which is 5–7 cm across the building <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42a14a002f2c808b88bfdd1af2f365c7" title="1. Checking and readjusting outside Pointclouds — open in Notion, then go to 15:28">S1.1 15:28</a>
+      <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42b14a002f2c80b197c7defd71fd4d03" title="1. Checking and readjusting outside Pointclouds — open in Notion, then go to 7:39">S1.2 7:39</a> <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42f14a002f2c8031aa51f7d4b90d59c0" title="3. Small Wall adjustment in EG and OG — open in Notion, then go to 8:11">S3.1 8:11</a>. Rio's own diagnosis: Marvin saw a slightly rotated cloud, read one wall thicker and the
+      other thinner, and <span class="quote">"felt free to make this wall thinner, and there was a mistake"</span>
+      <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42f14a002f2c8031aa51f7d4b90d59c0" title="3. Small Wall adjustment in EG and OG — open in Notion, then go to 16:55">S3.1 16:55</a>. He straightens clouds in LumoCad first with "R" (precise rotation), <span class="quote">"this tool is
+      working good"</span> <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42a14a002f2c808b88bfdd1af2f365c7" title="1. Checking and readjusting outside Pointclouds — open in Notion, then go to 17:45">S1.1 17:45</a>.</p>
+      <p class="fix">A straightening step before wall generation: rotate each room or floor so its main wall directions match the building axes.</p>
+    </div>
+  </div>
+
+  <div class="finding">
+    <div class="sev s-high"><span class="id">B2</span>high</div>
+    <div>
+      <h3>Wall thickness off by 3–9 cm</h3>
+      <p>93 → 90 cm <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42a14a002f2c8017bf9ee1f8354a7e23" title="0. First Impression of the Building after import to Revit — open in Notion, then go to 3:48">S0.1 3:48</a>, 19 → 14 cm <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42b14a002f2c80dd9733f0ef8ac2e6cf" title="2. Wall Check in Rooms EG — open in Notion, then go to 16:39">S2.2 16:39</a>, 60 → 55 cm <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42b14a002f2c801a8635cd0dd4fa1db7" title="2. Wall Check in Rooms EG — open in Notion, then go to 4:15">S2.3 4:15</a>, 32 → 27 cm <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42b14a002f2c80b89116d0c8bbeb122b" title="2. Wall Check in Rooms EG — open in Notion, then go to 31:43">S2.4 31:43</a>,
+      gallery railing 18 → 10 cm <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42f14a002f2c8031aa51f7d4b90d59c0" title="3. Small Wall adjustment in EG and OG — open in Notion, then go to 20:55">S3.1 20:55</a>, basement 34.5 / 38 cm <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42b14a002f2c80b89116d0c8bbeb122b" title="2. Wall Check in Rooms EG — open in Notion, then go to 45:46">S2.4 45:46</a> <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42f14a002f2c804e985fc51562eab44a" title="7. Wall adjustment UG — open in Notion, then go to 26:28">S7.1 26:28</a>. Mostly a consequence of B1.</p>
+    </div>
+  </div>
+
+  <div class="finding with-fig">
+    <div class="sev s-high"><span class="id">B3</span>high</div>
+    <div>
+      <h3>Doors modelled too wide</h3>
+      <p>The entrance door is 190 cm in the model and 163–165 cm in the point cloud: <span class="quote">"Marvin did it so big …
+      happening quite often"</span> <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#43014a002f2c809c831ad6ff58a17957" title="8. Openings corrections — open in Notion, then go to 0:19">S8.1 0:19</a>; <span class="quote">"all openings are too big"</span> <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42b14a002f2c80b89116d0c8bbeb122b" title="2. Wall Check in Rooms EG — open in Notion, then go to 35:23">S2.4 35:23</a>.
+      Rio's rule: inner and outer doors are centred on each other and on the building axis, so he draws the centre line and
+      places the doors on it <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#43014a002f2c809c831ad6ff58a17957" title="8. Openings corrections — open in Notion, then go to 1:20">S8.1 1:20</a> <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#43014a002f2c809c831ad6ff58a17957" title="8. Openings corrections — open in Notion, then go to 11:40">S8.1 11:40</a>. Width stays a guess because doors are never scanned open <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#43014a002f2c809c831ad6ff58a17957" title="8. Openings corrections — open in Notion, then go to 10:41">S8.1 10:41</a>.</p>
+      <p class="fix">Take the width from the opening in the cloud, then snap to symmetry.</p>
+    </div>
+    <figure><a class="zoom" href="frames/S8.1_0-40.jpg" aria-label="Open the full-size screenshot"><img src="frames/S8.1_0-40.jpg" alt="Revit plan of the entrance: a double door drawn wider than the 1.63 m opening Rio measures in the point cloud" width="1300" height="790" loading="lazy"></a>
+      <figcaption><a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#43014a002f2c809c831ad6ff58a17957" title="8. Openings corrections — open in Notion, then go to 0:40">S8.1 0:40</a> Rio's line over the opening in the cloud measures 1.629 m; the modelled double door is about 1.90 m.</figcaption></figure>
+  </div>
+
+  <div class="finding">
+    <div class="sev s-med"><span class="id">B4</span>medium</div>
+    <div>
+      <h3>Rooms a few centimetres off</h3>
+      <p>4 cm <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42a14a002f2c808b88bfdd1af2f365c7" title="1. Checking and readjusting outside Pointclouds — open in Notion, then go to 27:24">S1.1 27:24</a>, 5.5 cm <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42b14a002f2c801a8635cd0dd4fa1db7" title="2. Wall Check in Rooms EG — open in Notion, then go to 11:31">S2.3 11:31</a>, about 30 cm on the first floor <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42f14a002f2c8031aa51f7d4b90d59c0" title="3. Small Wall adjustment in EG and OG — open in Notion, then go to 20:14">S3.1 20:14</a>. His evidence: door frame
+      to corner distances on both sides of a wall, and the 360° images.
+      <span class="quote">"For Kips probably not necessary, but I want to do that to be able to train Marvin … doors not matching
+      the frames is an important issue"</span> <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42b14a002f2c801a8635cd0dd4fa1db7" title="2. Wall Check in Rooms EG — open in Notion, then go to 12:18">S2.3 12:18</a>.</p>
+    </div>
+  </div>
+
+  <div class="finding">
+    <div class="sev s-med"><span class="id">B5</span>medium</div>
+    <div>
+      <h3>Walls in pieces</h3>
+      <p>Small wall pieces, two walls where there is one, a thin wall running through every floor <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42b14a002f2c80dd9733f0ef8ac2e6cf" title="2. Wall Check in Rooms EG — open in Notion, then go to 5:13">S2.2 5:13</a> <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42b14a002f2c80dd9733f0ef8ac2e6cf" title="2. Wall Check in Rooms EG — open in Notion, then go to 19:01">S2.2 19:01</a>
+      <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42f14a002f2c8082a818cc61250a2022" title="3. Small Wall adjustment in EG and OG — open in Notion, then go to 6:42">S3.2 6:42</a> <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42f14a002f2c8082a818cc61250a2022" title="3. Small Wall adjustment in EG and OG — open in Notion, then go to 14:41">S3.2 14:41</a> <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42f14a002f2c804e985fc51562eab44a" title="7. Wall adjustment UG — open in Notion, then go to 36:01">S7.1 36:01</a>. <span class="quote">"We need to be more clean, not necessarily for Kips but for
+      our future"</span> <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42b14a002f2c80dd9733f0ef8ac2e6cf" title="2. Wall Check in Rooms EG — open in Notion, then go to 11:59">S2.2 11:59</a>. In the basement he deletes Marvin's walls and copies the ground-floor walls down:
+      <span class="quote">"look, it's matching, very good"</span> <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42f14a002f2c804e985fc51562eab44a" title="7. Wall adjustment UG — open in Notion, then go to 13:27">S7.1 13:27</a>.</p>
+      <p class="fix">Walls stacked over each other should share position and thickness across floors.</p>
+    </div>
+  </div>
+
+  <div class="finding with-fig">
+    <div class="sev s-med"><span class="id">B6</span>medium</div>
+    <div>
+      <h3>Missing or invented elements</h3>
+      <p>Two wooden columns under the nave gallery are missing <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42a14a002f2c8017bf9ee1f8354a7e23" title="0. First Impression of the Building after import to Revit — open in Notion, then go to 5:20">S0.1 5:20</a> <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42f14a002f2c8031aa51f7d4b90d59c0" title="3. Small Wall adjustment in EG and OG — open in Notion, then go to 13:29">S3.1 13:29</a>; he models them 25 × 25 cm
+      <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42f14a002f2c8082a818cc61250a2022" title="3. Small Wall adjustment in EG and OG — open in Notion, then go to 17:17">S3.2 17:17</a>. Walls missing <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42a14a002f2c808b88bfdd1af2f365c7" title="1. Checking and readjusting outside Pointclouds — open in Notion, then go to 25:07">S1.1 25:07</a> <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42b14a002f2c801a8635cd0dd4fa1db7" title="2. Wall Check in Rooms EG — open in Notion, then go to 14:51">S2.3 14:51</a> <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42f14a002f2c8082a818cc61250a2022" title="3. Small Wall adjustment in EG and OG — open in Notion, then go to 21:40">S3.2 21:40</a>. Something modelled where there is no scan
+      <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42f14a002f2c8082a818cc61250a2022" title="3. Small Wall adjustment in EG and OG — open in Notion, then go to 9:12">S3.2 9:12</a>. Furniture modelled as a door <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42a14a002f2c8017bf9ee1f8354a7e23" title="0. First Impression of the Building after import to Revit — open in Notion, then go to 4:51">S0.1 4:51</a> (good that it was seen; Kips counts it as furniture).</p>
+    </div>
+    <figure><a class="zoom" href="frames/S0.1_5-25.jpg" aria-label="Open the full-size screenshot"><img src="frames/S0.1_5-25.jpg" alt="LumoCad point cloud view of the nave with a 360 degree photo showing pews and wooden posts under the gallery" width="1370" height="940" loading="lazy"></a>
+      <figcaption><a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42a14a002f2c8017bf9ee1f8354a7e23" title="0. First Impression of the Building after import to Revit — open in Notion, then go to 5:25">S0.1 5:25</a> LumoCad, nave "05 Kirchenschiff": the 360° photo shows the wooden posts under the gallery that the model lacks.</figcaption></figure>
+  </div>
+
+  <div class="finding">
+    <div class="sev s-med"><span class="id">B7</span>medium</div>
+    <div>
+      <h3>3D content in the way of a 2D delivery</h3>
+      <p>For a 2D job Rio deletes the roof and the vault: the plan cut hits the roof, and thinning a wall forces the roof to
+      reshape <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42f14a002f2c8031aa51f7d4b90d59c0" title="3. Small Wall adjustment in EG and OG — open in Notion, then go to 0:00">S3.1 0:00</a> <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42f14a002f2c8082a818cc61250a2022" title="3. Small Wall adjustment in EG and OG — open in Notion, then go to 0:54">S3.2 0:54</a> <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42b14a002f2c80b89116d0c8bbeb122b" title="2. Wall Check in Rooms EG — open in Notion, then go to 41:22">S2.4 41:22</a>. Open for Kips: window niches and reveals <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42a14a002f2c8017bf9ee1f8354a7e23" title="0. First Impression of the Building after import to Revit — open in Notion, then go to 5:39">S0.1 5:39</a> <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42f14a002f2c8031aa51f7d4b90d59c0" title="3. Small Wall adjustment in EG and OG — open in Notion, then go to 4:11">S3.1 4:11</a>.</p>
+      <p class="fix">A 2D-only export option: no roof, walls to the level above.</p>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="c">
+  <h2 id="c"><span class="letter">C</span>Point clouds in LumoCad</h2>
+
+  <div class="finding with-fig">
+    <div class="sev s-high"><span class="id">C1</span>high</div>
+    <div>
+      <h3>Good scans discarded automatically</h3>
+      <p>In the basement Rio switches four discarded scans back to "Planar": <span class="quote">"this was discarded but it's
+      actually good"</span> <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42f14a002f2c800fba26c7c0b27f91e7" title="4. Puzzling Basement — open in Notion, then go to 4:18">S4.1 4:18</a>, <span class="quote">"we need this data"</span> <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42f14a002f2c800fba26c7c0b27f91e7" title="4. Puzzling Basement — open in Notion, then go to 10:56">S4.1 10:56</a>, <span class="quote">"a very
+      good one, we can see the window"</span> <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42f14a002f2c80199954d007b51e3738" title="4. Puzzling Basement — open in Notion, then go to 1:01">S4.3 1:01</a>, <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42f14a002f2c80199954d007b51e3738" title="4. Puzzling Basement — open in Notion, then go to 7:14">S4.3 7:14</a>. The panel says why: <strong>Category OTHER,
+      <code>lowPlacementConfidence</code></strong>. The automatic placement was unsure, so the scan was dropped
+      (<code>src/lumocad/utils/alignment/multiScanGridAlignment.ts</code>).</p>
+      <p class="fix">Low placement confidence should mean "needs placement", not "discarded".</p>
+    </div>
+    <figure><a class="zoom" href="frames/S4.3_1-05.jpg" aria-label="Open the full-size screenshot"><img src="frames/S4.3_1-05.jpg" alt="LumoCad basement room 05 Heizung: measurement 1 is marked Discarded with discard reason category OTHER, lowPlacementConfidence" width="1600" height="928" loading="lazy"></a>
+      <figcaption><a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42f14a002f2c80199954d007b51e3738" title="4. Puzzling Basement — open in Notion, then go to 1:05">S4.3 1:05</a> Scan 1 in "05 Heizung": Discarded, reason <code>lowPlacementConfidence</code>. Rio puts it back.</figcaption></figure>
+  </div>
+
+  <div class="finding with-fig">
+    <div class="sev s-high"><span class="id">C2</span>high</div>
+    <div>
+      <h3>Section scans not placed, and unplaced scans drawn over the plan</h3>
+      <p>Section scans are not puzzled: <span class="quote">"what I will miss very soon … the roof angle, storey heights, the staircase;
+      a step Marvin should do soon"</span> <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42a14a002f2c8017bf9ee1f8354a7e23" title="0. First Impression of the Building after import to Revit — open in Notion, then go to 6:11">S0.1 6:11</a> <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42f14a002f2c80c2b845c7879a539218" title="6. Import corrected Pointclouds in file with right Template — open in Notion, then go to 1:17">S6.1 1:17</a>. Discarded and unplaced scans sit in the middle of the
+      floor with their clouds drawn over the rooms <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42a14a002f2c8017bf9ee1f8354a7e23" title="0. First Impression of the Building after import to Revit — open in Notion, then go to 7:01">S0.1 7:01</a> <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42b14a002f2c80b197c7defd71fd4d03" title="1. Checking and readjusting outside Pointclouds — open in Notion, then go to 13:51">S1.2 13:51</a> <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42b14a002f2c80dd9733f0ef8ac2e6cf" title="2. Wall Check in Rooms EG — open in Notion, then go to 9:49">S2.2 9:49</a>, so he moves them out of the way
+      before every room <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42f14a002f2c800fba26c7c0b27f91e7" title="4. Puzzling Basement — open in Notion, then go to 7:20">S4.1 7:20</a> <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42f14a002f2c800fba26c7c0b27f91e7" title="4. Puzzling Basement — open in Notion, then go to 9:34">S4.1 9:34</a> <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42f14a002f2c800fba26c7c0b27f91e7" title="4. Puzzling Basement — open in Notion, then go to 12:52">S4.1 12:52</a>. Where sections were placed, he relies on them <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42f14a002f2c8031aa51f7d4b90d59c0" title="3. Small Wall adjustment in EG and OG — open in Notion, then go to 10:06">S3.1 10:06</a>.</p>
+      <p class="fix">Place section scans; park anything unplaced outside the floor's outline.</p>
+    </div>
+    <figure><a class="zoom" href="frames/S0.1_7-15.jpg" aria-label="Open the full-size screenshot"><img src="frames/S0.1_7-15.jpg" alt="LumoCad top view of the nave: a yellow discarded scan pin and a half-circle point cloud sit in the middle of the room" width="1600" height="928" loading="lazy"></a>
+      <figcaption><a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42a14a002f2c8017bf9ee1f8354a7e23" title="0. First Impression of the Building after import to Revit — open in Notion, then go to 7:15">S0.1 7:15</a> A discarded scan (yellow pin) and its apse-shaped cloud drawn in the middle of the nave.</figcaption></figure>
+  </div>
+
+  <div class="finding with-fig">
+    <div class="sev s-med"><span class="id">C3</span>medium</div>
+    <div>
+      <h3>Outside scans can slide along the facade</h3>
+      <p>A facade scan sees one wall, so nothing fixes it along that wall <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42a14a002f2c808b88bfdd1af2f365c7" title="1. Checking and readjusting outside Pointclouds — open in Notion, then go to 8:01">S1.1 8:01</a> <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42b14a002f2c80b197c7defd71fd4d03" title="1. Checking and readjusting outside Pointclouds — open in Notion, then go to 1:44">S1.2 1:44</a> <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42b14a002f2c801a8635cd0dd4fa1db7" title="2. Wall Check in Rooms EG — open in Notion, then go to 5:46">S2.3 5:46</a>
+      <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42f14a002f2c804e985fc51562eab44a" title="7. Wall adjustment UG — open in Notion, then go to 10:49">S7.1 10:49</a>. He sets the building widths by eye to 4 cm <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42a14a002f2c808b88bfdd1af2f365c7" title="1. Checking and readjusting outside Pointclouds — open in Notion, then go to 27:24">S1.1 27:24</a>.</p>
+      <p class="fix">Anchor with the official cadastre / LoD2 building outline we already fetch.</p>
+    </div>
+    <figure><a class="zoom" href="frames/S1.1_8-15.jpg" aria-label="Open the full-size screenshot"><img src="frames/S1.1_8-15.jpg" alt="LumoCad point cloud edit on EG00 with red guidelines; an outside scan holds only a few facade points" width="1600" height="928" loading="lazy"></a>
+      <figcaption><a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42a14a002f2c808b88bfdd1af2f365c7" title="1. Checking and readjusting outside Pointclouds — open in Notion, then go to 8:15">S1.1 8:15</a> Outside scan 24 holds a few facade points; Rio: "completely free, there is no constraint".</figcaption></figure>
+  </div>
+
+  <div class="finding">
+    <div class="sev s-low"><span class="id">C4–5</span>smaller</div>
+    <div>
+      <p><strong>C4 · All basement scans locked;</strong> he unlocks everything before moving <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42f14a002f2c800fba26c7c0b27f91e7" title="4. Puzzling Basement — open in Notion, then go to 6:25">S4.1 6:25</a>.</p>
+      <p><strong>C5 · Two scans disagree and he has to pick.</strong> <span class="quote">"That's why I need clear point clouds and not be in
+      the position to decide for one or the other"</span> <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42b14a002f2c803a81d9c5d1c239f6fd" title="2. Wall Check in Rooms EG — open in Notion, then go to 7:55">S2.1 7:55</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="d">
+  <h2 id="d"><span class="letter">D</span>Requests for LumoCad</h2>
+  <ul class="plain">
+    <li>Duplicate a guideline by Alt-drag; copy-paste of guidelines does not work <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42a14a002f2c808b88bfdd1af2f365c7" title="1. Checking and readjusting outside Pointclouds — open in Notion, then go to 16:34">S1.1 16:34</a> <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42a14a002f2c808b88bfdd1af2f365c7" title="1. Checking and readjusting outside Pointclouds — open in Notion, then go to 18:35">S1.1 18:35</a>.</li>
+    <li>Move with the arrow keys, in small and big steps <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42a14a002f2c808b88bfdd1af2f365c7" title="1. Checking and readjusting outside Pointclouds — open in Notion, then go to 18:00">S1.1 18:00</a>.</li>
+    <li>A circle guide to test curved walls <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42f14a002f2c80199954d007b51e3738" title="4. Puzzling Basement — open in Notion, then go to 3:58">S4.3 3:58</a>.</li>
+    <li>Show neighbouring rooms' clouds as an overlay while placing a room <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42b14a002f2c801a8635cd0dd4fa1db7" title="2. Wall Check in Rooms EG — open in Notion, then go to 18:52">S2.3 18:52</a>.</li>
+    <li>The ruler is hard to see <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42b14a002f2c80b197c7defd71fd4d03" title="1. Checking and readjusting outside Pointclouds — open in Notion, then go to 6:45">S1.2 6:45</a>.</li>
+  </ul>
+</section>
+
+<section aria-labelledby="e">
+  <h2 id="e"><span class="letter">E</span>Scanning on site</h2>
+  <p>For the capture team; these limit what any software can recover.</p>
+  <ul class="plain">
+    <li>No scan reaches window height on the facade, so wall depth stays open <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42a14a002f2c808b88bfdd1af2f365c7" title="1. Checking and readjusting outside Pointclouds — open in Notion, then go to 1:20">S1.1 1:20</a> <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42b14a002f2c803a81d9c5d1c239f6fd" title="2. Wall Check in Rooms EG — open in Notion, then go to 9:19">S2.1 9:19</a>.</li>
+    <li>Scan in doorways so rooms link up <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42f14a002f2c800fba26c7c0b27f91e7" title="4. Puzzling Basement — open in Notion, then go to 2:11">S4.1 2:11</a> <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42f14a002f2c800fba26c7c0b27f91e7" title="4. Puzzling Basement — open in Notion, then go to 3:48">S4.1 3:48</a>.</li>
+    <li>Scans taken without looking at the scanner, arm stretched out <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42f14a002f2c8031aa51f7d4b90d59c0" title="3. Small Wall adjustment in EG and OG — open in Notion, then go to 7:00">S3.1 7:00</a> <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#42f14a002f2c80199954d007b51e3738" title="4. Puzzling Basement — open in Notion, then go to 12:38">S4.3 12:38</a>.</li>
+    <li>Doors never captured open; the stair going up never scanned <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#43014a002f2c809c831ad6ff58a17957" title="8. Openings corrections — open in Notion, then go to 10:41">S8.1 10:41</a> <a class="t" href="https://www.notion.so/42a14a002f2c8041bc61de9a2ac0644f#43014a002f2c809c831ad6ff58a17957" title="8. Openings corrections — open in Notion, then go to 14:39">S8.1 14:39</a>.</li>
+  </ul>
+</section>
+
+<section aria-labelledby="checks">
+  <h2 id="checks">Checks to build, so the next building is caught before Rio</h2>
+  <p>Each recurring problem gets an automatic check. "Builds on" names an existing LumoCad lab tool that already measures part of it.</p>
+  <table>
+    <thead><tr><th>Check</th><th>Catches</th><th>Where it runs</th><th>Builds on</th></tr></thead>
+    <tbody>
+      <tr><td>Every imported wall has a level as its top constraint</td><td>A1</td><td>Revit plugin test</td><td>—</td></tr>
+      <tr><td>Arched windows absent from the plan below; doors keep their leaf after import</td><td>A3, A4</td><td>Revit plugin test</td><td>—</td></tr>
+      <tr><td>No wall slivers or triangles at joins</td><td>A2</td><td>delivery check</td><td><code>wall-joins-inspect</code></td></tr>
+      <tr><td>No opening spans a wall junction</td><td>A9</td><td>delivery check</td><td>opening host data</td></tr>
+      <tr><td>Remaining room rotation below 0.1° before walls are built</td><td>B1, B2</td><td>pipeline gate</td><td><code>room-heading-audit</code></td></tr>
+      <tr><td>Door width within 10 cm of the measured opening</td><td>B3</td><td>delivery check</td><td><code>opening-aperture-audit</code></td></tr>
+      <tr><td>Stacked walls share position and thickness</td><td>B5</td><td>delivery check</td><td><code>cross-floor-wall-audit</code></td></tr>
+      <tr><td>No scan discarded only for <code>lowPlacementConfidence</code></td><td>C1</td><td>QC list</td><td>discard metadata</td></tr>
+      <tr><td>No unplaced scan inside the floor outline</td><td>C2</td><td>QC list</td><td>scan positions</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section aria-labelledby="open">
+  <h2 id="open">What's open</h2>
+  <table>
+    <thead><tr><th>Question or gap</th><th>Who</th></tr></thead>
+    <tbody>
+      <tr><td>Which plugin build Rio used, and why walls are "Unconnected" despite the documented behaviour (A1)</td><td>Piotr</td></tr>
+      <tr><td>Door leaves: lost in the Kips-template copy or in the import? (A4); import into the open template (A5)</td><td>Piotr</td></tr>
+      <tr><td>Join rule (A2), arc window family (A3), "Sync RCS" direction (A6)</td><td>Piotr</td></tr>
+      <tr><td>Section placement and the discard rule (C1, C2)</td><td>Piotr</td></tr>
+      <tr><td>Door width and symmetry (B3), the checks table</td><td>Milton</td></tr>
+      <tr><td>Kips: are window niches and reveals needed? Round windows as rectangles? How the template's levels should be used?
+        (name heard as "Karl" in the recording)</td><td>Rio, with the Kips contact</td></tr>
+      <tr><td>Section 9 (room tags, area calculation) not recorded yet</td><td>Rio</td></tr>
+    </tbody>
+  </table>
+  <p class="note">Not verified: the A1 and A4 explanations come from the recordings and the plugin docs, not from running the import.
+  Quotes are from a machine transcript and lightly trimmed; the time stamps are exact.</p>
+</section>
+
+<section aria-labelledby="how">
+  <h2 id="how">How this review was made</h2>
+  <p>A small tool in the platform repo, <code>pnpm review-videos</code>, downloads the videos from the Notion page,
+  transcribes them offline with whisper.cpp (about 20× real time on a laptop) and cuts screenshots at chosen moments.
+  First pass: read all transcripts and mark every moment where Rio finds, fixes or approves something (about 200).
+  Second pass: look at the screen at the moments where the words alone are unclear. The Properties panel and the
+  selected element often say more than the sentence, as with A1, A4 and C1. Rio's webcam corner is blanked in the pictures.</p>
+  <p class="note">One trap for next time: whisper can get stuck repeating a phrase after a long silence and silently lose
+  the speech that follows (25 minutes of section 2 the first time). The tool now prevents that and warns when a transcript
+  is mostly repeats.</p>
+</section>
+
+<footer>Page for Lumoview-Building-Analytics-GmbH/platform · written 8 Dec 2026 · full notes in the repo at
+<code>manuals/reviews/2026-12-rio-hoeven-170.md</code></footer>
+</main>
+</body>
+</html>
