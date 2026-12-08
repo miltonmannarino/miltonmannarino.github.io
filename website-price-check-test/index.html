@@ -1,0 +1,952 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="project" content="Lumoview-Building-Analytics-GmbH/platform">
+<title>Preisrechner – Testversion für lumoview.com</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* Brand values read from lumoview.com's Webflow stylesheet, 7 Dec 2026 */
+  :root {
+    --indigo: #2e2382;
+    --indigo-light: #e6e5f0;
+    --indigo-wash: #f2f3f7;
+    --red: #f03932;
+    --red-dark: #c52923;
+    --red-light: #fce7e3;
+    --black: #070514;
+    --text-2: #393743;
+    --text-3: #6a6972;
+    --grey-card: #f7f7f7;
+    --grey-line: #e4e3e8;
+    --ok: #027a48;
+    --ok-light: #ecfdf3;
+    --font: "Source Sans 3", "Source Sans Pro", Verdana, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 18px/1.5 var(--font); color: var(--black); background: #fff; }
+  button, input { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 60px; }
+
+  /* test banner */
+  .banner { background: var(--black); color: #fff; font-size: 14px; }
+  .banner .wrap { display: flex; justify-content: space-between; gap: 20px; padding-top: 10px; padding-bottom: 10px; }
+  .banner b { color: #ffb3ae; font-weight: 700; }
+  .banner a { color: #fff; }
+  .banner .demo { white-space: nowrap; }
+
+  /* fake site nav */
+  .nav { border-bottom: 1px solid var(--grey-line); box-shadow: 0 2px 12px rgba(7,5,20,.04); }
+  .nav .wrap { display: flex; align-items: center; height: 80px; gap: 34px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-size: 19px; letter-spacing: .18em; color: var(--black); }
+  .nav ul { display: flex; gap: 30px; list-style: none; margin: 0 0 0 auto; padding: 0; font-size: 16px; color: var(--text-2); }
+  .lang { display: inline-flex; border: 1px solid var(--indigo); border-radius: 4px; overflow: hidden; }
+  .lang button { border: 0; background: #fff; color: var(--indigo); padding: 6px 12px; font-size: 14px; font-weight: 700; letter-spacing: .04em; cursor: pointer; }
+  .lang button[aria-pressed="true"] { background: var(--indigo); color: #fff; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--indigo); background: var(--indigo); color: #fff; padding: 11px 22px; border-radius: 4px; font-size: 17px; cursor: pointer; text-decoration: none; }
+  .btn:hover { background: #241b6b; }
+  .btn.secondary { background: #fff; color: var(--indigo); }
+  .btn.secondary:hover { background: var(--indigo-wash); }
+  .btn.small { padding: 7px 18px; font-size: 15px; }
+  .btn.big { padding: 15px 28px; font-size: 19px; }
+  .btn[disabled] { opacity: .45; cursor: not-allowed; }
+
+  /* hero */
+  .hero { padding: 70px 0 30px; }
+  .pill { display: inline-block; background: var(--red-light); color: var(--red-dark); font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 4px; letter-spacing: .02em; }
+  h1 { font-size: 54px; line-height: 1.12; font-weight: 400; margin: 16px 0 18px; letter-spacing: -.01em; max-width: 900px; }
+  .mark { font-weight: 800; text-decoration: underline; text-decoration-color: var(--red); text-decoration-thickness: 6px; text-underline-offset: 3px; text-decoration-skip-ink: none; }
+  .hero p.lede { font-size: 20px; color: var(--text-2); max-width: 780px; margin: 0; }
+  .checks { list-style: none; padding: 0; margin: 18px 0 0; display: flex; gap: 28px; color: var(--text-2); font-size: 17px; }
+
+  /* widget */
+  .widget { margin: 34px 0 70px; display: grid; grid-template-columns: 1fr 360px; border: 1px solid var(--grey-line); border-radius: 8px; overflow: hidden; box-shadow: 0 18px 50px rgba(46,35,130,.08); min-height: 620px; }
+  .flow { padding: 30px 36px 34px; }
+  .stepbar { display: flex; gap: 8px; margin: 0 0 26px; padding: 0; }
+  .stepbar li { list-style: none; flex: 1; font-size: 14px; color: var(--text-3); border-top: 3px solid var(--grey-line); padding-top: 8px; }
+  .stepbar li.on { color: var(--black); border-top-color: var(--red); font-weight: 600; }
+  .stepbar li.done { color: var(--text-2); border-top-color: var(--indigo); }
+  .screen h2 { font-size: 32px; line-height: 1.2; font-weight: 400; margin: 0 0 8px; }
+  .screen h2 b { font-weight: 800; }
+  .screen .hint { color: var(--text-3); font-size: 16px; margin: 0 0 22px; }
+
+  .addr { position: relative; max-width: 620px; }
+  .addr input { width: 100%; padding: 16px 18px 16px 50px; border: 2px solid var(--black); border-radius: 8px; font-size: 20px; background: #fff; }
+  .addr input:focus { outline: none; border-color: var(--indigo); box-shadow: 0 0 0 4px var(--indigo-light); }
+  .addr svg.pin { position: absolute; left: 16px; top: 18px; }
+  .suggest { position: absolute; left: 0; right: 0; top: calc(100% + 6px); background: #fff; border: 1px solid var(--grey-line); border-radius: 8px; box-shadow: 0 12px 30px rgba(7,5,20,.1); list-style: none; margin: 0; padding: 6px; z-index: 5; }
+  .suggest button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 10px 12px; border-radius: 6px; cursor: pointer; font-size: 17px; }
+  .suggest button:hover, .suggest button:focus-visible { background: var(--indigo-wash); }
+  .suggest small { color: var(--text-3); }
+  .tryline { margin-top: 16px; font-size: 15px; color: var(--text-3); }
+  .linkbtn { border: 0; background: none; color: var(--indigo); text-decoration: underline; cursor: pointer; padding: 0; font-size: inherit; }
+
+  .progress { list-style: none; padding: 0; margin: 10px 0 0; max-width: 520px; }
+  .progress li { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--grey-line); font-size: 19px; color: var(--text-3); }
+  .progress li .dot { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--grey-line); flex: none; display: grid; place-items: center; font-size: 15px; }
+  .progress li.run { color: var(--black); }
+  .progress li.run .dot { border-color: var(--indigo); border-top-color: transparent; animation: spin .8s linear infinite; }
+  .progress li.ok { color: var(--black); }
+  .progress li.ok .dot { border-color: var(--ok); background: var(--ok); color: #fff; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .confirm { display: grid; grid-template-columns: 1fr 250px; gap: 26px; align-items: start; }
+  .map { border-radius: 8px; overflow: hidden; border: 1px solid var(--grey-line); background: #a9ab98; }
+  .map svg { display: block; width: 100%; height: auto; }
+  .bld { cursor: pointer; transition: fill .15s; }
+  .bld:hover { fill: #b8aaa2; }
+  .bld:focus { outline: none; }
+  .bld:focus-visible { stroke: #fff; stroke-width: 3; }
+  .bld.sel { fill: rgba(240,57,50,.35); stroke: var(--red); stroke-width: 3.5; }
+  .facts-mini { background: var(--grey-card); border-radius: 8px; padding: 18px; font-size: 16px; }
+  .facts-mini b { display: block; font-size: 18px; margin-bottom: 4px; }
+  .facts-mini p { margin: 0 0 12px; color: var(--text-2); }
+  .actions { display: flex; gap: 12px; margin-top: 22px; flex-wrap: wrap; align-items: center; }
+
+  .q { margin-bottom: 24px; }
+  .q h3 { font-size: 19px; margin: 0 0 10px; font-weight: 600; }
+  .q .qhint { font-size: 15px; color: var(--text-3); margin: -6px 0 10px; }
+  .opts { display: flex; gap: 12px; flex-wrap: wrap; }
+  .opt { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 150px; padding: 16px 18px; border: 1.5px solid var(--grey-line); border-radius: 8px; background: var(--grey-card); cursor: pointer; text-align: left; font-size: 17px; }
+  .opts.four { display: grid; grid-template-columns: repeat(4, 1fr); max-width: 760px; }
+  .opts.four .opt { min-width: 0; }
+  .opts.two .opt { min-width: 260px; }
+  .opt:hover { border-color: var(--indigo); }
+  .opt[aria-pressed="true"] { border-color: var(--indigo); background: var(--indigo-wash); box-shadow: inset 0 0 0 1px var(--indigo); }
+  .opt small { color: var(--text-3); font-size: 14px; }
+  .opt span, .opt small { overflow-wrap: break-word; max-width: 100%; }
+  .opt.row { flex-direction: row; align-items: center; min-width: 0; padding: 11px 18px; }
+  .fromchat { font-size: 15px; color: var(--ok); margin: 10px 0 0; }
+  .chatcta { display: flex; align-items: center; justify-content: space-between; gap: 18px; max-width: 760px; margin: -6px 0 26px; padding: 12px 16px; border: 1.5px dashed var(--indigo); border-radius: 8px; background: #fff; font-size: 16px; color: var(--text-2); }
+  .chatcta b { color: var(--black); }
+  .chatcta .btn { flex: none; }
+
+  .result-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; }
+  .result-head .where { font-size: 15px; color: var(--text-3); }
+  .numbers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin: 20px 0 22px; border-top: 1px solid var(--grey-line); border-bottom: 1px solid var(--grey-line); }
+  .numbers > div { padding: 16px 18px 16px 0; }
+  .numbers > div + div { padding-left: 18px; border-left: 1px solid var(--grey-line); }
+  .numbers .big { white-space: nowrap; font-size: 29px; font-weight: 800; line-height: 1.15; text-decoration: underline; text-decoration-color: var(--red); text-decoration-thickness: 4px; text-underline-offset: 4px; text-decoration-skip-ink: none; }
+  .numbers .lab { font-size: 15px; color: var(--text-2); margin-top: 6px; }
+  .tune { display: flex; gap: 14px 30px; flex-wrap: wrap; align-items: center; background: var(--indigo-wash); border-radius: 8px; padding: 14px 18px; font-size: 16px; }
+  .stepper { display: inline-flex; align-items: center; border: 1px solid var(--indigo); border-radius: 4px; overflow: hidden; margin-left: 10px; background: #fff; }
+  .stepper button { border: 0; background: #fff; color: var(--indigo); width: 36px; height: 34px; font-size: 20px; cursor: pointer; }
+  .stepper button:hover { background: var(--indigo-light); }
+  .stepper output { min-width: 34px; text-align: center; font-weight: 700; }
+  .toggle { display: inline-flex; margin-left: 10px; border: 1px solid var(--indigo); border-radius: 4px; overflow: hidden; }
+  .toggle button { border: 0; background: #fff; color: var(--indigo); padding: 5px 14px; cursor: pointer; font-size: 15px; }
+  .toggle button[aria-pressed="true"] { background: var(--indigo); color: #fff; }
+  .price { display: grid; grid-template-columns: 1.2fr 1fr; gap: 26px; margin-top: 22px; }
+  .price .total { background: var(--black); color: #fff; border-radius: 8px; padding: 22px 24px; }
+  .price .total .t { font-size: 15px; color: #c9c7d6; }
+  .price .total .v { white-space: nowrap; font-size: 32px; font-weight: 800; line-height: 1.1; margin: 6px 0 6px; }
+  .price .total .s { font-size: 14px; color: #c9c7d6; }
+  .price .total ul.pkg { list-style: none; margin: 14px 0 0; padding: 10px 0 0; border-top: 1px solid rgba(255,255,255,.15); font-size: 15.5px; color: #e6e5f0; }
+  .price .total ul.pkg li { padding: 2px 0; }
+  .price .total ul.pkg li::before { content: "+ "; color: #ffb3ae; font-weight: 700; }
+  .price .total .why { font-size: 14px; line-height: 1.45; color: #c9c7d6; margin: 12px 0 0; }
+  .incl { list-style: none; margin: 0; padding: 0; font-size: 17px; color: var(--text-2); }
+  .incl li { padding: 3px 0; }
+  .usecase { margin-top: 16px; padding: 12px 14px; background: var(--indigo-wash); border-radius: 8px; font-size: 15.5px; color: var(--text-2); }
+  .usecase b { color: var(--black); }
+  .fine { font-size: 14px; color: var(--text-3); margin-top: 18px; }
+
+  form.quote { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; max-width: 640px; }
+  form.quote label { font-size: 15px; font-weight: 600; display: flex; flex-direction: column; gap: 6px; }
+  form.quote label span { font-weight: 400; color: var(--text-3); }
+  form.quote input[type=text], form.quote input[type=email], form.quote input[type=tel] { padding: 12px 14px; border: 1px solid #b3b3b6; border-radius: 4px; font-size: 17px; }
+  form.quote input:focus { outline: none; border-color: var(--indigo); box-shadow: 0 0 0 3px var(--indigo-light); }
+  form.quote .full { grid-column: 1 / -1; }
+  form.quote .consent { flex-direction: row; align-items: flex-start; gap: 10px; font-weight: 400; color: var(--text-2); }
+  form.quote .reqnote { margin: -4px 0 0; font-size: 13.5px; color: var(--text-3); }
+  .summary { background: var(--grey-card); border-radius: 8px; padding: 14px 18px; font-size: 16px; color: var(--text-2); margin-bottom: 20px; max-width: 640px; }
+  .summary b { color: var(--black); }
+  .summary ul { margin: 6px 0 0; padding-left: 20px; }
+  .done { text-align: left; max-width: 620px; }
+  .done .tick { width: 56px; height: 56px; border-radius: 50%; background: var(--ok-light); color: var(--ok); display: grid; place-items: center; font-size: 30px; margin-bottom: 14px; }
+  .notfound { border-left: 4px solid var(--red); background: var(--red-light); padding: 14px 18px; border-radius: 0 8px 8px 0; margin-bottom: 22px; max-width: 640px; font-size: 17px; }
+
+  /* assistant column */
+  .assist { background: var(--indigo-wash); border-left: 1px solid var(--grey-line); display: flex; flex-direction: column; min-height: 0; }
+  .assist header { padding: 20px 22px 14px; border-bottom: 1px solid var(--grey-line); display: flex; gap: 12px; align-items: center; }
+  .avatar { width: 40px; height: 40px; border-radius: 50%; background: #fff; border: 1px solid var(--grey-line); display: grid; place-items: center; flex: none; }
+  .assist header b { display: block; font-size: 17px; }
+  .assist header small { color: var(--text-3); font-size: 13.5px; }
+  .log { flex: 1; overflow-y: auto; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; max-height: 520px; }
+  .msg { max-width: 92%; padding: 10px 14px; border-radius: 12px; font-size: 15.5px; line-height: 1.45; }
+  .msg.bot { background: #fff; border: 1px solid var(--grey-line); border-bottom-left-radius: 3px; align-self: flex-start; }
+  .msg.me { background: var(--indigo); color: #fff; border-bottom-right-radius: 3px; align-self: flex-end; }
+  .msg.typing { color: var(--text-3); font-style: italic; }
+  .msg.sync { align-self: center; max-width: 100%; background: none; border: 0; padding: 0 6px; font-size: 12.5px; color: var(--text-3); text-align: center; }
+  .msg .acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .msg .acts button { border: 1px solid var(--indigo); background: #fff; color: var(--indigo); border-radius: 999px; padding: 3px 12px; font-size: 14px; cursor: pointer; }
+  .msg .acts button:first-child { background: var(--indigo); color: #fff; }
+  .msg .acts button[disabled] { opacity: .45; cursor: default; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 18px 10px; }
+  .chips button { border: 1px solid var(--indigo); color: var(--indigo); background: #fff; border-radius: 999px; padding: 4px 12px; font-size: 14px; cursor: pointer; }
+  .chips button:hover { background: var(--indigo-light); }
+  .ask { display: flex; gap: 8px; padding: 12px 14px 16px; border-top: 1px solid var(--grey-line); }
+  .ask input { flex: 1; padding: 10px 12px; border: 1px solid #b3b3b6; border-radius: 4px; font-size: 16px; background: #fff; min-width: 0; }
+  .ask input:focus { outline: none; border-color: var(--indigo); }
+  .ai-note { font-size: 12.5px; color: var(--text-3); padding: 0 18px 12px; }
+
+  /* corner bubble */
+  .corner { position: fixed; right: 28px; bottom: 28px; z-index: 30; }
+  .corner > button { width: 64px; height: 64px; border-radius: 50%; border: 3px solid #fff; background: var(--indigo); box-shadow: 0 8px 24px rgba(7,5,20,.25); cursor: pointer; display: grid; place-items: center; }
+  .corner .panel { position: absolute; right: 0; bottom: 80px; width: 380px; background: #fff; border-radius: 8px; box-shadow: 0 20px 60px rgba(7,5,20,.25); padding: 22px; }
+  .corner .panel h3 { margin: 0 0 6px; font-size: 22px; }
+  .corner .panel p { margin: 0 0 14px; font-size: 15px; color: var(--text-2); }
+  .corner .panel .row { display: flex; flex-direction: column; gap: 10px; }
+  .corner .panel .new { position: relative; }
+  .corner .panel .new::after { content: attr(data-new); position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: var(--red); color: #fff; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 3px; }
+
+  footer.foot { padding: 26px 0 40px; font-size: 14px; color: var(--text-3); }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<div class="banner"><div class="wrap">
+  <span data-th="banner"></span>
+  <span class="demo"><span data-t="demo.try"></span> <button class="linkbtn" style="color:#fff" data-demo="koeln">Köln</button> · <button class="linkbtn" style="color:#fff" data-demo="muenchen" data-t="demo.munich"></button></span>
+</div></div>
+
+<nav class="nav" data-ta="nav.aria"><div class="wrap">
+  <span class="logo"><svg width="34" height="22" viewBox="0 0 34 22" aria-hidden="true"><path d="M2 6 L30 1 M2 12 L32 7 M4 18 L30 13" stroke="#f03932" stroke-width="3.2" stroke-linecap="round"/></svg>LUMOVIEW</span>
+  <ul><li><span data-t="nav.1"></span> ⌄</li><li><span data-t="nav.2"></span> ⌄</li><li><span data-t="nav.3"></span> ⌄</li><li><span data-t="nav.4"></span> ⌄</li></ul>
+  <a class="btn small" href="#price" data-t="nav.cta"></a>
+  <span class="lang" role="group" data-ta="lang.aria"><button type="button" data-lang="de">DE</button><button type="button" data-lang="en">EN</button></span>
+</div></nav>
+
+<main>
+<section class="hero" id="price"><div class="wrap">
+  <span class="pill" data-t="pill"></span>
+  <h1 data-th="h1"></h1>
+  <p class="lede" data-t="lede"></p>
+  <ul class="checks"><li>✓ <span data-t="check.1"></span></li><li>✓ <span data-t="check.2"></span></li><li>✓ <span data-t="check.3"></span></li></ul>
+
+  <div class="widget">
+    <div class="flow">
+      <ol class="stepbar" id="stepbar" data-ta="steps.aria">
+        <li data-s="1" data-t="step.1"></li><li data-s="2" data-t="step.2"></li><li data-s="3" data-t="step.3"></li><li data-s="4" data-t="step.4"></li>
+      </ol>
+      <div id="screen" class="screen" aria-live="polite"></div>
+    </div>
+
+    <aside class="assist" data-ta="assist.aria">
+      <header>
+        <span class="avatar"><svg width="24" height="16" viewBox="0 0 34 22" aria-hidden="true"><path d="M2 6 L30 1 M2 12 L32 7 M4 18 L30 13" stroke="#f03932" stroke-width="3.6" stroke-linecap="round"/></svg></span>
+        <span><b data-t="assist.h"></b><small data-t="assist.sub"></small></span>
+      </header>
+      <div class="log" id="log" aria-live="polite"></div>
+      <div class="chips" id="chips"></div>
+      <form class="ask" id="ask" autocomplete="off">
+        <input id="askIn" data-ta="assist.inAria" data-tp="assist.ph">
+        <button class="btn small" type="submit" data-t="assist.send"></button>
+      </form>
+      <div class="ai-note" data-t="assist.note"></div>
+    </aside>
+  </div>
+</div></section>
+
+<footer class="foot"><div class="wrap" data-th="foot"></div></footer>
+</main>
+
+<div class="corner">
+  <div class="panel" id="cornerPanel" hidden role="dialog" data-ta="corner.aria">
+    <h3 data-t="corner.h"></h3>
+    <p data-t="corner.p"></p>
+    <div class="row">
+      <button class="btn new" id="cornerPrice" data-t="corner.price"></button>
+      <button class="btn secondary" data-t="corner.meet"></button>
+      <button class="btn secondary" data-t="corner.inquiry"></button>
+    </div>
+  </div>
+  <button id="cornerBtn" aria-expanded="false" aria-controls="cornerPanel" data-ta="corner.btn">
+    <svg width="30" height="20" viewBox="0 0 34 22" aria-hidden="true"><path d="M2 6 L30 1 M2 12 L32 7 M4 18 L30 13" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/></svg>
+  </button>
+</div>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wait = ms => new Promise(r => setTimeout(r, reduce ? Math.min(ms, 150) : ms));
+  const $ = s => document.querySelector(s);
+  const el = (tag, attrs = {}, ...kids) => {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k === 'class') n.className = v;
+      else if (k.startsWith('on')) { if (v) n.addEventListener(k.slice(2), v); }
+      else if (v !== false && v != null) n.setAttribute(k, v === true ? '' : v);
+    }
+    for (const kid of kids.flat()) if (kid != null && kid !== false) n.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+    return n;
+  };
+
+  // ---------- Texts: German by default, English behind the toggle ----------
+  const T = {
+    de: {
+      title: 'Preisrechner – Testversion für lumoview.com',
+      banner: '<b>Testversion</b> · nur zum internen Testen, nicht auf der öffentlichen Website. Adresssuche, Flächen und Preise sind erfunden, die Antworten des Assistenten sind vorgeschrieben, die Zuordnung Anwendungsfall → Paket ist ein Platzhalter.',
+      'demo.try': 'Ausprobieren:', 'demo.munich': 'München (nicht gefunden)',
+      'nav.aria': 'Navigation der Website (Attrappe)', 'nav.1': 'Anwendungsfälle', 'nav.2': 'Leistungen', 'nav.3': 'Ressourcen', 'nav.4': 'Unternehmen', 'nav.cta': 'Kontakt', 'lang.aria': 'Sprache',
+      pill: 'PREISRECHNER',
+      h1: '<span class="mark">Was kostet die Digitalisierung</span> Ihres Gebäudes?',
+      lede: 'Geben Sie die Adresse ein oder schreiben Sie dem Assistenten. Wir finden Ihr Gebäude in amtlichen Kartendaten, schätzen seine Fläche und zeigen Ihnen eine Preisspanne – in etwa 30 Sekunden.',
+      'check.1': 'Kostenlos und unverbindlich', 'check.2': 'Ohne Anmeldung', 'check.3': 'Genaues Angebot innerhalb eines Werktags',
+      'steps.aria': 'Fortschritt', 'step.1': 'SCHRITT 1 · Adresse', 'step.2': 'SCHRITT 2 · Ihr Gebäude', 'step.3': 'SCHRITT 3 · Ihr Bedarf', 'step.4': 'SCHRITT 4 · Schätzung',
+      'assist.aria': 'Assistent', 'assist.h': 'Fragen? Einfach schreiben.', 'assist.sub': 'Lumoview-Assistent · antwortet in Sekunden',
+      'assist.inAria': 'Nachricht an den Assistenten', 'assist.ph': 'z. B. Haus in Köln vermieten', 'assist.send': 'Senden',
+      'assist.note': 'KI-Assistent. Flächen und Preise stammen aus amtlichen Kartendaten und unserer Preisliste, nie von der KI.',
+      foot: 'Projekt: Lumoview-Building-Analytics-GmbH/platform · Testversion des Preisrechners · Stand 8. Dezember 2026 · <a href="../website-estimator-chatbot/">Setup und Entscheidungen</a> · <a href="../website-price-check-mockup/">Mockup vom 7. Dezember</a>',
+      'corner.aria': 'Kontaktmöglichkeiten', 'corner.h': 'Kostenlose Erstberatung', 'corner.p': 'Sprechen wir über Ihr Projekt und finden heraus, ob Lumoview passt.',
+      'corner.price': 'Preis schätzen · 30 s', 'corner.meet': 'Termin buchen', 'corner.inquiry': 'Anfrage senden', 'corner.btn': 'Kontakt und Preisschätzung', new: 'neu',
+
+      and: 'und', about: 'ca.', aboutCap: 'Ca.', ground: 'Grundfläche', plus: 'plus', plusAttic: 'plus Dachboden', yes: 'Ja', no: 'Nein', back: 'Zurück', quote: '„{s}“', typing: 'schreibt …',
+      floors: n => n === 1 ? '1 Geschoss' : n + ' Geschosse',
+      'use.apartment': 'Mehrfamilienhaus', 'use.office': 'Bürogebäude', 'use.house': 'Einfamilienhaus', 'use.garage': 'Garage / Nebengebäude',
+
+      'addr.h': ['Wo steht ', 'Ihr Gebäude', '?'], 'addr.hint': 'Tippen Sie die Adresse ein und wählen Sie sie aus der Liste.',
+      'addr.aria': 'Adresse des Gebäudes', 'addr.ph': 'Straße, Hausnummer, Ort', 'addr.try': 'Beispiel:',
+      'search.h': 'Einen Moment …', 'search.1': 'Adresse suchen', 'search.2': 'Gebäude in amtlichen Kartendaten finden', 'search.3': 'Geschosse im 3D-Stadtmodell zählen',
+      'confirm.h': ['Ist das ', 'Ihr Gebäude', '?'],
+      'confirm.picked': 'Verstanden. Bestätigen Sie oder tippen Sie auf ein anderes Dach.',
+      'confirm.marked': 'Wir haben es rot markiert. Ist es ein anderes, tippen Sie einfach auf das richtige Dach.',
+      'confirm.source': 'Quelle: amtliche Kartendaten der Länder', 'confirm.yes': 'Ja, das ist es', 'confirm.no': 'Nein, ein anderes', 'confirm.change': 'Adresse ändern',
+      'map.aria': 'Luftbild mit Gebäuden. Das hervorgehobene ist das gefundene Gebäude.', 'map.ground': '{n} Quadratmeter Grundfläche', 'map.sel': 'ausgewählt',
+
+      'needs.h': ['Was ', 'brauchen Sie', '?'], 'needs.hint': 'Wählen Sie eine oder mehrere Leistungen. Sie bekommen einen Paketpreis für alles zusammen.', 'needs.q1': 'Leistungen',
+      'need.plans': 'Grundrisse', 'need.plans.sub': '2D-Pläne als PDF und DWG',
+      'need.area': 'Wohnflächen\u00ADberechnung', 'need.area.sub': 'nach Wohnflächen\u00ADverordnung',
+      'need.rooms': 'Raumbuch', 'need.rooms.sub': 'jeder Raum mit seiner Fläche',
+      'need.bim': '3D-Modell (BIM)', 'need.bim.sub': 'für Planer, Revit / IFC',
+      'needs.fromChat': '✓ Vom Assistenten übernommen. Sie können es hier jederzeit ändern.',
+      'needs.unsureH': 'Unsicher, was Sie brauchen?', 'needs.unsure': 'Beschreiben Sie im Chat, wofür Sie die Unterlagen brauchen. Der Assistent schlägt ein passendes Paket vor.',
+      'needs.unsureBtn': 'Im Chat beschreiben', 'needs.ucChange': 'Im Chat ändern', ucHave: 'Ihr Anwendungsfall:',
+      'needs.q2': 'Wer misst das Gebäude auf?', 'measure.lumoview.sub': 'unser Team scannt vor Ort (Zusatzleistung)', 'measure.self': 'Wir selbst', 'measure.self.sub': 'Sie liefern uns die Scandaten',
+      'needs.q3': 'Was soll zusätzlich aufgemessen werden?', 'needs.q3hint': 'Auch wenn die Räume leer stehen oder nicht genutzt werden.',
+      'space.attic': 'Dachboden', 'space.cellar': 'Keller', 'inline.attic': 'Dachboden', 'inline.cellar': 'Keller', 'needs.show': 'Schätzung anzeigen',
+
+      'res.h': 'Ihre Schätzung', 'res.change': 'Angaben ändern', 'res.noExtras': 'ohne Dachboden und Keller', 'res.area': 'geschätzte Fläche',
+      'res.floorsQ': 'Anzahl Geschosse richtig?', 'res.fewer': 'Ein Geschoss weniger', 'res.more': 'Ein Geschoss mehr',
+      'res.atticQ': 'Dachboden aufmessen?', 'res.cellarQ': 'Keller aufmessen?', 'res.tuneHint': 'Sie kennen Ihr Gebäude am besten. Der Preis passt sich an.',
+      'res.pkg': 'Paketpreis', 'res.vat': 'zzgl. MwSt. · Beispielpreise', 'res.inPkg': 'Im Paket', 'pkg.measure': 'Aufmaß vor Ort durch Lumoview',
+      'res.why': 'Wo der Preis in dieser Spanne liegt, hängt davon ab, wie komplex das Gebäude ist und wofür Sie die Unterlagen genau brauchen. Das genaue Angebot klärt beides.',
+      'incl.scan': 'Scan vor Ort durch unser Team', 'incl.clean': 'Möbel und Personen werden automatisch entfernt', 'incl.formats': 'Lieferung als PDF, DWG oder IFC', 'incl.cloud': 'Ihre Daten in der LumoCloud',
+      'res.ucAsk': 'Erzählen Sie uns im Chat, wofür Sie die Unterlagen brauchen – dann wird das Angebot genauer.', 'res.ucBtn': 'Anwendungsfall beschreiben',
+      'res.quote': 'Genaues Angebot anfordern', 'res.meeting': 'Termin buchen',
+      'res.fine': 'Dies ist eine Schätzung aus amtlichen Kartendaten, kein Angebot. Den genauen Preis erhalten Sie nach einem kurzen Gespräch. Kartendaten: © GeoBasis-DE / Vermessungsverwaltungen der Länder.',
+
+      'quote.h': ['', 'Ihr genaues Angebot', ' – innerhalb eines Werktags'], 'quote.hint': 'Ihre Angaben aus dem Rechner kommen automatisch mit, Sie müssen nichts wiederholen.',
+      'meeting.h': ['', 'Termin buchen', ''], 'meeting.hint': 'Ihre Angaben aus dem Rechner gehen mit, damit wir im Gespräch direkt einsteigen können.',
+      'sum.h': 'Das geht mit Ihrer Anfrage mit:', 'sum.pkg': 'Leistungen:', 'sum.measure': 'Aufmaß:',
+      'f.name': 'Name *', 'f.company': 'Firma *', 'f.email': 'E-Mail *', 'f.emailPh': 'name@firma.de',
+      'f.phone': 'Telefon ', 'f.phoneHint': 'optional, aber hilfreich für eine schnelle Rückfrage', 'f.required': '* Pflichtfeld',
+      'f.consent': 'Ich bin einverstanden, dass Lumoview mich zu dieser Anfrage kontaktiert. Datenschutzerklärung.',
+      'f.send': 'Anfrage senden', 'f.sendMeeting': 'Weiter zur Terminwahl', 'f.back': 'Zurück zur Schätzung',
+      'done.thanks': 'Danke, {name}!', 'done.thanksNoName': 'Danke!',
+      'done.quote': 'Wir haben Ihre Anfrage und schicken Ihnen das genaue Angebot innerhalb eines Werktags.',
+      'done.notfound': 'Wir haben Ihre Anfrage. Unser Team berechnet den Preis von Hand und meldet sich innerhalb eines Werktags.',
+      'done.meeting': 'Ihre Angaben sind gespeichert. Wählen Sie jetzt einen Termin – Ihre Angaben aus dem Rechner sind dabei schon hinterlegt.',
+      'done.calendar': 'Kalender öffnen', 'done.soon': 'Lieber früher sprechen? Buchen Sie ein 20-minütiges Gespräch mit unserem Team.', 'done.another': 'Anderes Gebäude prüfen',
+      'nf.h': ['Dieses Gebäude können wir ', 'nicht automatisch messen', ''], 'nf.pre': 'Für ',
+      'nf.post': ' gibt es noch keine frei verfügbaren amtlichen Kartendaten. Kein Problem: Unser Team rechnet von Hand und schickt Ihnen den Preis innerhalb eines Werktags.',
+      'nf.other': 'Andere Adresse versuchen',
+
+      'chat.hello': 'Hallo! Ich schätze, was die Digitalisierung Ihres Gebäudes kostet, und beantworte Fragen dazu. Starten Sie links mit der Adresse oder schreiben Sie mir einfach, wofür Sie die Unterlagen brauchen.',
+      chips: ['Was bekomme ich?', 'Wie genau ist das?', 'Wir wollen die Wohnungen vermieten', 'Lindenstraße 12, Köln'],
+      'chat.lookup': 'Ich schaue nach. Links sehen Sie gleich Ihr Gebäude.',
+      'chat.found': 'Gefunden! Ist das rot markierte Gebäude Ihres? Wenn nicht, tippen Sie links auf das richtige Dach.',
+      'chat.notfound': 'Für diese Adresse finde ich keine amtlichen Kartendaten: Sie liegt in Bayern, wo sie noch nicht frei verfügbar sind. Hinterlassen Sie links Ihre Kontaktdaten, unser Team rechnet innerhalb eines Werktags von Hand.',
+      'chat.price': 'Gern schätze ich das. Wie lautet die Adresse des Gebäudes? Sie können sie hier oder links eingeben.',
+      'chat.generic': 'Gute Frage. Ich gebe sie an unser Team weiter. Wenn Sie links Ihre Kontaktdaten hinterlassen, antwortet es innerhalb eines Werktags.',
+      'uc.ask': 'Wofür brauchen Sie die Unterlagen? Zum Beispiel für die Vermietung, eine Sanierung oder die Gebäudeverwaltung. Beschreiben Sie es gern in eigenen Worten.',
+      'uc.rental': 'Vermietung', 'uc.renov': 'Sanierung', 'uc.other': 'Etwas anderes', 'uc.otherPrompt': 'Beschreiben Sie es kurz hier im Chat.',
+      'chat.proposeRental': 'Für die Vermietung passen meist {list}. Soll ich das so auswählen?',
+      'chat.renovQ': 'Für die Sanierung: Möchten Sie in 2D arbeiten, in 3D oder in beidem?', 'chat.2d': '2D-Pläne', 'chat.3d': '3D-Modell', 'chat.both': 'Beides',
+      'chat.proposeRenov': 'Dann schlage ich vor: {list}. Soll ich das so auswählen?',
+      'chat.proposeFallback': 'Danke, das nehme ich in Ihre Anfrage auf. Ein festes Paket haben wir dafür nicht, deshalb schätze ich vorsichtig mit {list} als Ausgangspunkt. Die Schätzung ist dann ungenauer; das genaue Angebot stellt das passende Paket zusammen. Soll ich das so auswählen?',
+      'chat.yes': 'Ja, übernehmen', 'chat.no': 'Nein, danke',
+      'chat.applied': 'Erledigt, ich habe {list} links ausgewählt. Sie können das dort jederzeit ändern.',
+      'chat.appliedLater': 'Erledigt, ich habe {list} vorgemerkt. Sie sehen es links, sobald Sie das Gebäude bestätigt haben.',
+      'chat.appliedNoAddr': 'Erledigt, ich habe {list} vorgemerkt. Jetzt fehlt nur noch die Adresse des Gebäudes – hier oder links.',
+      'chat.declined': 'Alles klar, dann wählen Sie links selbst aus. Fragen Sie gern, wenn etwas unklar ist.',
+      'chat.self': 'Notiert: Sie liefern die Scandaten selbst, das Aufmaß durch Lumoview entfällt. Ich habe das links eingetragen.',
+      'sync.address': '↔ Adresse aus dem Formular: {a}', 'sync.building': '↔ Gebäude bestätigt: {use}, {floors}', 'sync.estimate': '↔ Schätzung angezeigt: {area}, {price}',
+      'ans.access': 'Wir brauchen Zugang zu den Räumen, die aufgemessen werden. Für ein ganzes Gebäude heißt das meist ein paar Stunden vor Ort; Mieter müssen nichts ausräumen, unser Scanner entfernt Möbel und Personen automatisch.',
+      'ans.accuracy': 'Die Fläche schätzen wir aus amtlichen Kartendaten, sie liegt meist nah dran. Die Preisspanne hängt vor allem davon ab, wie komplex das Gebäude ist und wofür Sie die Unterlagen brauchen. Der Scan selbst misst zentimetergenau; das genaue Angebot folgt nach einem kurzen Gespräch.',
+      'ans.time': 'Ein typisches Mehrfamilienhaus scannen wir in wenigen Stunden. Die Pläne sind meist nach etwa zwei Wochen fertig (Beispielwerte in dieser Testversion).',
+      'ans.include': 'Sie bekommen die gewählten Leistungen – Grundrisse, Wohnflächenberechnung, Raumbuch oder 3D-Modell – als PDF, DWG oder IFC, dazu Zugang zu Ihren Daten in der LumoCloud.',
+      'ans.privacy': 'Ihre Adresse nutzen wir nur, um das Gebäude zu finden, Ihre Kontaktdaten nur für das Angebot. Details stehen in unserer Datenschutzerklärung.',
+      'ans.ai': 'Ich bin ein KI-Assistent. Ich erkläre und helfe beim Ausfüllen, aber jede Fläche und jeder Preis kommt aus amtlichen Kartendaten und unserer Preisliste, nicht von mir.',
+    },
+    en: {
+      title: 'Price check – test version for lumoview.com',
+      banner: '<b>Test version</b> · for internal testing only, not on the public website. Address lookup, areas and prices are invented, the assistant’s replies are scripted, and the use case → package mapping is a placeholder.',
+      'demo.try': 'Try:', 'demo.munich': 'München (not found)',
+      'nav.aria': 'Site navigation (mock)', 'nav.1': 'Use cases', 'nav.2': 'Services', 'nav.3': 'Resources', 'nav.4': 'Company', 'nav.cta': 'Get in touch', 'lang.aria': 'Language',
+      pill: 'PRICE CHECK',
+      h1: '<span class="mark">What does your building cost</span> to digitise?',
+      lede: 'Enter the address or write to the assistant. We find your building in official map data, estimate its floor area and show you a price range, in about 30 seconds.',
+      'check.1': 'Free and without obligation', 'check.2': 'No sign-up needed', 'check.3': 'Exact quote within one working day',
+      'steps.aria': 'Progress', 'step.1': 'STEP 1 · Address', 'step.2': 'STEP 2 · Your building', 'step.3': 'STEP 3 · What you need', 'step.4': 'STEP 4 · Estimate',
+      'assist.aria': 'Assistant', 'assist.h': 'Questions? Just ask.', 'assist.sub': 'Lumoview assistant · answers in seconds',
+      'assist.inAria': 'Message the assistant', 'assist.ph': 'e.g. Rent out a house in Köln', 'assist.send': 'Send',
+      'assist.note': 'AI assistant. Areas and prices come from official map data and our price list, never from the AI.',
+      foot: 'Project: Lumoview-Building-Analytics-GmbH/platform · test version of the price check · 8 December 2026 · <a href="../website-estimator-chatbot/">Setup and decisions</a> · <a href="../website-price-check-mockup/">Mockup of 7 December</a>',
+      'corner.aria': 'Contact options', 'corner.h': 'Free initial consultation', 'corner.p': 'Let’s talk about your project and find out whether Lumoview fits.',
+      'corner.price': 'Get a price estimate · 30 s', 'corner.meet': 'Book a meeting', 'corner.inquiry': 'Send inquiry', 'corner.btn': 'Contact and price estimate', new: 'new',
+
+      and: 'and', about: 'about', aboutCap: 'About', ground: 'on the ground', plus: 'plus', plusAttic: 'plus an attic', yes: 'Yes', no: 'No', back: 'Back', quote: '“{s}”', typing: 'typing…',
+      floors: n => n === 1 ? '1 floor' : n + ' floors',
+      'use.apartment': 'Apartment building', 'use.office': 'Office building', 'use.house': 'Detached house', 'use.garage': 'Garage / outbuilding',
+
+      'addr.h': ['Where is ', 'your building', '?'], 'addr.hint': 'Start typing the address and pick it from the list.',
+      'addr.aria': 'Building address', 'addr.ph': 'Street, house number, city', 'addr.try': 'Example:',
+      'search.h': 'One moment…', 'search.1': 'Finding the address', 'search.2': 'Finding your building in official map data', 'search.3': 'Counting floors from the 3D city model',
+      'confirm.h': ['Is this ', 'your building', '?'],
+      'confirm.picked': 'Got it. Confirm, or tap another roof.',
+      'confirm.marked': 'We marked it in red. If it is a different one, just tap the right roof.',
+      'confirm.source': 'Source: official state map data', 'confirm.yes': 'Yes, that’s it', 'confirm.no': 'No, a different one', 'confirm.change': 'Change address',
+      'map.aria': 'Satellite view with buildings. The highlighted one is the building we found.', 'map.ground': '{n} square metres on the ground', 'map.sel': 'selected',
+
+      'needs.h': ['What do ', 'you need', '?'], 'needs.hint': 'Pick one or more. You get one package price for all of it.', 'needs.q1': 'Deliverables',
+      'need.plans': 'Floor plans', 'need.plans.sub': '2D plans as PDF and DWG',
+      'need.area': 'Living-area calculation', 'need.area.sub': 'per the German WoFlV',
+      'need.rooms': 'Room book', 'need.rooms.sub': 'every room with its area',
+      'need.bim': '3D model (BIM)', 'need.bim.sub': 'for architects, Revit / IFC',
+      'needs.fromChat': '✓ Taken over from the assistant. You can change it here at any time.',
+      'needs.unsureH': 'Not sure what you need?', 'needs.unsure': 'Tell the assistant what you need the documents for, and it suggests a package.',
+      'needs.unsureBtn': 'Describe it in the chat', 'needs.ucChange': 'Change in the chat', ucHave: 'Your use case:',
+      'needs.q2': 'Who measures the building?', 'measure.lumoview.sub': 'our team scans on site (add-on)', 'measure.self': 'We do', 'measure.self.sub': 'you send us the scan data',
+      'needs.q3': 'What else should be measured?', 'needs.q3hint': 'Even if the spaces are empty or not in use.',
+      'space.attic': 'Attic', 'space.cellar': 'Cellar', 'inline.attic': 'attic', 'inline.cellar': 'cellar', 'needs.show': 'Show my estimate',
+
+      'res.h': 'Your estimate', 'res.change': 'Change answers', 'res.noExtras': 'no attic or cellar', 'res.area': 'estimated floor area',
+      'res.floorsQ': 'Number of floors right?', 'res.fewer': 'One floor fewer', 'res.more': 'One floor more',
+      'res.atticQ': 'Measure the attic?', 'res.cellarQ': 'Measure the cellar?', 'res.tuneHint': 'You know your building best. The price updates.',
+      'res.pkg': 'Package price', 'res.vat': 'excl. VAT · example prices', 'res.inPkg': 'In the package', 'pkg.measure': 'On-site measurement by Lumoview',
+      'res.why': 'Where the price lands in this range depends on how complex the building is and what exactly you need the documents for. The exact quote settles both.',
+      'incl.scan': 'On-site scan by our team', 'incl.clean': 'Furniture and people removed automatically', 'incl.formats': 'Delivery as PDF, DWG or IFC', 'incl.cloud': 'Your data in LumoCloud',
+      'res.ucAsk': 'Tell us in the chat what you need the documents for, and the quote gets more precise.', 'res.ucBtn': 'Describe your use case',
+      'res.quote': 'Get my exact quote', 'res.meeting': 'Book a meeting',
+      'res.fine': 'This is an estimate from official map data, not an offer. The exact price follows after a short call. Map data: © GeoBasis-DE / state survey offices.',
+
+      'quote.h': ['', 'Your exact quote', ', within one working day'], 'quote.hint': 'Your answers come along automatically, so you don’t have to repeat anything.',
+      'meeting.h': ['', 'Book a meeting', ''], 'meeting.hint': 'Your calculator answers come along, so the call can start right where you are.',
+      'sum.h': 'Sent along with your request:', 'sum.pkg': 'Deliverables:', 'sum.measure': 'Measurement:',
+      'f.name': 'Name *', 'f.company': 'Company *', 'f.email': 'Email *', 'f.emailPh': 'you@company.com',
+      'f.phone': 'Phone ', 'f.phoneHint': 'optional, but helpful for a quick call', 'f.required': '* required',
+      'f.consent': 'I agree that Lumoview may contact me about this request. Privacy notice.',
+      'f.send': 'Send request', 'f.sendMeeting': 'Continue to pick a time', 'f.back': 'Back to estimate',
+      'done.thanks': 'Thank you, {name}!', 'done.thanksNoName': 'Thank you!',
+      'done.quote': 'We’ve got your request and will send your exact quote within one working day.',
+      'done.notfound': 'We’ve got your request. Our team calculates the price by hand and gets back to you within one working day.',
+      'done.meeting': 'Your details are saved. Now pick a time; your calculator answers are already attached.',
+      'done.calendar': 'Open calendar', 'done.soon': 'Want to talk sooner? Book a 20-minute call with our team.', 'done.another': 'Check another building',
+      'nf.h': ['We couldn’t measure ', 'this one automatically', ''], 'nf.pre': 'For ',
+      'nf.post': ' there is no free official map data we can read yet. No problem: our team calculates it by hand and sends you the price within one working day.',
+      'nf.other': 'Try another address',
+
+      'chat.hello': 'Hi! I can estimate what digitising your building costs and answer questions about it. Start on the left with the address, or just tell me what you need the documents for.',
+      chips: ['What do I get?', 'How accurate is this?', 'We want to rent out the flats', 'Lindenstraße 12, Köln'],
+      'chat.lookup': 'Let me look that up. You’ll see your building on the left in a second.',
+      'chat.found': 'Found it! Is the building marked in red yours? If not, tap the right roof on the left.',
+      'chat.notfound': 'I couldn’t find official map data for that address: it’s in Bavaria, where it isn’t freely available yet. Leave your contact details on the left and our team calculates it by hand within a day.',
+      'chat.price': 'Happy to estimate that. What’s the address of the building? You can type it here or in the field on the left.',
+      'chat.generic': 'Good question. I’ll pass it to our team. If you leave your contact details on the left, they’ll answer within one working day.',
+      'uc.ask': 'What do you need the documents for? For example renting out, a renovation or managing the building. Feel free to describe it in your own words.',
+      'uc.rental': 'Renting out', 'uc.renov': 'Renovation', 'uc.other': 'Something else', 'uc.otherPrompt': 'Describe it briefly here in the chat.',
+      'chat.proposeRental': 'For renting out, the usual package is {list}. Shall I select that?',
+      'chat.renovQ': 'For the renovation: do you want to work in 2D, in 3D, or both?', 'chat.2d': '2D plans', 'chat.3d': '3D model', 'chat.both': 'Both',
+      'chat.proposeRenov': 'Then I’d suggest: {list}. Shall I select that?',
+      'chat.proposeFallback': 'Thanks, I’ll add that to your request. There’s no fixed package for it, so I’ll estimate cautiously with {list} as a starting point. That makes the estimate less precise; the exact quote puts the right package together. Shall I select that?',
+      'chat.yes': 'Yes, select it', 'chat.no': 'No, thanks',
+      'chat.applied': 'Done, I’ve selected {list} on the left. You can change it there at any time.',
+      'chat.appliedLater': 'Done, I’ve noted {list}. You’ll see it on the left once you’ve confirmed the building.',
+      'chat.appliedNoAddr': 'Done, I’ve noted {list}. All that’s missing is the building’s address, here or on the left.',
+      'chat.declined': 'All right, then pick on the left yourself. Just ask if anything is unclear.',
+      'chat.self': 'Noted: you provide the scan data yourself, so on-site measurement by Lumoview drops out. I’ve set that on the left.',
+      'sync.address': '↔ Address from the form: {a}', 'sync.building': '↔ Building confirmed: {use}, {floors}', 'sync.estimate': '↔ Estimate shown: {area}, {price}',
+      'ans.access': 'We need access to the rooms being measured. For a whole building that usually means a few hours on site; tenants don’t need to clear anything, our scanner removes furniture and people automatically.',
+      'ans.accuracy': 'The floor area comes from official map data and is usually close. The price range mostly depends on how complex the building is and what you need the documents for. The scan itself measures to the centimetre; the exact quote follows after a short call.',
+      'ans.time': 'Scanning a typical apartment building takes a few hours. Plans are usually ready in about two weeks (example timing in this test version).',
+      'ans.include': 'You get the deliverables you pick (floor plans, living-area calculation, room book or 3D model) as PDF, DWG or IFC, plus access to your data in LumoCloud.',
+      'ans.privacy': 'We only use your address to find the building and your contact details to send the quote. Details are in our privacy notice.',
+      'ans.ai': 'I’m an AI assistant. I explain and help you fill this in, but every area and price comes from official map data and our price list, not from me.',
+    },
+  };
+
+  let lang = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'de';
+  const t = (k, v = {}) => {
+    const s = T[lang][k] ?? T.de[k];
+    if (s == null) return k;
+    if (typeof s !== 'string') return s;
+    return s.replace(/\{(\w+)\}/g, (_, n) => v[n] ?? '');
+  };
+  const nf = n => Math.round(n).toLocaleString(lang === 'de' ? 'de-DE' : 'en-US');
+  const eur = n => lang === 'de' ? nf(n) + ' €' : '€ ' + nf(n);
+  const span = (a, b) => eur(a) + ' – ' + eur(b);
+  const m2 = n => nf(n) + ' m²';
+  const joinList = xs => xs.length < 2 ? (xs[0] || '') : xs.slice(0, -1).join(', ') + ' ' + t('and') + ' ' + xs[xs.length - 1];
+  const floorsTxt = n => t('floors')(n);
+  const quoted = s => t('quote', { s });
+  const head = k => { const [a, b, c] = t(k); return el('h2', {}, a, el('b', {}, b), c || ''); };
+
+  // ---------- Invented example data ----------
+  const ADDRESSES = [
+    { label: 'Lindenstraße 12, 50674 Köln' },
+    { label: 'Lindenstraße 12a, 50674 Köln' },
+    { label: 'Lindenstraße 12, 10969 Berlin' },
+    { label: 'Leopoldstraße 40, 80802 München' },
+  ];
+  const BUILDINGS = {
+    b1: { use: 'apartment', footprint: 182, floors: 4, attic: true },
+    b2: { use: 'apartment', footprint: 214, floors: 5, attic: false },
+    b3: { use: 'office', footprint: 160, floors: 3, attic: false },
+    b4: { use: 'house', footprint: 96, floors: 2, attic: true },
+    b5: { use: 'garage', footprint: 38, floors: 1, attic: false },
+  };
+  // € per m² of floor area, low and high end (example values until Silvan's figures arrive)
+  const NEEDS = [
+    { id: 'plans', rate: [2.2, 3.0] },
+    { id: 'area', rate: [0.5, 0.8] },
+    { id: 'rooms', rate: [0.9, 1.3] },
+    { id: 'bim', rate: [3.5, 4.8] },
+  ];
+  const MEASURE_RATE = [1.2, 1.8];
+  const MIN_FEE = 490;
+  // Placeholder use case → package guide (Silvan writes the real one)
+  const PACKAGES = { rental: ['plans', 'area', 'rooms'], renov2d: ['plans'], renov3d: ['bim'], renovBoth: ['plans', 'bim'], fallback: ['plans'] };
+
+  const state = {
+    screen: 'address', picked: false, quoteMode: 'quote', doneMode: 'quote', doneName: '', busy: false,
+    address: '', building: 'b1', floors: 4, attic: true, cellar: false,
+    needs: new Set(['plans']), needsFromChat: false, measure: 'lumoview', useCase: null, form: {},
+  };
+  const screen = $('#screen');
+  const r10 = n => Math.round(n / 10) * 10;
+  let quiet = false, nextFocus = null;
+
+  function setStep(n) {
+    document.querySelectorAll('#stepbar li').forEach(li => {
+      const s = Number(li.dataset.s);
+      li.className = s === n ? 'on' : s < n ? 'done' : '';
+    });
+  }
+  function show(...nodes) {
+    screen.replaceChildren(...nodes);
+    const f = nextFocus ? screen.querySelector(`[data-k="${nextFocus}"]`) : screen.querySelector('[data-focus]');
+    nextFocus = null;
+    if (!quiet && f) f.focus();
+  }
+  const refocus = (k, fn) => { nextFocus = k; fn(); };
+  function rerender() {
+    if (state.busy) return;
+    const screens = {
+      address: screenAddress, confirm: () => screenConfirm(), needs: screenNeeds, result: screenResult,
+      quote: () => screenQuote(state.quoteMode), notfound: screenNotFound, done: () => screenDone(),
+    };
+    screens[state.screen]?.();
+  }
+  // Redraw without moving the keyboard focus (language switch, changes made from the chat)
+  function quietRender() { quiet = true; try { rerender(); } finally { quiet = false; } }
+
+  const ucText = () => !state.useCase ? '' : state.useCase.key ? t('uc.' + state.useCase.key) : state.useCase.text;
+  const needNames = ids => NEEDS.filter(n => ids.includes(n.id)).map(n => t('need.' + n.id));
+  const pkgItems = () => [...needNames([...state.needs]), ...(state.measure === 'lumoview' ? [t('pkg.measure')] : [])];
+
+  const pinSvg = () => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('class', 'pin'); s.setAttribute('width', '20'); s.setAttribute('height', '24'); s.setAttribute('viewBox', '0 0 20 24'); s.setAttribute('aria-hidden', 'true'); s.innerHTML = '<path d="M10 23 C10 23 2 14 2 9 a8 8 0 0 1 16 0 c0 5 -8 14 -8 14z" fill="none" stroke="#070514" stroke-width="2"/><circle cx="10" cy="9" r="3" fill="#f03932"/>'; return s; };
+
+  // ---------- STEP 1: address ----------
+  function screenAddress() {
+    state.screen = 'address'; setStep(1);
+    const input = el('input', { type: 'text', 'aria-label': t('addr.aria'), placeholder: t('addr.ph'), value: state.address, 'data-focus': true, autocomplete: 'off' });
+    const list = el('ul', { class: 'suggest', hidden: true, role: 'listbox' });
+    const refresh = () => {
+      const q = input.value.trim().toLowerCase();
+      list.replaceChildren();
+      if (q.length < 2) { list.hidden = true; return; }
+      const hits = ADDRESSES.filter(a => a.label.toLowerCase().includes(q));
+      const items = hits.length ? hits : [{ label: input.value.trim() }];
+      for (const a of items.slice(0, 4)) {
+        const [street, ...rest] = a.label.split(',');
+        list.append(el('li', {}, el('button', { type: 'button', onclick: () => search(a.label) }, street, el('small', {}, rest.length ? ' ·' + rest.join(',') : ''))));
+      }
+      list.hidden = false;
+    };
+    input.addEventListener('input', refresh);
+    input.addEventListener('keydown', e => { if (e.key === 'Enter' && input.value.trim()) search(list.querySelector('button')?.textContent.replace(' ·', ',') || input.value.trim()); });
+    show(
+      head('addr.h'),
+      el('p', { class: 'hint' }, t('addr.hint')),
+      el('div', { class: 'addr' }, pinSvg(), input, list),
+      el('p', { class: 'tryline' }, t('addr.try') + ' ', el('button', { class: 'linkbtn', type: 'button', onclick: () => { input.value = 'Linden'; refresh(); input.focus(); } }, 'Lindenstraße 12, Köln')),
+    );
+  }
+
+  // ---------- searching ----------
+  async function search(label, fromChat = false) {
+    Object.assign(state, { address: label, building: 'b1', floors: BUILDINGS.b1.floors, attic: BUILDINGS.b1.attic, cellar: false, busy: true, screen: 'searching' });
+    setStep(2);
+    if (!fromChat) note(t('sync.address', { a: label }));
+    const items = [t('search.1'), t('search.2'), t('search.3')].map(s => el('li', {}, el('span', { class: 'dot' }), s));
+    show(el('h2', {}, t('search.h')), el('p', { class: 'hint' }, label), el('ul', { class: 'progress' }, items));
+    const notFound = /münchen|munich|bayern|leopold/i.test(label);
+    for (let i = 0; i < items.length; i++) {
+      items[i].className = 'run';
+      await wait(650);
+      if (notFound && i === 1) { state.busy = false; screenNotFound(); return false; }
+      items[i].className = 'ok'; items[i].querySelector('.dot').textContent = '✓';
+    }
+    await wait(250);
+    state.busy = false;
+    screenConfirm(false);
+    return true;
+  }
+
+  // ---------- STEP 2: confirm the building ----------
+  function mapSvg() {
+    const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    s.setAttribute('viewBox', '0 0 600 360');
+    s.setAttribute('role', 'group');
+    s.setAttribute('aria-label', t('map.aria'));
+    s.innerHTML = `
+      <rect width="600" height="360" fill="#9fa38c"/>
+      <path d="M0 250 L600 205" stroke="#d9d5c8" stroke-width="34"/>
+      <path d="M0 250 L600 205" stroke="#f4f1e8" stroke-width="2" stroke-dasharray="14 12"/>
+      <path d="M392 0 L428 360" stroke="#d9d5c8" stroke-width="26"/>
+      <g fill="#7c8f63" opacity=".9"><circle cx="70" cy="300" r="20"/><circle cx="104" cy="316" r="16"/><circle cx="520" cy="300" r="22"/><circle cx="560" cy="320" r="15"/><circle cx="300" cy="300" r="18"/><circle cx="470" cy="40" r="20"/></g>
+      <g fill="#b9b7ad"><rect x="34" y="275" width="10" height="70" opacity=".6"/></g>`;
+    const shapes = [
+      ['b1', 'M150 96 L292 84 L302 196 L160 208 Z'],
+      ['b2', 'M28 108 L142 98 L152 214 L38 222 Z'],
+      ['b3', 'M302 62 L380 56 L390 186 L312 192 Z'],
+      ['b4', 'M450 70 L530 64 L538 150 L458 156 Z'],
+      ['b5', 'M210 22 L262 18 L266 58 L214 62 Z'],
+    ];
+    const ridge = { b1: 'M155 152 L297 140', b2: 'M33 165 L147 156', b3: 'M346 59 L351 189', b4: 'M454 113 L534 107' };
+    for (const [id, d] of shapes) {
+      const b = BUILDINGS[id];
+      const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      p.setAttribute('d', d); p.setAttribute('fill', id === 'b5' ? '#8d8a86' : '#a5978f');
+      p.setAttribute('class', 'bld' + (id === state.building ? ' sel' : ''));
+      p.setAttribute('tabindex', '0'); p.setAttribute('role', 'button');
+      p.setAttribute('aria-label', `${t('use.' + b.use)}, ${t('map.ground', { n: b.footprint })}` + (id === state.building ? ', ' + t('map.sel') : ''));
+      const pick = () => { state.building = id; state.floors = b.floors; state.attic = b.attic; screenConfirm(true); };
+      p.addEventListener('click', pick);
+      p.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+      s.append(p);
+      if (ridge[id]) { const r = document.createElementNS('http://www.w3.org/2000/svg', 'path'); r.setAttribute('d', ridge[id]); r.setAttribute('stroke', 'rgba(0,0,0,.25)'); r.setAttribute('stroke-width', '2'); r.setAttribute('pointer-events', 'none'); s.append(r); }
+    }
+    return s;
+  }
+  function screenConfirm(picked = state.picked) {
+    state.screen = 'confirm'; state.picked = picked; setStep(2);
+    const b = BUILDINGS[state.building];
+    show(
+      head('confirm.h'),
+      el('p', { class: 'hint' }, t(picked ? 'confirm.picked' : 'confirm.marked')),
+      el('div', { class: 'confirm' },
+        el('div', { class: 'map' }, mapSvg()),
+        el('div', { class: 'facts-mini' },
+          el('b', {}, state.address.split(',')[0]),
+          el('p', {}, t('use.' + b.use)),
+          el('p', {}, t('aboutCap') + ' ', el('strong', {}, m2(b.footprint)), ' ' + t('ground')),
+          el('p', {}, el('strong', {}, floorsTxt(b.floors)), b.attic ? ' ' + t('plusAttic') : ''),
+          el('p', { style: 'font-size:13px;color:var(--text-3);margin:0' }, t('confirm.source')))),
+      el('div', { class: 'actions' },
+        el('button', { class: 'btn big', type: 'button', 'data-focus': true, onclick: () => { note(t('sync.building', { use: t('use.' + b.use), floors: floorsTxt(state.floors) })); screenNeeds(); } }, t('confirm.yes')),
+        el('button', { class: 'btn secondary', type: 'button', onclick: () => document.querySelector('.bld:not(.sel)')?.focus() }, t('confirm.no')),
+        el('button', { class: 'linkbtn', type: 'button', onclick: screenAddress }, t('confirm.change'))),
+    );
+  }
+
+  // ---------- STEP 3: what you need ----------
+  function screenNeeds() {
+    state.screen = 'needs'; setStep(3);
+    const needBtns = NEEDS.map((n, i) => el('button', {
+      class: 'opt', type: 'button', 'data-k': 'need-' + n.id, 'data-focus': i === 0 || null, 'aria-pressed': String(state.needs.has(n.id)),
+      onclick: () => {
+        if (state.needs.has(n.id)) { if (state.needs.size > 1) state.needs.delete(n.id); } else state.needs.add(n.id);
+        state.needsFromChat = false;
+        refocus('need-' + n.id, screenNeeds);
+      },
+    }, el('span', {}, t('need.' + n.id)), el('small', {}, t('need.' + n.id + '.sub'))));
+    const opt = (k, on, label, sub, act) => el('button', {
+      class: 'opt' + (sub ? '' : ' row'), type: 'button', 'data-k': k, 'aria-pressed': String(on),
+      onclick: () => { act(); refocus(k, screenNeeds); },
+    }, el('span', {}, label), sub ? el('small', {}, sub) : null);
+    show(
+      head('needs.h'),
+      el('p', { class: 'hint' }, t('needs.hint')),
+      el('div', { class: 'q' }, el('h3', {}, t('needs.q1')), el('div', { class: 'opts four' }, needBtns),
+        state.needsFromChat ? el('p', { class: 'fromchat' }, t('needs.fromChat')) : null),
+      el('div', { class: 'chatcta' },
+        state.useCase
+          ? el('span', {}, el('b', {}, t('ucHave')), ' ', quoted(ucText()))
+          : el('span', {}, el('b', {}, t('needs.unsureH')), ' ', t('needs.unsure')),
+        el('button', { class: 'btn secondary small', type: 'button', onclick: askUseCase }, t(state.useCase ? 'needs.ucChange' : 'needs.unsureBtn'))),
+      el('div', { class: 'q' }, el('h3', {}, t('needs.q2')), el('div', { class: 'opts two' },
+        opt('m-lumoview', state.measure === 'lumoview', 'Lumoview', t('measure.lumoview.sub'), () => { state.measure = 'lumoview'; }),
+        opt('m-self', state.measure === 'self', t('measure.self'), t('measure.self.sub'), () => { state.measure = 'self'; }))),
+      el('div', { class: 'q' }, el('h3', {}, t('needs.q3')), el('p', { class: 'qhint' }, t('needs.q3hint')), el('div', { class: 'opts' },
+        opt('sp-attic', state.attic, t('space.attic'), null, () => { state.attic = !state.attic; }),
+        opt('sp-cellar', state.cellar, t('space.cellar'), null, () => { state.cellar = !state.cellar; }))),
+      el('div', { class: 'actions' },
+        el('button', { class: 'btn big', type: 'button', onclick: () => { screenResult(); const c = calc(); note(t('sync.estimate', { area: t('about') + ' ' + m2(c.area), price: span(c.lo, c.hi) })); } }, t('needs.show')),
+        el('button', { class: 'linkbtn', type: 'button', onclick: () => screenConfirm() }, t('back'))),
+    );
+  }
+
+  // One floor-area figure; one package price range from the example rates
+  function calc() {
+    const b = BUILDINGS[state.building];
+    const area = r10(b.footprint * state.floors + (state.attic ? b.footprint * 0.5 : 0) + (state.cellar ? b.footprint * 0.8 : 0));
+    const chosen = NEEDS.filter(n => state.needs.has(n.id));
+    let lo = area * chosen.reduce((s, n) => s + n.rate[0], 0);
+    let hi = area * chosen.reduce((s, n) => s + n.rate[1], 0);
+    if (state.measure === 'lumoview') { lo += area * MEASURE_RATE[0]; hi += area * MEASURE_RATE[1]; }
+    lo = Math.max(MIN_FEE, Math.round(lo / 50) * 50);
+    hi = Math.max(MIN_FEE + 200, Math.round(hi / 50) * 50);
+    return { b, area, lo, hi };
+  }
+
+  // ---------- STEP 4: estimate ----------
+  function screenResult() {
+    state.screen = 'result'; setStep(4);
+    const c = calc();
+    const extras = [state.attic && t('inline.attic'), state.cellar && t('inline.cellar')].filter(Boolean);
+    const stepper = el('span', { class: 'stepper' },
+      el('button', { type: 'button', 'data-k': 'fl-minus', 'aria-label': t('res.fewer'), onclick: () => { if (state.floors > 1) state.floors--; refocus('fl-minus', screenResult); } }, '−'),
+      el('output', { 'aria-live': 'polite' }, state.floors),
+      el('button', { type: 'button', 'data-k': 'fl-plus', 'aria-label': t('res.more'), onclick: () => { if (state.floors < 30) state.floors++; refocus('fl-plus', screenResult); } }, '+'));
+    const yn = (k, prop) => el('span', { class: 'toggle' },
+      el('button', { type: 'button', 'data-k': k + '-y', 'aria-pressed': String(state[prop]), onclick: () => { state[prop] = true; refocus(k + '-y', screenResult); } }, t('yes')),
+      el('button', { type: 'button', 'data-k': k + '-n', 'aria-pressed': String(!state[prop]), onclick: () => { state[prop] = false; refocus(k + '-n', screenResult); } }, t('no')));
+    const incl = [state.measure === 'lumoview' && t('incl.scan'), t('incl.clean'), t('incl.formats'), t('incl.cloud')].filter(Boolean);
+    show(
+      el('div', { class: 'result-head' },
+        el('div', {}, el('h2', {}, el('b', {}, t('res.h'))), el('div', { class: 'where' }, state.address + ' · ' + t('use.' + c.b.use))),
+        el('button', { class: 'linkbtn', type: 'button', style: 'font-size:15px', onclick: screenNeeds }, t('res.change'))),
+      el('div', { class: 'numbers' },
+        el('div', {}, el('div', { class: 'big' }, m2(c.b.footprint)), el('div', { class: 'lab' }, t('ground'))),
+        el('div', {}, el('div', { class: 'big' }, floorsTxt(state.floors)), el('div', { class: 'lab' }, extras.length ? t('plus') + ' ' + joinList(extras) : t('res.noExtras'))),
+        el('div', {}, el('div', { class: 'big' }, t('about') + ' ' + m2(c.area)), el('div', { class: 'lab' }, t('res.area')))),
+      el('div', { class: 'tune' },
+        el('span', {}, t('res.floorsQ'), stepper),
+        el('span', {}, t('res.atticQ'), yn('at', 'attic')),
+        el('span', {}, t('res.cellarQ'), yn('ce', 'cellar')),
+        el('span', { style: 'color:var(--text-3);font-size:14px' }, t('res.tuneHint'))),
+      el('div', { class: 'price' },
+        el('div', { class: 'total' },
+          el('div', { class: 't' }, t('res.pkg')),
+          el('div', { class: 'v' }, span(c.lo, c.hi)),
+          el('div', { class: 's' }, t('res.vat')),
+          el('ul', { class: 'pkg', 'aria-label': t('res.inPkg') }, pkgItems().map(x => el('li', {}, x))),
+          el('p', { class: 'why' }, t('res.why'))),
+        el('div', {},
+          el('ul', { class: 'incl' }, incl.map(x => el('li', {}, '✓ ' + x))),
+          el('div', { class: 'usecase' }, state.useCase
+            ? [el('b', {}, t('ucHave')), ' ', quoted(ucText())]
+            : [t('res.ucAsk'), ' ', el('button', { class: 'linkbtn', type: 'button', onclick: askUseCase }, t('res.ucBtn'))]),
+          el('div', { class: 'actions' },
+            el('button', { class: 'btn big', type: 'button', 'data-focus': true, onclick: () => screenQuote('quote') }, t('res.quote')),
+            el('button', { class: 'btn secondary', type: 'button', onclick: () => screenQuote('meeting') }, t('res.meeting'))))),
+      el('p', { class: 'fine' }, t('res.fine')),
+    );
+  }
+
+  // ---------- contact: exact quote or meeting, both carry the calculator answers ----------
+  function quoteForm(mode) {
+    const f = state.form;
+    const keep = e => { const n = e.target; if (n.name) f[n.name] = n.type === 'checkbox' ? n.checked : n.value; };
+    return el('form', { class: 'quote', oninput: keep, onchange: keep, onsubmit: e => { e.preventDefault(); screenDone(mode, String(f.name || '').trim()); } },
+      el('label', {}, t('f.name'), el('input', { type: 'text', name: 'name', required: true, autocomplete: 'name', value: f.name || '', 'data-focus': true })),
+      el('label', {}, t('f.company'), el('input', { type: 'text', name: 'company', required: true, autocomplete: 'organization', value: f.company || '' })),
+      el('label', { class: 'full' }, t('f.email'), el('input', { type: 'email', name: 'email', required: true, autocomplete: 'email', placeholder: t('f.emailPh'), value: f.email || '' })),
+      el('label', { class: 'full' }, t('f.phone'), el('span', {}, t('f.phoneHint')), el('input', { type: 'tel', name: 'phone', autocomplete: 'tel', value: f.phone || '' })),
+      el('p', { class: 'full reqnote' }, t('f.required')),
+      el('label', { class: 'full consent' }, el('input', { type: 'checkbox', name: 'consent', required: true, checked: !!f.consent }), el('span', {}, t('f.consent'))),
+      el('div', { class: 'full actions' },
+        el('button', { class: 'btn big', type: 'submit' }, t(mode === 'meeting' ? 'f.sendMeeting' : 'f.send')),
+        mode === 'notfound' ? null : el('button', { class: 'linkbtn', type: 'button', onclick: screenResult }, t('f.back'))));
+  }
+  function screenQuote(mode = 'quote') {
+    state.screen = 'quote'; state.quoteMode = mode; setStep(4);
+    const c = calc();
+    const items = [
+      state.address + ' · ' + t('use.' + c.b.use),
+      t('sum.pkg') + ' ' + joinList(needNames([...state.needs])),
+      t('about') + ' ' + m2(c.area) + ' · ' + span(c.lo, c.hi),
+      t('sum.measure') + ' ' + (state.measure === 'lumoview' ? 'Lumoview' : t('measure.self')),
+      state.useCase ? t('ucHave') + ' ' + quoted(ucText()) : null,
+    ].filter(Boolean);
+    show(
+      head(mode === 'meeting' ? 'meeting.h' : 'quote.h'),
+      el('p', { class: 'hint' }, t(mode === 'meeting' ? 'meeting.hint' : 'quote.hint')),
+      el('div', { class: 'summary' }, el('b', {}, t('sum.h')), el('ul', {}, items.map(x => el('li', {}, x)))),
+      quoteForm(mode),
+    );
+  }
+  function screenNotFound() {
+    state.screen = 'notfound'; setStep(2);
+    show(
+      head('nf.h'),
+      el('div', { class: 'notfound' }, t('nf.pre'), el('strong', {}, state.address), t('nf.post')),
+      quoteForm('notfound'),
+      el('p', { class: 'tryline' }, el('button', { class: 'linkbtn', type: 'button', onclick: screenAddress }, t('nf.other'))),
+    );
+  }
+  function screenDone(mode = state.doneMode, name = state.doneName) {
+    state.screen = 'done'; state.doneMode = mode; state.doneName = name;
+    const meeting = mode === 'meeting';
+    show(el('div', { class: 'done' },
+      el('div', { class: 'tick', 'aria-hidden': 'true' }, '✓'),
+      el('h2', {}, el('b', {}, name ? t('done.thanks', { name }) : t('done.thanksNoName'))),
+      el('p', {}, t(meeting ? 'done.meeting' : mode === 'notfound' ? 'done.notfound' : 'done.quote')),
+      meeting ? null : el('p', { class: 'hint' }, t('done.soon')),
+      el('div', { class: 'actions' },
+        el('button', { class: meeting ? 'btn big' : 'btn secondary', type: 'button', 'data-focus': true, onclick: meeting ? null : () => screenDone('meeting') }, t(meeting ? 'done.calendar' : 'res.meeting')),
+        el('button', { class: 'linkbtn', type: 'button', onclick: reset }, t('done.another')))));
+  }
+  function reset() {
+    Object.assign(state, { address: '', building: 'b1', floors: 4, attic: true, cellar: false, needs: new Set(['plans']), needsFromChat: false, measure: 'lumoview', useCase: null, form: {} });
+    screenAddress();
+  }
+
+  // ---------- assistant (scripted), kept in sync with the form ----------
+  const log = $('#log'), chips = $('#chips');
+  const say = (content, who = 'bot') => { const m = el('div', { class: 'msg ' + who }, content); log.append(m); log.scrollTop = log.scrollHeight; return m; };
+  const note = text => say(text, 'sync');
+  async function bot(text, actions) {
+    const ty = say(t('typing')); ty.classList.add('typing');
+    await wait(700); ty.remove();
+    const m = say(text);
+    if (actions) {
+      const row = el('div', { class: 'acts' }, actions.map(a => el('button', { type: 'button', onclick: () => {
+        row.querySelectorAll('button').forEach(x => { x.disabled = true; });
+        if (a.echo !== false) say(a.label, 'me');
+        a.run();
+      } }, a.label)));
+      m.append(row); log.scrollTop = log.scrollHeight;
+    }
+    return m;
+  }
+
+  const RX = {
+    rental: /vermiet|\brent|\brental/i,
+    renov: /sanier|renovier|umbau|modernis|renovat|refurb|retrofit/i,
+    self: /selbst (auf)?messen|selbst scannen|selber (messen|scannen)|messen selbst|scannen selbst|eigene[nrm]? scan|ourselves|we (will |can )?(measure|scan)|our own scan/i,
+  };
+  const ANSWERS = [
+    [/access|zugang|zutritt|tenant|mieter/i, 'access'],
+    [/accura|precise|genau|exact/i, 'accuracy'],
+    [/how long|wie lange|dauer|\bwhen\b|\bwann\b/i, 'time'],
+    [/include|what do i get|was bekomme|was erhalte|liefer|format|dwg|ifc|pdf/i, 'include'],
+    [/privacy|gdpr|datenschutz|dsgvo/i, 'privacy'],
+    [/\bai\b|\bki\b|chatgpt|robot|\bbot\b/i, 'ai'],
+  ];
+  let awaitingUseCase = false;
+
+  function setUseCase(uc) { state.useCase = uc; quietRender(); }
+  async function askUseCase() {
+    $('#askIn').focus();
+    awaitingUseCase = true;
+    await bot(t('uc.ask'), [
+      { label: t('uc.rental'), echo: false, run: () => handle(t('uc.rental')) },
+      { label: t('uc.renov'), echo: false, run: () => handle(t('uc.renov')) },
+      { label: t('uc.other'), run: () => { $('#askIn').focus(); bot(t('uc.otherPrompt')); } },
+    ]);
+  }
+  async function propose(ids, key) {
+    await bot(t(key, { list: joinList(needNames(ids)) }), [
+      { label: t('chat.yes'), run: () => applyPackage(ids) },
+      { label: t('chat.no'), run: () => bot(t('chat.declined')) },
+    ]);
+  }
+  async function applyPackage(ids) {
+    state.needs = new Set(ids); state.needsFromChat = true;
+    quietRender();
+    const where = ['address', 'searching', 'notfound'].includes(state.screen) ? 'chat.appliedNoAddr' : state.screen === 'confirm' ? 'chat.appliedLater' : 'chat.applied';
+    await bot(t(where, { list: joinList(needNames(ids)) }));
+  }
+  async function askRenovation() {
+    await bot(t('chat.renovQ'), [
+      { label: t('chat.2d'), run: () => propose(PACKAGES.renov2d, 'chat.proposeRenov') },
+      { label: t('chat.3d'), run: () => propose(PACKAGES.renov3d, 'chat.proposeRenov') },
+      { label: t('chat.both'), run: () => propose(PACKAGES.renovBoth, 'chat.proposeRenov') },
+    ]);
+  }
+  async function useCaseFlow(uc) {
+    awaitingUseCase = false;
+    setUseCase({ key: uc });
+    return uc === 'rental' ? propose(PACKAGES.rental, 'chat.proposeRental') : askRenovation();
+  }
+
+  async function handle(text) {
+    say(text, 'me');
+    const uc = RX.rental.test(text) ? 'rental' : RX.renov.test(text) ? 'renov' : null;
+    const addr = text.match(/([A-ZÄÖÜ][\wäöüß.\-]*(straße|strasse|str\.|weg|platz|allee|gasse|ring)\s*\d+\w?)/i);
+    const city = /köln|koeln|berlin|münchen|munich/i.exec(text);
+    if (addr || (city && /\d/.test(text))) {
+      const label = addr ? addr[1] + (city ? ', ' + city[0] : '') : text;
+      await bot(t('chat.lookup'));
+      const found = await search(label, true);
+      await bot(t(found ? 'chat.found' : 'chat.notfound'));
+      if (uc) await useCaseFlow(uc);
+      return;
+    }
+    if (uc) return useCaseFlow(uc);
+    if (RX.self.test(text)) { state.measure = 'self'; quietRender(); return bot(t('chat.self')); }
+    if (awaitingUseCase) {
+      awaitingUseCase = false;
+      setUseCase({ text: text.length > 90 ? text.slice(0, 87) + '…' : text });
+      return propose(PACKAGES.fallback, 'chat.proposeFallback');
+    }
+    if (/price|cost|kost|how much|preis/i.test(text)) return bot(t('chat.price'));
+    const hit = ANSWERS.find(([re]) => re.test(text));
+    return bot(hit ? t('ans.' + hit[1]) : t('chat.generic'));
+  }
+  function renderChips() { chips.replaceChildren(...t('chips').map(q => el('button', { type: 'button', onclick: () => handle(q) }, q))); }
+  $('#ask').addEventListener('submit', e => { e.preventDefault(); const v = $('#askIn').value.trim(); if (!v) return; $('#askIn').value = ''; handle(v); });
+
+  // ---------- language ----------
+  function applyStatic() {
+    document.documentElement.lang = lang;
+    document.title = t('title');
+    document.querySelectorAll('[data-t]').forEach(n => { n.textContent = t(n.dataset.t); });
+    document.querySelectorAll('[data-th]').forEach(n => { n.innerHTML = t(n.dataset.th); });
+    document.querySelectorAll('[data-tp]').forEach(n => { n.setAttribute('placeholder', t(n.dataset.tp)); });
+    document.querySelectorAll('[data-ta]').forEach(n => { n.setAttribute('aria-label', t(n.dataset.ta)); });
+    document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+    $('#cornerPrice').dataset.new = t('new');
+    renderChips();
+  }
+  document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => {
+    if (b.dataset.lang === lang) return;
+    lang = b.dataset.lang;
+    try { const u = new URL(location.href); if (lang === 'en') u.searchParams.set('lang', 'en'); else u.searchParams.delete('lang'); history.replaceState(null, '', u); } catch (e) { /* file:// */ }
+    applyStatic();
+    if (log.children.length === 1) { log.replaceChildren(); say(t('chat.hello')); }
+    quietRender();
+  }));
+
+  // ---------- demo links + corner bubble ----------
+  document.querySelectorAll('[data-demo]').forEach(b => b.addEventListener('click', () => { document.getElementById('price').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); reset(); search(b.dataset.demo === 'koeln' ? 'Lindenstraße 12, 50674 Köln' : 'Leopoldstraße 40, 80802 München'); }));
+  const cb = $('#cornerBtn'), cp = $('#cornerPanel');
+  cb.addEventListener('click', () => { const open = cp.hidden; cp.hidden = !open; cb.setAttribute('aria-expanded', String(open)); if (open) $('#cornerPrice').focus(); });
+  $('#cornerPrice').addEventListener('click', () => { cp.hidden = true; cb.setAttribute('aria-expanded', 'false'); document.getElementById('price').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); screenAddress(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !cp.hidden) { cp.hidden = true; cb.setAttribute('aria-expanded', 'false'); cb.focus(); } });
+
+  applyStatic();
+  say(t('chat.hello'));
+  screenAddress();
+})();
+</script>
+</body>
+</html>
