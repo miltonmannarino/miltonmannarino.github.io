@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="project" content="Lumoview-Building-Analytics-GmbH/platform">
-<title>Website price chatbot: how the setup fits together</title>
+<title>Website price check: how the setup fits together</title>
 <style>
   :root {
     --paper: #f5f2ea;
@@ -99,6 +99,8 @@
   .tag.have { background: var(--ink); color: #fff; }
   .tag.new { background: var(--new); color: #fff; }
   .tag.free { background: var(--ext); color: #fff; }
+  .tag.dec { background: #3d6b45; color: #fff; }
+  h3.gap { margin-top: 30px; }
   .owner { font-weight: 600; white-space: nowrap; }
   footer { padding: 22px 44px; font-size: 13px; color: var(--ink-soft); display: flex; justify-content: space-between; gap: 20px; border-top: 2px solid var(--ink); }
 </style>
@@ -109,14 +111,14 @@
 <header class="title">
   <div class="main">
     <p class="kicker">Proposal · Marketing lead magnet</p>
-    <h1>The website price chatbot: where every piece lives</h1>
-    <p class="lede">A visitor on lumoview.com asks in plain words what a floor plan of their building would cost. An <strong>AI model handles the conversation</strong>; the <strong>numbers come from official building data and our own price list</strong>, computed by code we already have. Everything new runs in one small, separate service on our existing Scaleway account in Paris.</p>
+    <h1>The website price check: where every piece lives</h1>
+    <p class="lede">A visitor on lumoview.com enters an address, confirms the building, picks what they need and sees a package price range, either with a <strong>short form</strong> or with a <strong>chat beside it</strong>; both stay in sync. An <strong>AI model handles the conversation</strong>; the <strong>numbers come from official building data and our own price list</strong>, computed by code we already have. Everything new runs in one small, separate service on our existing Scaleway account in Paris.</p>
   </div>
   <dl class="block">
-    <div><dt>Status</dt><dd>Proposal, nothing built yet</dd></div>
-    <div><dt>As of</dt><dd>7 Dec 2026</dd></div>
+    <div><dt>Status</dt><dd>Direction agreed 8 Dec; mockup only, service not built</dd></div>
+    <div><dt>As of</dt><dd>8 Dec 2026</dd></div>
     <div><dt>Facts checked in</dt><dd><code>platform</code> Area Tool code, <code>marvin</code> settings + deploy, <code>api</code> deploy</dd></div>
-    <div><dt>For</dt><dd>Tuesday call: Milton, Anna, Silvan</dd></div>
+    <div><dt>Decided by</dt><dd>Milton, Anna, Silvan · call of 8 Dec (section 6)</dd></div>
   </dl>
 </header>
 
@@ -126,8 +128,8 @@
 
   <figure class="diagram" style="margin:0">
   <svg viewBox="0 0 1160 600" role="img" aria-labelledby="dgTitle dgDesc" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
-    <title id="dgTitle">Architecture of the website price chatbot</title>
-    <desc id="dgDesc">The visitor uses a chat window embedded in the Webflow site. The chat window is served by a new estimator container on Scaleway in Paris. Inside it, guard rails limit use, and a conversation loop sends the question to an AI model through OpenRouter, runs tools the AI asks for, and returns the answer. Tools call Mapbox for the address, the state cadastres for the building outline, the official 3D building model for height and roof, and save leads to a destination still to decide. The AI key comes from Scaleway Secret Manager. The existing api, Marvin and database stay separate with no access from the new service.</desc>
+    <title id="dgTitle">Architecture of the website price check</title>
+    <desc id="dgDesc">The visitor uses a price check page, a form with a chat beside it, embedded in the Webflow site. The page is served by a new estimator container on Scaleway in Paris. Inside it, guard rails limit use, and a conversation loop sends the question to an AI model through OpenRouter, runs tools the AI asks for, and returns the answer. Tools call Mapbox for the address, the state cadastres for the building outline, the official 3D building model for height and roof, and save leads to Pipedrive, keeping a copy on the server if Pipedrive fails. The AI key comes from Scaleway Secret Manager. The existing api, Marvin and database stay separate with no access from the new service.</desc>
     <defs>
       <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2430"/></marker>
       <marker id="ahNew" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c8501c"/></marker>
@@ -143,8 +145,8 @@
     <circle cx="58" cy="106" r="9" fill="none" stroke="#1d2430" stroke-width="1.5"/>
     <path d="M44 132 q14 -18 28 0" fill="none" stroke="#1d2430" stroke-width="1.5"/>
     <text x="82" y="104" font-size="14.5" font-weight="700" fill="#1d2430">Website visitor</text>
-    <text x="82" y="123" font-size="12.5" fill="#4a5260">types a question,</text>
-    <text x="82" y="139" font-size="12.5" fill="#4a5260">e.g. an address</text>
+    <text x="82" y="123" font-size="12.5" fill="#4a5260">fills the form or</text>
+    <text x="82" y="139" font-size="12.5" fill="#4a5260">asks in the chat</text>
 
     <rect x="32" y="196" width="200" height="98" rx="6" fill="#fff" stroke="#1d2430" stroke-width="1.5"/>
     <text x="48" y="222" font-size="14.5" font-weight="700" fill="#1d2430">Price page</text>
@@ -158,7 +160,7 @@
     <text x="32" y="330" font-size="12" fill="#4a5260">Webflow only shows pages.</text>
     <text x="32" y="347" font-size="12" fill="#4a5260">It cannot run our code or</text>
     <text x="32" y="364" font-size="12" fill="#4a5260">keep a secret key, so it holds</text>
-    <text x="32" y="381" font-size="12" fill="#4a5260">nothing but the chat window.</text>
+    <text x="32" y="381" font-size="12" fill="#4a5260">nothing but the embed.</text>
 
     <!-- Zone 2: Scaleway -->
     <rect x="282" y="34" width="530" height="552" rx="6" fill="#f7f6f2" stroke="#1d2430" stroke-width="1.2"/>
@@ -171,8 +173,8 @@
     <text x="784" y="94" font-size="11.5" fill="#c8501c" text-anchor="end">sleeps when idle</text>
 
     <rect x="314" y="108" width="190" height="66" rx="6" fill="#fff" stroke="#c8501c" stroke-width="1.5"/>
-    <text x="328" y="132" font-size="14.5" font-weight="700" fill="#1d2430">Chat window</text>
-    <text x="328" y="151" font-size="12" fill="#4a5260">own small page, e.g.</text>
+    <text x="328" y="132" font-size="14.5" font-weight="700" fill="#1d2430">Price check page</text>
+    <text x="328" y="151" font-size="12" fill="#4a5260">form + chat, in sync, e.g.</text>
     <text x="328" y="166" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#4a5260">rechner.lumoview.com</text>
 
     <rect x="314" y="196" width="190" height="66" rx="6" fill="#fff" stroke="#c8501c" stroke-width="1.5"/>
@@ -197,8 +199,8 @@
       <text x="328" y="356"><tspan font-weight="700">Building outline</tspan><tspan fill="#4a5260">  → ground area</tspan></text>
       <text x="328" y="380"><tspan font-weight="700">Floors &amp; roof</tspan><tspan fill="#4a5260">  → floors, attic</tspan></text>
       <text x="560" y="332"><tspan font-weight="700">Total area</tspan><tspan fill="#4a5260">  ground × floors</tspan></text>
-      <text x="560" y="356"><tspan font-weight="700">Price range</tspan><tspan fill="#4a5260">  area × € per m²</tspan></text>
-      <text x="560" y="380"><tspan font-weight="700">Save lead</tspan><tspan fill="#4a5260">  email + estimate</tspan></text>
+      <text x="560" y="356"><tspan font-weight="700">Price range</tspan><tspan fill="#4a5260">  one package, by area</tspan></text>
+      <text x="560" y="380"><tspan font-weight="700">Save lead</tspan><tspan fill="#4a5260">  contact + answers</tspan></text>
     </g>
     <text x="328" y="400" font-size="11" fill="#4a5260">left column: moved from the platform's Area Tool · right column: new, small</text>
 
@@ -254,10 +256,10 @@
     <text x="874" y="408" font-size="12" fill="#4a5260">basemap.de (LoD2): height, roof</text>
     <text x="874" y="424" font-size="12" fill="#4a5260">shape → floors under the eaves</text>
 
-    <rect x="858" y="470" width="274" height="78" rx="6" fill="#fff" stroke="#8a8f98" stroke-width="1.5" stroke-dasharray="6 4"/>
-    <text x="874" y="494" font-size="14.5" font-weight="700" fill="#1d2430">Where leads go</text>
-    <text x="874" y="514" font-size="12" fill="#4a5260">likely Pipedrive: the site's forms</text>
-    <text x="874" y="530" font-size="12" fill="#4a5260">already post there · Anna confirms</text>
+    <rect x="858" y="470" width="274" height="78" rx="6" fill="#e6eef6" stroke="#2f5d8a" stroke-width="1.5"/>
+    <text x="874" y="494" font-size="14.5" font-weight="700" fill="#1d2430">Pipedrive · leads</text>
+    <text x="874" y="514" font-size="12" fill="#4a5260">decided 8 Dec, no Notion link;</text>
+    <text x="874" y="530" font-size="12" fill="#4a5260">copy kept on server if it fails</text>
 
     <!-- loop <-> OpenRouter -->
     <line x1="784" y1="124" x2="854" y2="124" stroke="#2f5d8a" stroke-width="1.8" marker-end="url(#ahExt)" marker-start="url(#ahExt)"/>
@@ -266,7 +268,7 @@
     <path d="M780 320 H818 V205 H854" fill="none" stroke="#2f5d8a" stroke-width="1.5" marker-end="url(#ahExt)"/>
     <path d="M780 344 H830 V300 H854" fill="none" stroke="#2f5d8a" stroke-width="1.5" marker-end="url(#ahExt)"/>
     <path d="M780 372 H830 V403 H854" fill="none" stroke="#2f5d8a" stroke-width="1.5" marker-end="url(#ahExt)"/>
-    <path d="M780 398 H818 V509 H854" fill="none" stroke="#8a8f98" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#ah)"/>
+    <path d="M780 398 H818 V509 H854" fill="none" stroke="#2f5d8a" stroke-width="1.5" marker-end="url(#ahExt)"/>
   </svg>
   </figure>
 
@@ -275,19 +277,18 @@
     <li><span class="sw have"></span>Our account, exists today</li>
     <li><span class="sw ext"></span>Outside service, used today</li>
     <li><span class="sw old"></span>Existing product, kept separate</li>
-    <li><span class="sw tbd"></span>Not decided yet</li>
   </ul>
 </section>
 
 <section aria-labelledby="s2">
   <h2 id="s2"><span class="no">2</span>One conversation, step by step</h2>
-  <p class="sub">What happens behind the chat window when a visitor asks a question. The AI is the "receptionist": it understands and explains. The tools are the "calculator": they produce every number. The figures below are made-up examples.</p>
+  <p class="sub">What happens behind the page when a visitor uses the chat. The AI is the "receptionist": it understands and explains. The tools are the "calculator": they produce every number. The form beside the chat shows the same answers, so a visitor can switch between typing and clicking at any point. The figures below are made-up examples.</p>
 
   <div class="steps">
     <div class="step"><span class="n">1</span><div>
-      <span class="who">Visitor, in the chat window</span>
-      <p>Asks in normal words, in German or English.</p>
-      <div class="bubble visitor">What would a floor plan of Lindenstraße 12 in Köln cost? It's an apartment building.</div>
+      <span class="who">Visitor, in the chat beside the form</span>
+      <p>Asks in normal words, in German or English, and says what they need it for.</p>
+      <div class="bubble visitor">What would plans of Lindenstraße 12 in Köln cost? We want to rent out the flats.</div>
     </div></div>
     <div class="step"><span class="n">2</span><div>
       <span class="who">Guard rails</span>
@@ -295,28 +296,28 @@
     </div></div>
     <div class="step"><span class="n">3</span><div>
       <span class="who">AI model, through OpenRouter</span>
-      <p>Reads the question, picks out the address and what they want, and asks the service to run tools. If something is missing it asks first: "Whole building or one flat?"</p>
+      <p>Reads the question, picks out the address and the use case, and asks the service to run tools. It matches the use case to a package from the use-case guide (renting out → floor plans, living-area calculation, room book), proposes it and ticks it in the form once the visitor agrees. If something is missing it asks first: "Who should measure: our team or you?"</p>
     </div></div>
     <div class="step"><span class="n">4</span><div>
       <span class="who">Tools, our own code</span>
       <p>Look the building up in official data and do the maths.</p>
       <div class="bubble tool">find_address    → 50.94 N, 6.96 E
 building_outline → 182 m² on the ground (NRW cadastre)
-floors_and_roof  → 4 floors, usable attic
-total_area       → about 730–910 m²
-price_range      → € X – € Y</div>
+floors_and_roof  → 4 floors, attic
+total_area       → about 820 m²
+price_range      → € X – € Y (rental package)</div>
     </div></div>
     <div class="step"><span class="n">5</span><div>
       <span class="who">AI model</span>
       <p>Turns the tool results into a friendly answer. It may only use numbers the tools returned.</p>
-      <div class="bubble bot">The building covers about 180 m² and has 4 floors plus an attic, so roughly 730–910 m² in total. Floor plans would cost between € X and € Y. Want an exact quote? Leave your email and we'll reply within a working day.</div>
+      <div class="bubble bot">The building covers about 180 m² and has 4 floors plus an attic, about 820 m² in total. For renting out, the usual package is floor plans, living-area calculation and a room book: between € X and € Y. Where it lands depends on how complex the building is and what exactly you need; the exact quote settles that. Shall I prepare it?</div>
     </div></div>
     <div class="step"><span class="n">6</span><div>
       <span class="who">Save lead</span>
-      <p>If they leave an email, the address, estimate and conversation go to sales. The answer also shows the data credit each state requires ("© GeoBasis NRW" and so on).</p>
+      <p>Name, company and email are required, phone is optional but encouraged. The building, package, use case and chat travel with the lead to Pipedrive, also when the visitor books a meeting instead. A copy stays on our server in case Pipedrive is unreachable. The answer also shows the data credit each state requires ("© GeoBasis NRW" and so on).</p>
     </div></div>
   </div>
-  <p class="note">Floors are estimated from building height at 3 m per floor (rough, not a survey), so the answer gives a range, never one exact figure.</p>
+  <p class="note">Floors are estimated from building height at 3 m per floor (rough, not a survey). The page shows one area figure and one price range; the range stands for complexity and the exact use case, and the exact quote resolves both. A use case outside the guide still gets a cautious estimate with a note on its accuracy and an invitation to request the exact quote, never "we don't do that".</p>
 </section>
 
 <section aria-labelledby="s3">
@@ -325,7 +326,7 @@ price_range      → € X – € Y</div>
   <table>
     <thead><tr><th style="width:26%">Where</th><th style="width:14%">Verdict</th><th>Why</th></tr></thead>
     <tbody>
-      <tr><td>Inside Webflow</td><td class="verdict no">Chat window only</td><td>Webflow can't run our code. An AI key placed in the page would be readable by anyone and could be spent on our bill.</td></tr>
+      <tr><td>Inside Webflow</td><td class="verdict no">Embed only</td><td>Webflow can't run our code. An AI key placed in the page would be readable by anyone and could be spent on our bill.</td></tr>
       <tr><td>Inside the platform (logged-in app)</td><td class="verdict no">No</td><td>Every website visitor would download our full CAD app, and we'd open a public door into the product that holds customer data.</td></tr>
       <tr><td>Inside <code>api</code> (main backend)</td><td class="verdict no">Possible, not advised</td><td>Anonymous internet traffic would hit the same server as customer buildings. A spam wave on the chatbot would slow the real product.</td></tr>
       <tr class="pick"><td><strong>New small service on our Scaleway</strong></td><td class="verdict yes">Recommended</td><td>Separate from the product, sleeps when idle, same EU data centre (Paris) and same deploy routine as <code>api</code> and Marvin. Written in TypeScript so the Area Tool code moves over as it is.</td></tr>
@@ -372,10 +373,11 @@ price_range      → € X – € Y</div>
     <div>
       <h3>To build</h3>
       <ul class="ledger">
-        <li><span class="tag new">new</span>The estimator service: chat page, conversation loop, guard rails</li>
+        <li><span class="tag new">new</span>The estimator service: price check page (form and chat kept in sync), conversation loop, guard rails</li>
         <li><span class="tag new">new</span>Move outline + floor code out of the browser app into the service (as one function: address in, area + price range out)</li>
-        <li><span class="tag new">new</span>Price range tool fed by a price list per m²</li>
-        <li><span class="tag new">new</span>Save-lead tool and its connection to sales</li>
+        <li><span class="tag new">new</span>Price range tool: one package range from the area, fed by Silvan's figures; measurement by our team as an add-on</li>
+        <li><span class="tag new">new</span>Use-case guide the AI reads: 3–7 use cases, the package for each, and what to say for anything else</li>
+        <li><span class="tag new">new</span>Save-lead tool to Pipedrive, with a copy on the server as fallback</li>
         <li><span class="tag new">new</span>Container, secret, domain and spend limits on Scaleway + OpenRouter</li>
       </ul>
       <p class="note">The "one function" is useful on its own: a plain calculator form on the website can use the same function if we want to launch that first.</p>
@@ -384,25 +386,55 @@ price_range      → € X – € Y</div>
 </section>
 
 <section aria-labelledby="s6">
-  <h2 id="s6"><span class="no">6</span>Open decisions and unknowns</h2>
+  <h2 id="s6"><span class="no">6</span>Decided on 8 Dec, still open, next steps</h2>
+  <p class="sub">From the call between Milton, Anna and Silvan on 8 Dec, where the <a href="../website-price-check-mockup/">mockup</a> was reviewed. Overall direction approved. Guiding line: this is an offer calculator, not our core product, so it stays narrow and the time spent on it stays reasonable.</p>
+
+  <h3>Decided</h3>
+  <ul class="ledger">
+    <li><span class="tag dec">decided</span><strong>Form and chat side by side, kept in sync.</strong> Visitors don't have to pick one style: dropdowns for those who want them, chat for those who'd rather explain. At the product step, unsure visitors are invited to describe their use case in the chat; the assistant suggests a package, asks, then ticks it in the form.</li>
+    <li><span class="tag dec">decided</span><strong>Whole buildings only.</strong> The question "whole building or one flat/floor" goes, because we only scan whole buildings. It is replaced by <em>"Who measures: Lumoview or you?"</em>; measurement by our team is an add-on product, priced from an existing offer for now.</li>
+    <li><span class="tag dec">decided</span><strong>Attic and cellar</strong> both offered, worded as spaces <em>"to be measured"</em>, not "in use": an empty attic or cellar may still need measuring.</li>
+    <li><span class="tag dec">decided</span><strong>One package price, no product levels.</strong> A lump-sum range for the package instead of one price line per product, and no "which level?" question, because visitors can't judge that without advice.</li>
+    <li><span class="tag dec">decided</span><strong>One area figure, one price range.</strong> E.g. "about 850 m²", then the price range. The page explains that the range depends on complexity and the exact use case, and that the exact quote settles both. Exact bounds not fixed yet.</li>
+    <li><span class="tag dec">decided</span><strong>Unknown use case → cautious estimate.</strong> With a note on accuracy and an invitation to request the exact quote, never "not supported".</li>
+    <li><span class="tag dec">decided</span><strong>No plan or PDF upload in version 1.</strong> Reading old plans with a vision model wasn't reliable in an earlier test with Hendrik, and AI analysis costs too much for small enquiries.</li>
+    <li><span class="tag dec">decided</span><strong>Contact: name, company, email required</strong>; phone optional but encouraged. Everything the visitor entered (building, products, use case) travels with the lead, also when they book a meeting.</li>
+    <li><span class="tag dec">decided</span><strong>Leads go to Pipedrive only</strong>, as their own lead type. No direct Notion link (copy from Pipedrive later if ever needed). The existing website contact form, which feeds the Notion inbox, stays as it is.</li>
+    <li><span class="tag dec">decided</span><strong>Runs on our own infrastructure</strong>, embedded in the site, not built inside Webflow.</li>
+  </ul>
+
+  <h3 class="gap">Still open</h3>
   <table>
     <thead><tr><th style="width:34%">Question</th><th style="width:18%">Who decides</th><th>Notes</th></tr></thead>
     <tbody>
-      <tr><td>What should the chatbot do beyond the price estimate?</td><td class="owner">Silvan, Tuesday call</td><td>Answering general questions vs only guiding to a quote changes how much the AI is allowed to say.</td></tr>
-      <tr><td>Price list per m² for each deliverable</td><td class="owner">Silvan / sales</td><td>Without it the chatbot can give area but not price.</td></tr>
-      <tr><td>Where leads go</td><td class="owner">Anna</td><td>Likely Pipedrive: the website's Flyer and Newsletter forms already post to it. Confirm, and which fields sales needs.</td></tr>
-      <tr><td>Web address for the chat page</td><td class="owner">Whoever manages lumoview.com DNS</td><td>A subdomain such as <code>rechner.lumoview.com</code>.</td></tr>
+      <tr><td>Use-case → package guide: 3–7 use cases, the products for each, the reply for anything else</td><td class="owner">Silvan, tags Milton + Anna</td><td>Silvan aims for 9 Dec, not promised. Examples raised: renting out (floor plans, area calculation, room book), renovation (ask 2D, 3D or both), digital building management, rental agreements, facility management. Can also feed next quarter's use-case landing pages.</td></tr>
+      <tr><td>Price figures and area logic for the package range; exact bounds</td><td class="owner">Silvan → Milton</td><td>Milton asked for them in the call. Without them the page can show area but no real price.</td></tr>
+      <tr><td>German wording, labels and the flow</td><td class="owner">Anna</td><td>Review the test version once it is up.</td></tr>
+      <tr><td>How lost leads are recovered if Pipedrive fails</td><td class="owner">Milton</td><td>Assumed: the server keeps a copy of every request. The exact mechanism (who sees failures, how they are re-sent) is not settled.</td></tr>
+      <tr><td>Priority scoring for calculator leads</td><td class="owner">Silvan + Anna</td><td>Possibly high priority; to work out in Pipedrive.</td></tr>
+      <tr><td>Web address for the price check page</td><td class="owner">Whoever manages lumoview.com DNS</td><td>A subdomain such as <code>rechner.lumoview.com</code>.</td></tr>
       <tr><td>Create the OpenRouter key + Scaleway secret</td><td class="owner">Milton (account admin)</td><td>Not checked yet who has admin rights on the OpenRouter account.</td></tr>
       <tr><td>Privacy: what is stored and for how long</td><td class="owner">Milton + whoever owns GDPR</td><td>Addresses, chats and emails are personal data. Needs a line in the website's privacy notice.</td></tr>
       <tr><td><em>Unknown:</em> do state cadastres limit requests from one server?</td><td class="owner">Test early</td><td>Today each visitor's browser calls them. From a server, all calls share one address, so we cache answers and test this before launch.</td></tr>
       <tr><td><em>Unknown:</em> Mapbox terms for a public server</td><td class="owner">Test early</td><td>Today Mapbox is used inside the logged-in app. Check its terms for public, server-side address lookups and whether results may be cached.</td></tr>
     </tbody>
   </table>
+
+  <h3 class="gap">Next steps</h3>
+  <table>
+    <thead><tr><th style="width:18%">Who</th><th style="width:18%">When</th><th>What</th></tr></thead>
+    <tbody>
+      <tr><td class="owner">Milton</td><td>aim Wed 9 Dec</td><td>Extend the mockup with the decisions above and put a version online for testing. Not on the public website; Anna tests it. Milton is off Thu 10 and Fri 11 Dec and continues Mon 14 Dec if it isn't ready.</td></tr>
+      <tr><td class="owner">Silvan</td><td>aim Wed 9 Dec</td><td>Use-case → package guide with products and the fallback reply; tags Milton and Anna.</td></tr>
+      <tr><td class="owner">Anna</td><td>on the test version</td><td>Review the flow and messaging, especially the German wording and labels.</td></tr>
+      <tr><td class="owner">Silvan</td><td>later</td><td>Separate idea: an automatic offer tool. Silvan experiments first and checks back with Milton.</td></tr>
+    </tbody>
+  </table>
 </section>
 
 <footer>
   <span>Project: Lumoview-Building-Analytics-GmbH/platform · proposal for the website lead magnet</span>
-  <span>Look and feel: <a href="../website-price-check-mockup/">clickable mockup</a> · 7 Dec 2026</span>
+  <span>Look and feel: <a href="../website-price-check-mockup/">clickable mockup</a> · updated 8 Dec 2026</span>
 </footer>
 </main>
 </body>
