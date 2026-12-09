@@ -115,7 +115,7 @@
     <p class="lede">A visitor on lumoview.com enters an address, confirms the building, picks what they need and sees a package price range, either with a <strong>short form</strong> or with a <strong>chat beside it</strong>; both stay in sync. An <strong>AI model handles the conversation</strong>; the <strong>numbers come from official building data and our own price list</strong>, computed by code we already have. Everything new runs in one small, separate service on our existing Scaleway account in Paris.</p>
   </div>
   <dl class="block">
-    <div><dt>Status</dt><dd>Direction agreed 8 Dec; service build started 8 Dec (real page, address lookup, price engine and lead intake work locally on Milton's machine; leads are stored but not yet sent to Pipedrive (dry run); all 16 states since 8 Dec; nothing deployed, chat still scripted)</dd></div>
+    <div><dt>Status</dt><dd>Direction agreed 8 Dec; service build started 8 Dec (real page, address lookup, price engine and lead intake work locally on Milton's machine; leads are stored but not yet sent to Pipedrive (dry run); all 16 states since 8 Dec; portfolios of up to 10 buildings and the chat on the real AI model since 9 Dec; code on GitHub up to <code>f9b4608</code>; nothing deployed yet)</dd></div>
     <div><dt>As of</dt><dd>8 Dec 2026</dd></div>
     <div><dt>Facts checked in</dt><dd><code>platform</code> Area Tool code, <code>marvin</code> settings + deploy, <code>api</code> deploy</dd></div>
     <div><dt>Decided by</dt><dd>Milton, Anna, Silvan · call of 8 Dec (section 6)</dd></div>
@@ -435,7 +435,7 @@ price_range      → € X – € Y (rental package)</div>
   </table>
 
   <h3 class="gap">Build plan (started 8 Dec)</h3>
-  <p class="sub">The code lives in the private repository <code>Lumoview-Building-Analytics-GmbH/estimator</code> on GitHub (since 9 Dec). As of 9 Dec GitHub has it up to <code>cda7971</code>; Anna's review (<code>fcc8dd8</code>), portfolios (<code>a9db6cc</code>) the chat tuning after the first real-model run (<code>bd6782b</code>) the test banner fix (<code>b08a0c0</code>) and animated typing dots in the chat (<code>f9b4608</code>, 9 Dec, Milton's ask) are committed locally, not pushed yet. Tasks 1–7 need nobody else; 8–9 wait on someone.</p>
+  <p class="sub">The code lives in the private repository <code>Lumoview-Building-Analytics-GmbH/estimator</code> on GitHub (since 9 Dec). As of 9 Dec GitHub has everything, up to <code>f9b4608</code> (pushed 9 Dec): Anna's review (<code>fcc8dd8</code>), portfolios (<code>a9db6cc</code>), the chat tuning after the first real-model run (<code>bd6782b</code>), the test banner fix (<code>b08a0c0</code>) and animated typing dots in the chat (<code>f9b4608</code>). Nothing is waiting locally. Tasks 1–7 need nobody else; 8–9 wait on someone.</p>
   <table>
     <thead><tr><th style="width:4%">#</th><th style="width:34%">Task</th><th style="width:16%">State</th><th>Notes / waiting on</th></tr></thead>
     <tbody>
