@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="project" content="Lumoview-Building-Analytics-GmbH/platform">
+<title>Platform — what we did on 14 Dec 2026</title>
+<style>
+  :root {
+    --paper: #f7f5f0; --ink: #1d1f22; --muted: #5d6168; --rule: #d9d5cc; --card: #fffdf8;
+    --live: #1f7a4d; --live-bg: #e3f2ea; --open: #8a5a00; --open-bg: #fbefd6;
+    --branch: #2b5c9e; --branch-bg: #e2ebf7; --todo: #a2342b; --todo-bg: #f8e3e0;
+    --accent: #0f6b6b;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #16181b; --ink: #e8e6e1; --muted: #a3a7ad; --rule: #33373d; --card: #1d2024;
+      --live: #6fd3a0; --live-bg: #183428; --open: #f0c060; --open-bg: #3a2e14;
+      --branch: #8fb6ee; --branch-bg: #1b2a40; --todo: #f09a90; --todo-bg: #3d1f1c;
+      --accent: #6cc9c9;
+    }
+  }
+  body { margin: 0; background: var(--paper); color: var(--ink);
+    font: 16px/1.6 "Iowan Old Style", "Charter", Georgia, serif; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 56px 48px 96px; }
+  header { border-bottom: 2px solid var(--ink); padding-bottom: 24px; margin-bottom: 36px; }
+  .kicker { font: 600 13px/1 ui-sans-serif, -apple-system, "Helvetica Neue", sans-serif; color: var(--accent); letter-spacing: .04em; }
+  h1 { font-size: 40px; line-height: 1.15; margin: 10px 0 12px; font-weight: 700; }
+  h2 { font: 700 26px/1.2 inherit; margin: 56px 0 8px; padding-top: 18px; border-top: 1px solid var(--rule); }
+  h3 { font: 650 18px/1.3 ui-sans-serif, -apple-system, "Helvetica Neue", sans-serif; margin: 28px 0 6px; }
+  p, li { max-width: 74ch; }
+  .lead { font-size: 19px; color: var(--ink); }
+  .sub { color: var(--muted); font-size: 15px; }
+  code { font: 13.5px ui-monospace, "SF Mono", Menlo, monospace; background: color-mix(in srgb, var(--rule) 45%, transparent);
+    padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+  a { color: var(--accent); }
+  a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+  .sans { font-family: ui-sans-serif, -apple-system, "Helvetica Neue", sans-serif; }
+
+  /* where-it-sits grid */
+  .track { width: 100%; border-collapse: collapse; margin: 18px 0 8px; font: 14.5px/1.4 ui-sans-serif, -apple-system, "Helvetica Neue", sans-serif; }
+  .track th, .track td { padding: 12px 10px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: middle; }
+  .track thead th { font-size: 12.5px; color: var(--muted); font-weight: 600; border-bottom: 2px solid var(--ink); }
+  .track td.piece { font-weight: 600; width: 34%; }
+  .track td.piece span { display: block; font-weight: 400; color: var(--muted); font-size: 13px; }
+  .track td.c { text-align: center; width: 13%; }
+  .dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--rule); }
+  .dot.on { background: var(--ink); border-color: var(--ink); }
+  .dot.wait { background: transparent; border: 2px dashed var(--open); }
+  .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font: 600 12.5px/1.6 ui-sans-serif, -apple-system, sans-serif; white-space: nowrap; }
+  .p-live { color: var(--live); background: var(--live-bg); }
+  .p-open { color: var(--open); background: var(--open-bg); }
+  .p-branch { color: var(--branch); background: var(--branch-bg); }
+  .p-todo { color: var(--todo); background: var(--todo-bg); }
+  .legend { font: 13px ui-sans-serif, -apple-system, sans-serif; color: var(--muted); display: flex; gap: 22px; margin-top: 6px; }
+  .legend span { display: inline-flex; align-items: center; gap: 7px; }
+
+  /* timeline */
+  .day { list-style: none; padding: 0; margin: 20px 0 0; border-left: 2px solid var(--rule); }
+  .day li { position: relative; padding: 0 0 16px 26px; max-width: none; }
+  .day li::before { content: ""; position: absolute; left: -7px; top: 7px; width: 12px; height: 12px; border-radius: 50%; background: var(--paper); border: 2px solid var(--accent); }
+  .day time { font: 600 13px ui-monospace, "SF Mono", Menlo, monospace; color: var(--accent); margin-right: 10px; }
+
+  .block { background: var(--card); border: 1px solid var(--rule); border-radius: 10px; padding: 6px 26px 18px; margin: 22px 0; }
+  .block h3 { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .meta { font: 13px ui-sans-serif, -apple-system, sans-serif; color: var(--muted); margin: -2px 0 10px; }
+  table.items { border-collapse: collapse; width: 100%; font: 14.5px/1.45 ui-sans-serif, -apple-system, sans-serif; margin: 10px 0; }
+  table.items td, table.items th { border-bottom: 1px solid var(--rule); padding: 8px 8px; text-align: left; vertical-align: top; }
+  table.items th { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+  table.items td:first-child { width: 36px; color: var(--muted); }
+  ol.steps li, ul.tight li { margin: 4px 0; }
+  .todo-table td:nth-child(2) { white-space: nowrap; }
+  .note { border-left: 3px solid var(--open); padding: 6px 14px; background: var(--open-bg); border-radius: 0 6px 6px 0; margin: 16px 0; }
+  footer { margin-top: 64px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--rule); padding-top: 18px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">Lumoview platform · day summary · as of Mon 14 Dec 2026, 17:40</div>
+  <h1>What we fixed and shipped today</h1>
+  <p class="lead">Five pieces of work. <strong>File tags are live on <code>main</code>.</strong> Rio's 2D plan and Room Book
+  feedback is on <code>development</code>. A release PR (pull request) to <code>main</code>, <a href="https://github.com/Lumoview-Building-Analytics-GmbH/platform/pull/143">#143</a>,
+  is open and its CI checks are green. The Revit plugin fixes for Rio's review are pushed on their own branch but not yet tried in Revit.</p>
+  <p class="sub">Branch words used below: <code>agentic-dev</code> is the shared working branch, <code>development</code> is the
+  integration branch, and <code>main</code> is what production is built from. Work flows in that order: agentic-dev → development → main.</p>
+</header>
+
+<section aria-labelledby="where">
+  <h2 id="where">Where each piece sits right now</h2>
+  <table class="track">
+    <thead><tr><th>Piece of work</th><th class="c">agentic-dev</th><th class="c">development</th><th class="c">main</th><th>State</th></tr></thead>
+    <tbody>
+      <tr><td class="piece">File tags: a file can carry several tags<span>PR #141 → merged, then released with #142</span></td>
+        <td class="c"><span class="dot" title="not yet"></span></td><td class="c"><span class="dot on" title="yes"></span></td><td class="c"><span class="dot on" title="yes"></span></td>
+        <td><span class="pill p-live">Live on main</span></td></tr>
+      <tr><td class="piece">Rio's 2D plan &amp; Room Book feedback<span>commit 2bb7af93c + tracker fced91699</span></td>
+        <td class="c"><span class="dot on"></span></td><td class="c"><span class="dot on"></span></td><td class="c"><span class="dot wait" title="waiting on PR #143"></span></td>
+        <td><span class="pill p-open">In PR #143, CI green</span></td></tr>
+      <tr><td class="piece">Release merge agentic-dev → development<span>merge commit 507d6e1fc, no conflicts</span></td>
+        <td class="c">—</td><td class="c"><span class="dot on"></span></td><td class="c"><span class="dot wait"></span></td>
+        <td><span class="pill p-open">PR #143 open</span></td></tr>
+      <tr><td class="piece">Prod check of Rio's item 1 (OG01 without walls)<span>investigation, no code change</span></td>
+        <td class="c" colspan="3" style="text-align:center;color:var(--muted)">answer written into the Rio tracker</td>
+        <td><span class="pill p-live">Explained</span></td></tr>
+      <tr><td class="piece">Revit plugin: Rio review tasks 1–4<span>repo lumoextensionrevit, branch fix/rio-review-plugin</span></td>
+        <td class="c" colspan="3" style="text-align:center;color:var(--muted)">separate repository</td>
+        <td><span class="pill p-branch">Pushed, untested</span></td></tr>
+    </tbody>
+  </table>
+  <div class="legend"><span><span class="dot on"></span> contains it</span><span><span class="dot wait"></span> waiting on a PR</span><span><span class="dot"></span> not there</span></div>
+
+  <h3>The day in order</h3>
+  <ol class="day">
+    <li><time>09:52</time>File tags committed and PR #141 opened against <code>development</code>; merged 10:00.</li>
+    <li><time>11:51</time>PR #142 <code>development</code> → <code>main</code> merged: file tags (and the role-permission display change) go to production.</li>
+    <li><time>13:47</time>Rio's 2D plan &amp; Room Book feedback committed on <code>agentic-dev</code>; 13:52 merged with the latest origin; 13:57 tracker updated and pushed.</li>
+    <li><time>afternoon</time>Revit plugin tasks 1–4 and a test plan pushed on <code>fix/rio-review-plugin</code> (no PR).</li>
+    <li><time>17:23</time><code>agentic-dev</code> merged into <code>development</code> (507d6e1fc) and pushed; release PR #143 to <code>main</code> opened. All CI checks passed.</li>
+  </ol>
+</section>
+
+<section aria-labelledby="changed">
+  <h2 id="changed">What changed</h2>
+
+  <div class="block">
+    <h3>Files tab — one file, several tags <span class="pill p-live">Live on main</span></h3>
+    <p class="meta">PR <a href="https://github.com/Lumoview-Building-Analytics-GmbH/platform/pull/141">#141</a> · released by <a href="https://github.com/Lumoview-Building-Analytics-GmbH/platform/pull/142">#142</a></p>
+    <p><strong>The problem:</strong> on the Notion ticket "IFC File in platform not available to customers" (Flughafenstraße 19),
+    an IFC (the 3D building model file) was uploaded with the tag <em>IFC Model</em>. Customers only see files tagged <em>Result</em>,
+    and a file could have just one tag, so the customer never saw it.</p>
+    <p><strong>The fix was UI only.</strong> A file's tags were already stored as a list and the API already accepted a new list,
+    so no backend change was needed.</p>
+    <ul class="tight">
+      <li><strong>Upload dialog:</strong> the tag for each file is now a checkbox menu, so several tags can be picked at once. The old rules still apply per tag: IFC only on <code>.ifc</code>, OBJ only on <code>.obj</code>, and Result still needs the building's BGF (gross floor area).</li>
+      <li><strong>Files tab:</strong> a new tag button on each card and table row opens a "File tags" dialog to change tags after upload. The table also gets a "File tags" column.</li>
+      <li><strong>Side fixes:</strong> "Download all" zips each file once, and deleting a file with several tags refreshes every list it was in.</li>
+    </ul>
+  </div>
+
+  <div class="block">
+    <h3>Floor plans &amp; Room Book — Rio's feedback of 10 Dec <span class="pill p-open">In PR #143</span></h3>
+    <p class="meta">commit 2bb7af93c · 42 files · tracker <code>manuals/lumocad-plans/floorplan/rio-feedback-2026-12-10.md</code></p>
+    <table class="items">
+      <thead><tr><th>#</th><th>Rio asked for</th><th>Outcome</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Multi-floor PDF: OG01 prints without walls</td><td>Not a code bug. OG01 has 0 walls on the production building (all 30 belong to EG00), so it was never modelled. A warning for wall cuts that fail was added anyway.</td></tr>
+        <tr><td>2</td><td>Outer sheet line as thin as the title-block lines</td><td>Done</td></tr>
+        <tr><td>3</td><td>Automatic facade dimensions should take every facade jump</td><td>Done</td></tr>
+        <tr><td>4</td><td>Room number and name in two columns</td><td>Done in the PDF, Excel and the Room Book tab</td></tr>
+        <tr><td>5</td><td>Edit the crop polygon</td><td>Done: corner dragging fixed, corners can be added and removed</td></tr>
+        <tr><td>6</td><td>Put rooms into a flat for the area calculation</td><td>Done from the Room Book row menu; a gap in the sidebar menu closed</td></tr>
+        <tr><td>7</td><td>Verifiable Room Book with deductions (ProEco template)</td><td>Done: a "Verifiable" switch, PDF + Excel, with deductions under the WoFlV (the German rules for living area)</td></tr>
+        <tr><td>8</td><td>BGF per flat, custom areas, area plans</td><td><span class="pill p-todo">Plan only</span> needs decisions first (see below)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="block">
+    <h3>Revit plugin — Rio review tasks 1–4 <span class="pill p-branch">Branch only</span></h3>
+    <p class="meta">repo <code>lumoextensionrevit</code> · branch <code>fix/rio-review-plugin</code> · 39a6801 code + 99ae047 test plan</p>
+    <p>The Revit plugin imports a LumoCad building into Revit. The repo's own rules forbid agents from running its code, so everything here was checked by reading only.</p>
+    <ol class="tight">
+      <li><strong>Wall joins</strong> follow LumoCad's rule: an outside corner of an outer wall is mitred, everything else is butt-joined with the outer wall first.</li>
+      <li><strong>"2D plan set only"</strong> checkbox: no roofs, no ceiling trim, and roof walls run up to the level above.</li>
+      <li><strong>Client-template import:</strong> a level-mapping dialog. Import no longer stops when the template lacks the 01-Workspace view template.</li>
+      <li><strong>Load RCS</strong> now moves point clouds that were straightened in LumoCad. Cause: a reused file skipped the existing cloud entirely. The baseline is also reset, so Sync doesn't move room boundaries twice.</li>
+    </ol>
+  </div>
+
+  <div class="block">
+    <h3>Release — agentic-dev into development, PR #143 to main <span class="pill p-open">Open, CI green</span></h3>
+    <p class="meta">merge 507d6e1fc · <a href="https://github.com/Lumoview-Building-Analytics-GmbH/platform/pull/143">PR #143</a> · 28 commits</p>
+    <p>The merge was built without switching branches, so the uncommitted files in the main checkout stayed untouched. Two checks before pushing:
+    measured against <code>agentic-dev</code>, the merge added only the file-tags work (14 files); measured against <code>development</code>, it added the agentic work (141 files).</p>
+    <p>Besides Rio's feedback, #143 carries other people's work that was already on <code>agentic-dev</code>, mostly Arne's
+    <strong>prompt queue in the cloud</strong> (unattended agent runs: the worker on production, several runs at once, pictures and films per run,
+    per-run Codex usage). It also makes the LumoCad editor view-only while a queue run holds a building.</p>
+  </div>
+</section>
+
+<section aria-labelledby="test">
+  <h2 id="test">How to test</h2>
+
+  <h3>File tags (on production now)</h3>
+  <ol class="steps">
+    <li>Building → <strong>Files</strong> → <strong>Add File</strong> → drop an <code>.ifc</code> → in its tag menu, tick <strong>Result</strong> as well (IFC stays ticked) → <strong>Upload</strong>. The file appears under both <em>IFC Model</em> and <em>Result</em>.</li>
+    <li>Building <strong>overview</strong> → Result files: the IFC is listed and downloads. LumoCad still loads it.</li>
+    <li>For an existing file: hover a card on the Files tab → tag icon → tick Result → <strong>Save</strong>.</li>
+    <li>On a building without a BGF, adding Result is refused with the BGF message.</li>
+  </ol>
+
+  <h3>Rio's 2D items (after #143 is merged, or now on development)</h3>
+  <ol class="steps">
+    <li>LumoCad → floor plan → export a multi-floor PDF. Floors whose wall cut fails show a warning.</li>
+    <li>Room Book tab: number and name are separate columns. Do the same check in the PDF and Excel exports.</li>
+    <li>Room Book tab: turn on the <strong>Verifiable</strong> switch → export. The deductions column appears.</li>
+    <li>Room Book row menu → put a room into a flat.</li>
+    <li>Floor plan sheet: drag a crop corner, then add one and remove one.</li>
+    <li>Facade dimensions: every jump in the facade gets its own dimension. The outer sheet line is now thin.</li>
+  </ol>
+
+  <h3>Revit plugin</h3>
+  <p>Follow <code>docs/TEST-PLAN-RIO-REVIEW-2026-12.md</code> on the plugin branch, in Revit on the Parallels Windows machine.</p>
+
+  <h3>Automated checks that ran</h3>
+  <ul class="tight">
+    <li><strong>#141:</strong> <code>pnpm typecheck</code> clean; 362 unit tests pass, including new tests for the tag rules, the tag dialog and the upload dialog.</li>
+    <li><strong>Rio feedback:</strong> typecheck clean and 1,373 tests green after merging with origin.</li>
+    <li><strong>#143 on GitHub:</strong> typecheck, all 4 test shards, the Marvin browser fixtures and the static build all <span class="pill p-live">pass</span>.</li>
+    <li><strong>Revit plugin:</strong> Python syntax check and a read-through only. It has no tests, and agents may not run it.</li>
+  </ul>
+</section>
+
+<section aria-labelledby="missing">
+  <h2 id="missing">What's missing</h2>
+  <table class="items todo-table">
+    <thead><tr><th></th><th>Owner</th><th>Open item</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Milton</td><td><strong>Merge PR #143</strong> to put Rio's feedback and the queue work on <code>main</code>. Its description wrongly lists file tags and roles as shipping with it; both were already on main through #142. Edit that line when you merge.</td></tr>
+      <tr><td>2</td><td>Milton → Rio</td><td><strong>Tell Rio that OG01 needs modelling</strong> on "43_313300-20-PF_Höven 170". The empty floor in the PDF is a data gap, not a bug.</td></tr>
+      <tr><td>3</td><td>Milton + Rio</td><td><strong>Item 8 decisions:</strong> the three BGF layers (total; invoicing split into measured / not measured / post-processed / copied; per flat), how shared walls are split (half and half?), and whether there is an Area calculation tab.</td></tr>
+      <tr><td>4</td><td>Milton</td><td><strong>Customer email on re-tag.</strong> The "Result file available" email goes out only when a file is created, so tagging an old file as Result sends nothing. Changing that needs an API change.</td></tr>
+      <tr><td>5</td><td>—</td><td>The "Latest" mark in Result files compares upload days. An old IFC re-tagged today shows its old date without "Latest".</td></tr>
+      <tr><td>6</td><td>Milton</td><td><strong>Test the Revit plugin branch in Revit</strong> and open a PR. Also decide on slab arcs (LumoCad stores only polylines) and the profile hole (proposal: trim to the highest ceiling of both sides, not the lowest). Arc windows and door leaves are Revit-only follow-ups.</td></tr>
+      <tr><td>7</td><td>Milton → Piotr</td><td>Tell Piotr, the plugin's active developer, about the plugin branch.</td></tr>
+      <tr><td>8</td><td>Milton</td><td><strong>Housekeeping in the main checkout:</strong> local <code>agentic-dev</code> is 1 commit behind origin. The uncommitted copies of the file-tags edits can be dropped once <code>development</code> is merged back into <code>agentic-dev</code>. The Rio tracker's "Resume here" and the rio-review README don't mention #143 yet; both have uncommitted edits waiting on your say.</td></tr>
+    </tbody>
+  </table>
+  <div class="note sans">Verified from git and GitHub at 17:40: what is on <code>main</code> (<code>merge-base --is-ancestor</code>), the PR states and the CI results. Not verified: whether production has already been redeployed with #142, and any Revit behaviour.</div>
+</section>
+
+<footer>Project: Lumoview-Building-Analytics-GmbH/platform (plus the Revit plugin repository lumoextensionrevit) · written 14 Dec 2026</footer>
+</div>
+</body>
+</html>
