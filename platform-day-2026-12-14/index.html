@@ -78,11 +78,12 @@
 <div class="wrap">
 
 <header>
-  <div class="kicker">Lumoview platform · day summary · as of Mon 14 Dec 2026, 17:40</div>
+  <div class="kicker">Lumoview platform · day summary · as of Mon 14 Dec 2026, 20:15</div>
   <h1>What we fixed and shipped today</h1>
-  <p class="lead">Five pieces of work. <strong>File tags are live on <code>main</code>.</strong> Rio's 2D plan and Room Book
-  feedback is on <code>development</code>. A release PR (pull request) to <code>main</code>, <a href="https://github.com/Lumoview-Building-Analytics-GmbH/platform/pull/143">#143</a>,
-  is open and its CI checks are green. The Revit plugin fixes for Rio's review are pushed on their own branch but not yet tried in Revit.</p>
+  <p class="lead">Five pieces of work. <strong>Everything in the platform repo is live in production:</strong> file tags went out with release PR (pull request)
+  <a href="https://github.com/Lumoview-Building-Analytics-GmbH/platform/pull/142">#142</a> at 11:51. Rio's 2D plan and Room Book feedback and the queue work went out with
+  <a href="https://github.com/Lumoview-Building-Analytics-GmbH/platform/pull/143">#143</a> at 18:06. Both production deploys succeeded. The Revit plugin fixes for Rio's review
+  are pushed on their own branch and pass the new offline checks, but haven't been tried in Revit yet.</p>
   <p class="sub">Branch words used below: <code>agentic-dev</code> is the shared working branch, <code>development</code> is the
   integration branch, and <code>main</code> is what production is built from. Work flows in that order: agentic-dev → development → main.</p>
 </header>
@@ -94,22 +95,22 @@
     <tbody>
       <tr><td class="piece">File tags: a file can carry several tags<span>PR #141 → merged, then released with #142</span></td>
         <td class="c"><span class="dot" title="not yet"></span></td><td class="c"><span class="dot on" title="yes"></span></td><td class="c"><span class="dot on" title="yes"></span></td>
-        <td><span class="pill p-live">Live on main</span></td></tr>
+        <td><span class="pill p-live">Live, #142</span></td></tr>
       <tr><td class="piece">Rio's 2D plan &amp; Room Book feedback<span>commit 2bb7af93c + tracker fced91699</span></td>
-        <td class="c"><span class="dot on"></span></td><td class="c"><span class="dot on"></span></td><td class="c"><span class="dot wait" title="waiting on PR #143"></span></td>
-        <td><span class="pill p-open">In PR #143, CI green</span></td></tr>
+        <td class="c"><span class="dot on"></span></td><td class="c"><span class="dot on"></span></td><td class="c"><span class="dot on" title="yes"></span></td>
+        <td><span class="pill p-live">Live, #143</span></td></tr>
       <tr><td class="piece">Release merge agentic-dev → development<span>merge commit 507d6e1fc, no conflicts</span></td>
-        <td class="c">—</td><td class="c"><span class="dot on"></span></td><td class="c"><span class="dot wait"></span></td>
-        <td><span class="pill p-open">PR #143 open</span></td></tr>
+        <td class="c">—</td><td class="c"><span class="dot on"></span></td><td class="c"><span class="dot on"></span></td>
+        <td><span class="pill p-live">Merged 18:06, deployed</span></td></tr>
       <tr><td class="piece">Prod check of Rio's item 1 (OG01 without walls)<span>investigation, no code change</span></td>
         <td class="c" colspan="3" style="text-align:center;color:var(--muted)">answer written into the Rio tracker</td>
         <td><span class="pill p-live">Explained</span></td></tr>
-      <tr><td class="piece">Revit plugin: Rio review tasks 1–4<span>repo lumoextensionrevit, branch fix/rio-review-plugin</span></td>
+      <tr><td class="piece">Revit plugin: Rio review tasks 1–4<span>repo lumoextensionrevit, branch fix/rio-review-plugin, 4 commits</span></td>
         <td class="c" colspan="3" style="text-align:center;color:var(--muted)">separate repository</td>
-        <td><span class="pill p-branch">Pushed, untested</span></td></tr>
+        <td><span class="pill p-branch">Offline-checked, not in Revit</span></td></tr>
     </tbody>
   </table>
-  <div class="legend"><span><span class="dot on"></span> contains it</span><span><span class="dot wait"></span> waiting on a PR</span><span><span class="dot"></span> not there</span></div>
+  <div class="legend"><span><span class="dot on"></span> contains it</span><span><span class="dot"></span> not there (file tags reach agentic-dev when development is merged back)</span></div>
 
   <h3>The day in order</h3>
   <ol class="day">
@@ -118,6 +119,8 @@
     <li><time>13:47</time>Rio's 2D plan &amp; Room Book feedback committed on <code>agentic-dev</code>; 13:52 merged with the latest origin; 13:57 tracker updated and pushed.</li>
     <li><time>afternoon</time>Revit plugin tasks 1–4 and a test plan pushed on <code>fix/rio-review-plugin</code> (no PR).</li>
     <li><time>17:23</time><code>agentic-dev</code> merged into <code>development</code> (507d6e1fc) and pushed; release PR #143 to <code>main</code> opened. All CI checks passed.</li>
+    <li><time>18:06</time>PR #143 merged into <code>main</code> (9e1028751). "Deploy Platform" ran and succeeded: Rio's feedback and the queue work are in production.</li>
+    <li><time>19:55</time>Revit plugin: client-template levels now proposed in height order, plus offline checks run on Höven 170; 19:59 test plan corrected.</li>
   </ol>
 </section>
 
@@ -140,7 +143,7 @@
   </div>
 
   <div class="block">
-    <h3>Floor plans &amp; Room Book — Rio's feedback of 10 Dec <span class="pill p-open">In PR #143</span></h3>
+    <h3>Floor plans &amp; Room Book — Rio's feedback of 10 Dec <span class="pill p-live">Live, #143</span></h3>
     <p class="meta">commit 2bb7af93c · 42 files · tracker <code>manuals/lumocad-plans/floorplan/rio-feedback-2026-12-10.md</code></p>
     <table class="items">
       <thead><tr><th>#</th><th>Rio asked for</th><th>Outcome</th></tr></thead>
@@ -159,19 +162,19 @@
 
   <div class="block">
     <h3>Revit plugin — Rio review tasks 1–4 <span class="pill p-branch">Branch only</span></h3>
-    <p class="meta">repo <code>lumoextensionrevit</code> · branch <code>fix/rio-review-plugin</code> · 39a6801 code + 99ae047 test plan</p>
-    <p>The Revit plugin imports a LumoCad building into Revit. The repo's own rules forbid agents from running its code, so everything here was checked by reading only.</p>
+    <p class="meta">repo <code>lumoextensionrevit</code> · branch <code>fix/rio-review-plugin</code> · 39a6801 code, 99ae047 test plan, 799883a level order + offline checks, 35b4231 test plan fixes</p>
+    <p>The Revit plugin imports a LumoCad building into Revit. Its code normally runs only inside Revit. In the evening it gained an <strong>offline check</strong>: unit tests of the parts that don't need Revit, and a read-only run of the plugin's own wall fetch on a real building.</p>
     <ol class="tight">
       <li><strong>Wall joins</strong> follow LumoCad's rule: an outside corner of an outer wall is mitred, everything else is butt-joined with the outer wall first.</li>
       <li><strong>"2D plan set only"</strong> checkbox: no roofs, no ceiling trim, and roof walls run up to the level above.</li>
-      <li><strong>Client-template import:</strong> a level-mapping dialog. Import no longer stops when the template lacks the 01-Workspace view template.</li>
+      <li><strong>Client-template import:</strong> a level-mapping dialog. Import no longer stops when the template lacks the 01-Workspace view template. Since 19:55, a storey with no level of the same name, and none within 0.5 m, gets the nearest free level that keeps storeys and levels in height order. Example: Höven 170's OG01 at +2.98 m is proposed as "Level 2" at +4.00 m instead of a new level right next to it.</li>
       <li><strong>Load RCS</strong> now moves point clouds that were straightened in LumoCad. Cause: a reused file skipped the existing cloud entirely. The baseline is also reset, so Sync doesn't move room boundaries twice.</li>
     </ol>
   </div>
 
   <div class="block">
-    <h3>Release — agentic-dev into development, PR #143 to main <span class="pill p-open">Open, CI green</span></h3>
-    <p class="meta">merge 507d6e1fc · <a href="https://github.com/Lumoview-Building-Analytics-GmbH/platform/pull/143">PR #143</a> · 28 commits</p>
+    <h3>Release — agentic-dev into development, PR #143 to main <span class="pill p-live">Merged 18:06, deployed</span></h3>
+    <p class="meta">merge 507d6e1fc · <a href="https://github.com/Lumoview-Building-Analytics-GmbH/platform/pull/143">PR #143</a> · 28 commits · on main as 9e1028751</p>
     <p>The merge was built without switching branches, so the uncommitted files in the main checkout stayed untouched. Two checks before pushing:
     measured against <code>agentic-dev</code>, the merge added only the file-tags work (14 files); measured against <code>development</code>, it added the agentic work (141 files).</p>
     <p>Besides Rio's feedback, #143 carries other people's work that was already on <code>agentic-dev</code>, mostly Arne's
@@ -191,7 +194,7 @@
     <li>On a building without a BGF, adding Result is refused with the BGF message.</li>
   </ol>
 
-  <h3>Rio's 2D items (after #143 is merged, or now on development)</h3>
+  <h3>Rio's 2D items (on production now)</h3>
   <ol class="steps">
     <li>LumoCad → floor plan → export a multi-floor PDF. Floors whose wall cut fails show a warning.</li>
     <li>Room Book tab: number and name are separate columns. Do the same check in the PDF and Excel exports.</li>
@@ -202,14 +205,15 @@
   </ol>
 
   <h3>Revit plugin</h3>
-  <p>Follow <code>docs/TEST-PLAN-RIO-REVIEW-2026-12.md</code> on the plugin branch, in Revit on the Parallels Windows machine.</p>
+  <p>Follow <code>docs/TEST-PLAN-RIO-REVIEW-2026-12.md</code> on the plugin branch, in Revit on the Parallels Windows machine. The plan now lists the expected counts for Höven 170, notes which parts reuse the part-A project, and adds a cleanup step.</p>
 
   <h3>Automated checks that ran</h3>
   <ul class="tight">
     <li><strong>#141:</strong> <code>pnpm typecheck</code> clean; 362 unit tests pass, including new tests for the tag rules, the tag dialog and the upload dialog.</li>
     <li><strong>Rio feedback:</strong> typecheck clean and 1,373 tests green after merging with origin.</li>
     <li><strong>#143 on GitHub:</strong> typecheck, all 4 test shards, the Marvin browser fixtures and the static build all <span class="pill p-live">pass</span>.</li>
-    <li><strong>Revit plugin:</strong> Python syntax check and a read-through only. It has no tests, and agents may not run it.</li>
+    <li><strong>#142 and #143 deploys:</strong> "Deploy Platform" on <code>main</code> succeeded at 11:51 and 18:06.</li>
+    <li><strong>Revit plugin, offline check on Höven 170:</strong> the join rule leaves 51 mitred wall ends (78 before) and 8 unjoined; the building has no roof-bound walls. Nothing has run inside Revit yet.</li>
   </ul>
 </section>
 
@@ -218,17 +222,17 @@
   <table class="items todo-table">
     <thead><tr><th></th><th>Owner</th><th>Open item</th></tr></thead>
     <tbody>
-      <tr><td>1</td><td>Milton</td><td><strong>Merge PR #143</strong> to put Rio's feedback and the queue work on <code>main</code>. Its description wrongly lists file tags and roles as shipping with it; both were already on main through #142. Edit that line when you merge.</td></tr>
+      <tr><td>1</td><td>—</td><td><span class="pill p-live">Done 18:06</span> PR #143 merged and deployed. Its description still says file tags and roles shipped with it; they had already gone out with #142. The PR is closed, so this only matters to someone reading it later.</td></tr>
       <tr><td>2</td><td>Milton → Rio</td><td><strong>Tell Rio that OG01 needs modelling</strong> on "43_313300-20-PF_Höven 170". The empty floor in the PDF is a data gap, not a bug.</td></tr>
       <tr><td>3</td><td>Milton + Rio</td><td><strong>Item 8 decisions:</strong> the three BGF layers (total; invoicing split into measured / not measured / post-processed / copied; per flat), how shared walls are split (half and half?), and whether there is an Area calculation tab.</td></tr>
       <tr><td>4</td><td>Milton</td><td><strong>Customer email on re-tag.</strong> The "Result file available" email goes out only when a file is created, so tagging an old file as Result sends nothing. Changing that needs an API change.</td></tr>
       <tr><td>5</td><td>—</td><td>The "Latest" mark in Result files compares upload days. An old IFC re-tagged today shows its old date without "Latest".</td></tr>
-      <tr><td>6</td><td>Milton</td><td><strong>Test the Revit plugin branch in Revit</strong> and open a PR. Also decide on slab arcs (LumoCad stores only polylines) and the profile hole (proposal: trim to the highest ceiling of both sides, not the lowest). Arc windows and door leaves are Revit-only follow-ups.</td></tr>
+      <tr><td>6</td><td>Milton</td><td><strong>Test the Revit plugin branch in Revit</strong> with the updated test plan, then open a PR. Also decide on slab arcs (LumoCad stores only polylines) and the profile hole (proposal: trim to the highest ceiling of both sides, not the lowest). Arc windows and door leaves are Revit-only follow-ups.</td></tr>
       <tr><td>7</td><td>Milton → Piotr</td><td>Tell Piotr, the plugin's active developer, about the plugin branch.</td></tr>
       <tr><td>8</td><td>Milton</td><td><strong>Housekeeping in the main checkout:</strong> local <code>agentic-dev</code> is 1 commit behind origin. The uncommitted copies of the file-tags edits can be dropped once <code>development</code> is merged back into <code>agentic-dev</code>. The Rio tracker's "Resume here" and the rio-review README don't mention #143 yet; both have uncommitted edits waiting on your say.</td></tr>
     </tbody>
   </table>
-  <div class="note sans">Verified from git and GitHub at 17:40: what is on <code>main</code> (<code>merge-base --is-ancestor</code>), the PR states and the CI results. Not verified: whether production has already been redeployed with #142, and any Revit behaviour.</div>
+  <div class="note sans">Verified from git and GitHub at 20:15: what is on <code>main</code> (<code>merge-base --is-ancestor</code>), the PR states, the CI results and the "Deploy Platform" runs. Not verified: the app clicked through in production, and any behaviour inside Revit.</div>
 </section>
 
 <footer>Project: Lumoview-Building-Analytics-GmbH/platform (plus the Revit plugin repository lumoextensionrevit) · written 14 Dec 2026</footer>
