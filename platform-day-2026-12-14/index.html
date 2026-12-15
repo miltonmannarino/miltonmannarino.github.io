@@ -78,19 +78,38 @@
   .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
   .key { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 4px; border: 1px solid #0003; }
   footer { margin-top: 64px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--rule); padding-top: 18px; }
+
+  /* queue audit */
+  table.findings td:first-child { width: 28px; }
+  table.findings td:nth-child(2) { width: 33%; }
+  table.findings td:nth-child(3) { width: 34%; color: var(--muted); }
+  table.findings tr.grp td { font-weight: 650; color: var(--accent); padding-top: 18px; border-bottom: 2px solid var(--rule); width: auto; }
+  .basis { display: inline-block; font: 600 11.5px/1.5 ui-sans-serif, -apple-system, sans-serif; padding: 0 6px; border-radius: 4px; margin-right: 4px; white-space: nowrap; }
+  .b-seen { color: var(--live); background: var(--live-bg); }
+  .b-read { color: var(--open); background: var(--open-bg); }
+  .versions { font: 14px/1.4 ui-sans-serif, -apple-system, sans-serif; border-collapse: collapse; margin: 10px 0 4px; }
+  .versions td { padding: 4px 14px 4px 0; vertical-align: middle; }
+  .versions td:first-child { color: var(--muted); white-space: nowrap; }
+  .sq { display: inline-block; width: 15px; height: 15px; margin-right: 3px; border-radius: 3px; background: var(--accent); vertical-align: -2px; }
+  .sq.none { background: transparent; border: 1.5px dashed var(--muted); box-sizing: border-box; }
+  .bars { font: 14px/1.4 ui-sans-serif, -apple-system, sans-serif; margin: 10px 0 4px; max-width: 640px; }
+  .bars div { display: grid; grid-template-columns: 150px 1fr; align-items: center; gap: 10px; margin: 5px 0; }
+  .bars span.bar { display: block; height: 20px; border-radius: 3px; background: var(--accent); color: var(--paper); font-weight: 600; font-size: 12.5px; line-height: 20px; padding-left: 8px; box-sizing: border-box; }
+  .bars span.bar.slow { background: var(--open); }
 </style>
 </head>
 <body>
 <div class="wrap">
 
 <header>
-  <div class="kicker">Lumoview platform + Revit plugin · the last 24 hours · as of Tue 15 Dec 2026, 09:20</div>
+  <div class="kicker">Lumoview platform + Revit plugin · the last 24 hours · as of Tue 15 Dec 2026, 09:40</div>
   <h1>What we fixed and shipped</h1>
   <p class="lead">Six pieces of work. <strong>Everything committed in the platform repo is live in production:</strong> file tags went out with release PR (pull request)
   <a href="https://github.com/Lumoview-Building-Analytics-GmbH/platform/pull/142">#142</a> at 11:51. Rio's 2D plan and Room Book feedback and the queue work went out with
   <a href="https://github.com/Lumoview-Building-Analytics-GmbH/platform/pull/143">#143</a> at 18:06. Both production deploys succeeded. In the evening Rio's last item,
   the <strong>invoicing area plan</strong>, was decided and built; it works on a dev building but is <strong>not committed yet</strong>. The Revit plugin fixes for Rio's review
-  are pushed on their own branch and pass the new offline checks, but haven't been tried in Revit yet.</p>
+  are pushed on their own branch and pass the new offline checks, but haven't been tried in Revit yet.
+  Also that evening: an <strong>audit of the prompt queue and its recipes</strong> found twelve things to improve. It changed no code.</p>
   <p class="sub">Branch words used below: <code>agentic-dev</code> is the shared working branch, <code>development</code> is the
   integration branch, and <code>main</code> is what production is built from. Work flows in that order: agentic-dev → development → main.</p>
 </header>
@@ -118,6 +137,9 @@
       <tr><td class="piece">Revit plugin: Rio review tasks 1–4<span>repo lumoextensionrevit, branch fix/rio-review-plugin, 4 commits</span></td>
         <td class="c" colspan="3" style="text-align:center;color:var(--muted)">separate repository</td>
         <td><span class="pill p-branch">Offline-checked, not in Revit</span></td></tr>
+      <tr><td class="piece">Prompt queue &amp; recipes: what to improve<span>audit of <code>tools/prompt-queue/</code>, no code change</span></td>
+        <td class="c" colspan="3" style="text-align:center;color:var(--muted)">12 findings on this page; cloud run data not reached</td>
+        <td><span class="pill p-branch">Findings only</span></td></tr>
     </tbody>
   </table>
   <div class="legend"><span><span class="dot on"></span> contains it</span><span><span class="dot wait"></span> only on Milton's machine</span><span><span class="dot"></span> not there (file tags reach agentic-dev when development is merged back)</span></div>
@@ -131,10 +153,12 @@
     <li><time>17:23</time><code>agentic-dev</code> merged into <code>development</code> (507d6e1fc) and pushed; release PR #143 to <code>main</code> opened. All CI checks passed.</li>
     <li><time>18:06</time>PR #143 merged into <code>main</code> (9e1028751). "Deploy Platform" ran and succeeded: Rio's feedback and the queue work are in production.</li>
     <li><time>19:55</time>Revit plugin: client-template levels now proposed in height order, plus offline checks run on Höven 170; 19:59 test plan corrected.</li>
+    <li><time>20:17</time>Prompt queue audit finished: twelve findings from the code, a dry run of every recipe, the queue's test suite and the one local run. Nothing changed in the repo.</li>
     <li><time>20:55</time>Rio's item 8 decided and written into the tracker (commit 2f697f762, not pushed): invoicing layer first, zones always derived from the model, walls between zones split evenly; "copied" in billing means modelled but not scanned.</li>
     <li><time>21:20</time>Invoicing area plan built and exported as a PDF on a dev test building through Calvin (the tool that drives LumoCad from an agent); nothing saved to the building.</li>
     <li><time>23:34</time>The new floor plan toolbar button "Show invoicing area zones" toggled in the editor; Room Book header totals checked; zones switched off again.</li>
     <li><time>15 Dec 05:37–06:33</time>Not ours, for context: Piotr pushed a test-data store for the benches to <code>origin/agentic-dev</code> (6 commits). Milton's local <code>agentic-dev</code> is now 1 commit ahead and 20 behind GitHub.</li>
+    <li><time>15 Dec 09:37</time>Queue findings re-checked against the newest <code>origin/agentic-dev</code> (4dab86e32): no queue commit since Arne's 707301fd2, every finding still holds.</li>
   </ol>
 </section>
 
@@ -250,6 +274,84 @@
     <strong>prompt queue in the cloud</strong> (unattended agent runs: the worker on production, several runs at once, pictures and films per run,
     per-run Codex usage). It also makes the LumoCad editor view-only while a queue run holds a building.</p>
   </div>
+
+  <div class="block" id="queue-audit">
+    <h3>Prompt queue &amp; recipes — what to improve <span class="pill p-branch">Findings only, no code change</span></h3>
+    <p class="meta">scope <code>tools/prompt-queue/</code> on <code>agentic-dev</code> · last queue commit 707301fd2 (Arne, 14 Dec 17:09) · re-checked 15 Dec 09:37 against 4dab86e32</p>
+    <p><strong>What this is about:</strong> the prompt queue runs a <em>recipe</em> on a building without a person: a Markdown file in which every heading is one step,
+    and every step is one session of a coding agent (Codex or Claude Code) that works on the building in LumoCad through Calvin. The <em>runner</em> is the program
+    that starts the steps and, after each one, records the building (model, restore point, health check, pictures). Since 11 Dec a run can also work in a rented
+    cloud container (a "pod"), started by a small <em>queue service</em>. In the team sync of 14 Dec Arne asked everyone to start using it and named recipe naming,
+    speed and the review of results as open. This audit looked for what to improve first.</p>
+    <p><strong>What was looked at:</strong> both READMEs, the runner and the service code, all 23 recipes plus the example (each dry-run, which parses a recipe and
+    starts nothing), the queue's 220 tests on a Mac, and the one run on Milton's machine (7 Dec).
+    <strong>Not reached:</strong> the cloud runs, including the first QC run on Schlossbergstraße, because this checkout has no access token for the queue
+    service; and the dashboard in LumoWave, whose code is not on this machine. So nothing below says where a cloud run's hours really go.</p>
+
+    <table class="items findings">
+      <thead><tr><th>#</th><th>Finding</th><th>How we know</th><th>What would fix it</th></tr></thead>
+      <tbody>
+        <tr class="grp"><td colspan="4">What limits recipe work most</td></tr>
+        <tr><td>1</td><td><strong>No run gets a score.</strong> With <code>answerKey: true</code> the runner keeps the well-modelled building from before the reset "to score against later". Nothing ever compares the finished model with it.</td>
+          <td><span class="basis b-seen">seen in code</span> The key is stored and named in <code>state.json</code>; no file in the queue reads it back. The editor's <code>wall-score</code> and <code>opening-score</code> grade the generators, not a run.</td>
+          <td>A scorecard per run: distance to the answer key, the counts of the evidence table, hours, tokens. One row per run, so recipe B can be held against recipe A.</td></tr>
+        <tr><td>2</td><td><strong>The recipe library is copies of copies.</strong> A new recipe starts as "Copy of" an old one. File names are cut-off sentences, and nothing says who owns a recipe, what it is for, or whether it is current.</td>
+          <td><span class="basis b-seen">measured</span> The shared rules block exists in 8 versions (below). 5 recipes are pinned to one building's restore point and refuse any other building. The service lists recipes as bare file names, and Marvin's queue tools need the exact file name.</td>
+          <td>Header fields for owner, purpose and status (a small runner change: unknown settings are refused today). The shared rules in one file. Folders for released, trial and archived recipes.</td></tr>
+        <tr><td>3</td><td><strong>A stale step number in the film step.</strong> It tells the agent to write into <code>step-38-video</code>, whatever number the step has.</td>
+          <td><span class="basis b-seen">counted</span> 9 of the 12 recipes with a film step name the wrong folder. The main recipe of 4 Dec has 39 steps.</td>
+          <td>A placeholder for the step's own number, or correct the text in the recipes still in use.</td></tr>
+
+        <tr class="grp"><td colspan="4">Speed</td></tr>
+        <tr><td>4</td><td><strong>The recipes run at effort "high".</strong> The queue's own trial found "ultra" faster, because only then Codex starts helper agents.</td>
+          <td><span class="basis b-seen">README, trial of 28 Nov</span> Three steps: 52 min at "ultra", 84 min at "high", for about 2.3 times the tokens (chart below). One run of three steps, so a hint, not a law.</td>
+          <td>Decide with numbers now that plan usage is shown per run (707301fd2).</td></tr>
+        <tr><td>5</td><td><strong>Two rules pull against each other.</strong> The recipe tells every agent to write down every tool call. The runner's closing note tells it to point to the automatic call list instead. Each agent is also told to read the answers and documentation of all earlier steps.</td>
+          <td><span class="basis b-seen">seen in the recipe and in <code>runFolder.mjs</code></span> <span class="basis b-read">cost not measured</span></td>
+          <td>Drop the "every tool call" rule from the recipes. Read the run's timing report to see what the reading costs by step 30.</td></tr>
+        <tr><td>6</td><td><strong>The full picture set is retaken</strong> after every step that changed the model: every floor, the 3D model from four sides, the plan set.</td>
+          <td><span class="basis b-seen">seen in code</span> Pictures are reused only when nothing changed. The picture tool already accepts a list of floors. <span class="basis b-read">minutes per step are an estimate</span> from the README's pod measurements on a large building.</td>
+          <td>Retake only the floors the step changed; the runner already knows which.</td></tr>
+        <tr><td>7</td><td><strong>The cloud page is slow, probably here:</strong> for each look at a run, the service lists every file of that run in the storage bucket and downloads the whole log again when it grew. Finished runs are listed again too.</td>
+          <td><span class="basis b-read">read in code, not measured</span> <code>worker/mirror.mjs</code>, <code>worker/store.mjs</code>. A run brings about 1,000 pictures plus session files.</td>
+          <td>List only the top folder, read the log from where the last read ended, keep the listing of a finished run.</td></tr>
+
+        <tr class="grp"><td colspan="4">Reliability</td></tr>
+        <tr><td>8</td><td><strong>A local run starts its agent on a building that did not open.</strong></td>
+          <td><span class="basis b-seen">seen in a run log</span> 7 Dec: the runner wrote "the building did not open: the agent profile is not logged in", and 16 seconds later started step 1. Only the cloud path stops.</td>
+          <td>Stop before the first agent step when the record before it could not open the building.</td></tr>
+        <tr><td>9</td><td><strong>Gaps on a Mac.</strong> Keeping the machine awake and locking the vault (the folder that hides the original building from the agents) are built for Windows only. Two queue tests fail.</td>
+          <td><span class="basis b-seen">seen in code, tests run</span> 218 of 220 pass. The two compare a temp path as written with the resolved one; on macOS the temp folder is always a link.</td>
+          <td>Keep-awake for macOS; resolve the temp path in the two tests (one line each).</td></tr>
+        <tr><td>10</td><td><strong>Cloud start checks.</strong> A recipe set to Claude is accepted, though a pod carries only the Codex login. One run at a time.</td>
+          <td><span class="basis b-seen">seen in code</span> The start never reads the engine; 3 recipe files are set to Claude. The setting for more places is not set in the deploy workflow, so its default of 1 holds.</td>
+          <td>Refuse at the start, before a pod is rented. More places need one Codex login each.</td></tr>
+        <tr><td>11</td><td><strong>Gaps stay per run.</strong> Every run has its own <code>GAPS.md</code>, the agents' list of what the tools could not do.</td>
+          <td><span class="basis b-seen">seen in code</span> Nothing merges them across runs, so the same missing tool is reported again by the next run.</td>
+          <td>One register across runs, each gap with its state (open, built in commit …). The per-run tool usage table could be merged the same way for the tool review Arne and Piotr want.</td></tr>
+        <tr><td>12</td><td><strong>The edit lock lives in the editor only.</strong> A tab asks the queue service once a minute whether a run holds the building, and then blocks its own writes.</td>
+          <td><span class="basis b-seen">commit 9af1e47cc</span> Nothing on the server refuses a write from another client, or from a tab in the minute before it asks.</td>
+          <td>A check in the API, later. Good enough for now if people know its limit.</td></tr>
+      </tbody>
+    </table>
+
+    <p class="sub sans" style="margin-top:20px"><strong>Finding 2:</strong> the "General rules / How to work / Documentation" block of the 23 recipes, one square per recipe, one row per version of the text.</p>
+    <table class="versions" aria-label="Versions of the shared rules block across the 23 recipes">
+      <tr><td>28 Nov – 10 Dec, the current text</td><td><span class="sq"></span><span class="sq"></span><span class="sq"></span><span class="sq"></span><span class="sq"></span><span class="sq"></span><span class="sq"></span><span class="sq"></span></td><td>8 recipes</td></tr>
+      <tr><td>25 – 26 Nov</td><td><span class="sq"></span><span class="sq"></span><span class="sq"></span><span class="sq"></span></td><td>4</td></tr>
+      <tr><td>1st test and its copies</td><td><span class="sq"></span><span class="sq"></span><span class="sq"></span></td><td>3</td></tr>
+      <tr><td>five more versions, one recipe each</td><td><span class="sq"></span> <span class="sq"></span> <span class="sq"></span> <span class="sq"></span> <span class="sq"></span></td><td>5</td></tr>
+      <tr><td>no rules block</td><td><span class="sq none"></span><span class="sq none"></span><span class="sq none"></span></td><td>3 short test recipes</td></tr>
+    </table>
+    <p class="sub">Eight versions of one text. One of the five single ones is the QC recipe of 12 Dec, whose block is the current text with a QC part added. A rule corrected in one file stays as it was in the others.</p>
+
+    <p class="sub sans" style="margin-top:20px"><strong>Finding 4:</strong> steps 10 to 12 of the same recipe on the same building, from the same restore point (README, "The trial of 28 November 2026").</p>
+    <div class="bars" role="img" aria-label="Effort ultra: 52.2 minutes. Effort high: 84.0 minutes.">
+      <div><span>effort "ultra", 3 helpers</span><span class="bar" style="width:62%">52.2 min · 286k tokens</span></div>
+      <div><span>effort "high", no helper</span><span class="bar slow" style="width:100%">84.0 min · 123k tokens</span></div>
+    </div>
+    <p class="sub">The trial ran on a Saturday afternoon, the run it is held against at night; the README itself says about 13 of the 32 extra minutes may be the service at that hour.</p>
+  </div>
 </section>
 
 <section aria-labelledby="test">
@@ -285,6 +387,15 @@
   <h3>Revit plugin</h3>
   <p>Follow <code>docs/TEST-PLAN-RIO-REVIEW-2026-12.md</code> on the plugin branch, in Revit on the Parallels Windows machine. The plan now lists the expected counts for Höven 170, notes which parts reuse the part-A project, and adds a cleanup step.</p>
 
+  <h3>Prompt queue findings (read-only: nothing here starts a run or touches a building)</h3>
+  <ol class="steps">
+    <li><strong>Recipes that cannot run elsewhere (finding 2):</strong> in the platform checkout, <code>pnpm prompt-queue tools/prompt-queue/queues/&lt;recipe&gt; --building &lt;any building id&gt; --dry-run</code> for each recipe. 19 of the 24 files print their steps; 5 refuse with "starts from a restore point of another building".</li>
+    <li><strong>The stale film folder (finding 3):</strong> <code>git grep -n "step-38-video" -- tools/prompt-queue/queues</code>, then count the <code>## </code> headings of each file it names. The main recipe of 4 Dec has 39.</li>
+    <li><strong>The Mac test failures (finding 9):</strong> <code>NODE_ENV=test node --test scripts/tests/prompt-queue*.test.mjs</code> on a Mac. Expect 218 of 220, with one failure each in <code>prompt-queue-options.test.mjs</code> and <code>prompt-queue-context-sheet.test.mjs</code>.</li>
+    <li><strong>The run that started without a building (finding 8):</strong> open <code>run.log</code> of the run "test 7 dec Milton dry run" under <code>artifacts/prompt-queue/</code> and read the lines at 16:16:42 and 16:16:58.</li>
+    <li><strong>The slow page (finding 7) is not reproduced.</strong> To measure it: open a finished run in LumoWave's queue page with the browser's network panel open and time the calls to <code>/runs/&lt;run&gt;/record</code>.</li>
+  </ol>
+
   <h3>Automated checks that ran</h3>
   <ul class="tight">
     <li><strong>#141:</strong> <code>pnpm typecheck</code> clean; 362 unit tests pass, including new tests for the tag rules, the tag dialog and the upload dialog.</li>
@@ -293,6 +404,7 @@
     <li><strong>#142 and #143 deploys:</strong> "Deploy Platform" on <code>main</code> succeeded at 11:51 and 18:06.</li>
     <li><strong>Invoicing layer:</strong> <code>pnpm typecheck</code> and eslint clean; 157 test files / 1,391 tests green on the floor plan, Room Book, Marvin tools and floor plan service, plus new tests for the zones, the totals and the layer colours. Live on a dev test building through Calvin: the UG01 classes add up exactly to its slab. Not checked: the DXF opened in a CAD program.</li>
     <li><strong>Revit plugin, offline check on Höven 170:</strong> the join rule leaves 51 mitred wall ends (78 before) and 8 unjoined; the building has no roof-bound walls. 38 unit tests pass, and the changed files work with Revit's Python 2.7. Nothing has run inside Revit yet.</li>
+    <li><strong>Prompt queue audit:</strong> a dry run of all 24 recipe files (19 parse and list their steps, 5 refuse as pinned to another building); the queue's own tests on macOS, 218 of 220 pass; both queue services answer their health check, and the dev one refuses a call without a token. No run was started and no building was opened.</li>
   </ul>
 </section>
 
@@ -310,12 +422,17 @@
       <tr><td>6</td><td>Milton</td><td><strong>Test the Revit plugin branch in Revit</strong> with the updated test plan, then open a PR. Also decide on slab arcs (LumoCad stores only polylines) and the profile hole (proposal: trim to the highest ceiling of both sides, not the lowest). Arc windows and door leaves are Revit-only follow-ups.</td></tr>
       <tr><td>7</td><td>Milton → Piotr</td><td>Tell Piotr, the plugin's active developer, about the plugin branch.</td></tr>
       <tr><td>8</td><td>Milton</td><td><strong>Housekeeping in the main checkout:</strong> local <code>agentic-dev</code> is 1 commit ahead of and 20 behind origin (15 Dec, 09:20). The uncommitted copies of the file-tags edits can be dropped once <code>development</code> is merged back into <code>agentic-dev</code>. The Rio tracker's "Resume here" and the rio-review README don't mention #143 yet; both have uncommitted edits waiting on your say.</td></tr>
+      <tr><td>9</td><td>Milton → Arne</td><td><strong>Access to the cloud runs for the queue audit.</strong> An access token for the queue service in the platform checkout's <code>.env</code> (Arne issues one per person). With it the Schlossbergstraße QC run can be pulled and its timing report read: where its two hours went is the one question the audit could not answer, and it decides the order of findings 4 to 7.</td></tr>
+      <tr><td>10</td><td>Milton, Arne</td><td><strong>Who builds the small queue fixes.</strong> Findings 3, 8 and 9 are small and local (the film folder, the stop before the first agent, the Mac gaps). The queue is Arne's area: either Milton builds them on <code>agentic-dev</code>, or they go to Arne as a list.</td></tr>
+      <tr><td>11</td><td>Arne, Piotr</td><td><strong>Two decisions the audit only raises:</strong> what a run's score is made of (finding 1), and how recipes are named, owned and retired (finding 2). Both touch how everyone works with the queue, so they belong in a sync, not in a commit.</td></tr>
+      <tr><td>12</td><td>—</td><td>Queue audit, not looked at: the dashboard in LumoWave (its code is not on Milton's machine), and any run on production.</td></tr>
     </tbody>
   </table>
-  <div class="note sans">Verified from git and GitHub on 14 Dec at 20:15, re-checked on 15 Dec at 09:20: what is on <code>main</code> (still the 18:06 release), the PR states, the CI results and the "Deploy Platform" runs. The invoicing layer's results come from its tracker and the saved PDF export. Not verified: the app clicked through in production, and any behaviour inside Revit. Screenshots are from dev test buildings and the offline check; title blocks and addresses removed.</div>
+  <div class="note sans">Verified from git and GitHub on 14 Dec at 20:15, re-checked on 15 Dec at 09:20: what is on <code>main</code> (still the 18:06 release), the PR states, the CI results and the "Deploy Platform" runs. The invoicing layer's results come from its tracker and the saved PDF export. Not verified: the app clicked through in production, and any behaviour inside Revit. Screenshots are from dev test buildings and the offline check; title blocks and addresses removed.
+  The queue audit's findings carry their own mark: "seen", "counted" or "measured" was checked in the code, a run or a log, again on 15 Dec at 09:37 against the newest <code>origin/agentic-dev</code>; "read in code, not measured" and "estimate" are conclusions nobody has timed.</div>
 </section>
 
-<footer>Project: Lumoview-Building-Analytics-GmbH/platform (plus the Revit plugin repository lumoextensionrevit) · written 14 Dec 2026, updated 15 Dec 2026</footer>
+<footer>Project: Lumoview-Building-Analytics-GmbH/platform (plus the Revit plugin repository lumoextensionrevit) · written 14 Dec 2026, updated 15 Dec 2026 (09:40: prompt queue audit added)</footer>
 </div>
 </body>
 </html>
