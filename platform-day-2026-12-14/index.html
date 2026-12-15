@@ -228,13 +228,16 @@
     <div class="pair">
       <figure>
         <a href="invoicing-ug01.png" title="Open full size"><img src="invoicing-ug01.png" alt="Basement plan with all rooms blue except one hatched orange room marked 'nicht aufgemessen'; legend: BGF processed 140.25 m², BGF copied 10.09 m²" loading="lazy" width="1500" height="944"></a>
-        <figcaption>UG01 of a dev test building: processed 140.25 m² + copied 10.09 m² (the locked room U1.00.04) = the 150.35 m² slab, within rounding.</figcaption>
+        <figcaption>UG01 of a dev test building: processed 140.25 m² + copied 10.09 m² (the locked room U1.00.04) = the 150.35 m² slab, within rounding. Every outer wall lies within 28 mm of the slab edge.</figcaption>
       </figure>
       <figure>
-        <a href="invoicing-og01.png" title="Open full size"><img src="invoicing-og01.png" alt="Upper floor plan, mostly blue, with red strips along the outer edge and a red patch in one room; legend: BGF processed 131.70 m², BGF without room 6.18 m²" loading="lazy" width="1500" height="944"></a>
-        <figcaption>OG01: the colours spill past the right and bottom walls because this floor's <strong>slab outline itself sticks out there</strong> (measured 15 Dec: one outer wall's face lies 311 mm inside the slab edge, another is not parallel to it; on UG01 every outer wall is within 28 mm). The plan draws the slab as stored, so it shows a modelling error that would have been billed. Red = slab area more than 1 m from any room (6.18 m²): the wedge outside the bottom wall and a room without a full outline.</figcaption>
+        <a href="invoicing-eg00.png" title="Open full size"><img src="invoicing-eg00.png" alt="Ground floor plan with every room blue up to the walls; legend: BGF processed 150.14 m²" loading="lazy" width="1500" height="944"></a>
+        <figcaption>EG00 of the same building: every room has its own scans, so the whole slab is processed, 150.14 m², exactly the floor's BGF. Outer walls within 2.3 mm of the slab edge (two end 6–9 cm short of it).</figcaption>
       </figure>
     </div>
+    <p>The plan also exposes modelling errors. On this building's OG01 the colours spill past two outer walls because the stored slab outline sticks out
+    there (one wall face 311 mm inside the slab edge, another not parallel to it): area that would have been billed. And on OG02, which has no rooms yet,
+    the whole slab is red and the export's delivery check says so: "149,53 m² of this floor's slab is more than 1 m from every room".</p>
     <p class="sub">Known limits: the grey wall fill hides the wall share (counted, not seen); a chessboard of many classes takes seconds; on a floor never opened, a room whose only scans are discarded still counts as scanned.</p>
   </div>
 
