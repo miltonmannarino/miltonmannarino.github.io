@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="project" content="Lumoview-Building-Analytics-GmbH/platform">
-<title>Platform — what we did on 14 Dec 2026</title>
+<title>Platform &amp; Revit plugin — what we did on 14 Dec 2026</title>
 <style>
   :root {
     --paper: #f7f5f0; --ink: #1d1f22; --muted: #5d6168; --rule: #d9d5cc; --card: #fffdf8;
@@ -71,6 +71,12 @@
   ol.steps li, ul.tight li { margin: 4px 0; }
   .todo-table td:nth-child(2) { white-space: nowrap; }
   .note { border-left: 3px solid var(--open); padding: 6px 14px; background: var(--open-bg); border-radius: 0 6px 6px 0; margin: 16px 0; }
+  figure { margin: 18px 0 8px; }
+  figure a { display: block; }
+  figure img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 6px; background: #fff; }
+  figcaption { font: 13.5px/1.45 ui-sans-serif, -apple-system, sans-serif; color: var(--muted); margin-top: 7px; max-width: none; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .key { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 4px; border: 1px solid #0003; }
   footer { margin-top: 64px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--rule); padding-top: 18px; }
 </style>
 </head>
@@ -78,11 +84,12 @@
 <div class="wrap">
 
 <header>
-  <div class="kicker">Lumoview platform · day summary · as of Mon 14 Dec 2026, 20:15</div>
-  <h1>What we fixed and shipped today</h1>
-  <p class="lead">Five pieces of work. <strong>Everything in the platform repo is live in production:</strong> file tags went out with release PR (pull request)
+  <div class="kicker">Lumoview platform + Revit plugin · the last 24 hours · as of Tue 15 Dec 2026, 09:20</div>
+  <h1>What we fixed and shipped</h1>
+  <p class="lead">Six pieces of work. <strong>Everything committed in the platform repo is live in production:</strong> file tags went out with release PR (pull request)
   <a href="https://github.com/Lumoview-Building-Analytics-GmbH/platform/pull/142">#142</a> at 11:51. Rio's 2D plan and Room Book feedback and the queue work went out with
-  <a href="https://github.com/Lumoview-Building-Analytics-GmbH/platform/pull/143">#143</a> at 18:06. Both production deploys succeeded. The Revit plugin fixes for Rio's review
+  <a href="https://github.com/Lumoview-Building-Analytics-GmbH/platform/pull/143">#143</a> at 18:06. Both production deploys succeeded. In the evening Rio's last item,
+  the <strong>invoicing area plan</strong>, was decided and built; it works on a dev building but is <strong>not committed yet</strong>. The Revit plugin fixes for Rio's review
   are pushed on their own branch and pass the new offline checks, but haven't been tried in Revit yet.</p>
   <p class="sub">Branch words used below: <code>agentic-dev</code> is the shared working branch, <code>development</code> is the
   integration branch, and <code>main</code> is what production is built from. Work flows in that order: agentic-dev → development → main.</p>
@@ -105,12 +112,15 @@
       <tr><td class="piece">Prod check of Rio's item 1 (OG01 without walls)<span>investigation, no code change</span></td>
         <td class="c" colspan="3" style="text-align:center;color:var(--muted)">answer written into the Rio tracker</td>
         <td><span class="pill p-live">Explained</span></td></tr>
+      <tr><td class="piece">Rio's item 8: invoicing area plan<span>decisions commit 2f697f762 (local only) + code uncommitted in the main checkout</span></td>
+        <td class="c"><span class="dot wait" title="only in the local checkout"></span></td><td class="c"><span class="dot"></span></td><td class="c"><span class="dot"></span></td>
+        <td><span class="pill p-open">Built, not committed</span></td></tr>
       <tr><td class="piece">Revit plugin: Rio review tasks 1–4<span>repo lumoextensionrevit, branch fix/rio-review-plugin, 4 commits</span></td>
         <td class="c" colspan="3" style="text-align:center;color:var(--muted)">separate repository</td>
         <td><span class="pill p-branch">Offline-checked, not in Revit</span></td></tr>
     </tbody>
   </table>
-  <div class="legend"><span><span class="dot on"></span> contains it</span><span><span class="dot"></span> not there (file tags reach agentic-dev when development is merged back)</span></div>
+  <div class="legend"><span><span class="dot on"></span> contains it</span><span><span class="dot wait"></span> only on Milton's machine</span><span><span class="dot"></span> not there (file tags reach agentic-dev when development is merged back)</span></div>
 
   <h3>The day in order</h3>
   <ol class="day">
@@ -121,6 +131,10 @@
     <li><time>17:23</time><code>agentic-dev</code> merged into <code>development</code> (507d6e1fc) and pushed; release PR #143 to <code>main</code> opened. All CI checks passed.</li>
     <li><time>18:06</time>PR #143 merged into <code>main</code> (9e1028751). "Deploy Platform" ran and succeeded: Rio's feedback and the queue work are in production.</li>
     <li><time>19:55</time>Revit plugin: client-template levels now proposed in height order, plus offline checks run on Höven 170; 19:59 test plan corrected.</li>
+    <li><time>20:55</time>Rio's item 8 decided and written into the tracker (commit 2f697f762, not pushed): invoicing layer first, zones always derived from the model, walls between zones split evenly; "copied" in billing means modelled but not scanned.</li>
+    <li><time>21:20</time>Invoicing area plan built and exported as a PDF on a dev test building through Calvin (the tool that drives LumoCad from an agent); nothing saved to the building.</li>
+    <li><time>23:34</time>The new floor plan toolbar button "Show invoicing area zones" toggled in the editor; Room Book header totals checked; zones switched off again.</li>
+    <li><time>15 Dec 05:37–06:33</time>Not ours, for context: Piotr pushed a test-data store for the benches to <code>origin/agentic-dev</code> (6 commits). Milton's local <code>agentic-dev</code> is now 1 commit ahead and 20 behind GitHub.</li>
   </ol>
 </section>
 
@@ -155,9 +169,49 @@
         <tr><td>5</td><td>Edit the crop polygon</td><td>Done: corner dragging fixed, corners can be added and removed</td></tr>
         <tr><td>6</td><td>Put rooms into a flat for the area calculation</td><td>Done from the Room Book row menu; a gap in the sidebar menu closed</td></tr>
         <tr><td>7</td><td>Verifiable Room Book with deductions (ProEco template)</td><td>Done: a "Verifiable" switch, PDF + Excel, with deductions under the WoFlV (the German rules for living area)</td></tr>
-        <tr><td>8</td><td>BGF per flat, custom areas, area plans</td><td><span class="pill p-todo">Plan only</span> needs decisions first (see below)</td></tr>
+        <tr><td>8</td><td>BGF per flat, custom areas, area plans</td><td><span class="pill p-open">Invoicing layer built, not committed</span> decided in the evening; the next block shows it. The per-flat layer comes next.</td></tr>
       </tbody>
     </table>
+    <div class="pair">
+      <figure>
+        <a href="facade-chains-eg00.png" title="Open full size"><img src="facade-chains-eg00.png" alt="Floor plan EG00 with dimension chains along every facade, each jump in the facade dimensioned" loading="lazy" width="1500" height="944"></a>
+        <figcaption>Item 3: the automatic facade dimensions on EG00 now take every jump of the facade (dev test building, title block removed).</figcaption>
+      </figure>
+      <figure>
+        <a href="roombook-tab.png" title="Open full size"><img src="roombook-tab.png" alt="Room Book tab with separate columns for room number and name, a Verifiable switch and a 'No flat · assign' menu on every row" loading="lazy" width="1500" height="820"></a>
+        <figcaption>Items 4, 6 and 7 in the Room Book tab: number and name in their own columns, the "No flat · assign" menu on each row, and the <strong>Verifiable</strong> switch at the top.</figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <div class="block">
+    <h3>Area calculation — the invoicing layer (Rio's item 8) <span class="pill p-open">Built, not committed</span></h3>
+    <p class="meta">decisions 2f697f762 (local) · code uncommitted on <code>agentic-dev</code> · how it works: <code>manuals/lumocad-plans/floorplan/prepared-plan-schema.md</code>, "The invoicing area plan"</p>
+    <p><strong>The question:</strong> Rio wants the BGF (gross floor area) shown in three layers: the whole building, the part that is billed
+    and how, and each flat. Today the billed figures are four numbers typed by hand on the building record (BGF measured, processed, copied, total),
+    and the invoice positions take them from there: <em>processed</em> feeds the CAD-model positions "for captured areas" (02a, 03a…),
+    <em>copied</em> feeds "for areas not captured" (02b, 03b).</p>
+    <p><strong>Decided by Milton:</strong> the invoicing layer first, the per-flat layer after it. Zones are <strong>always derived from the model</strong>, never drawn by hand:
+    to change a split, change the rooms. A wall between two zones is <strong>split evenly</strong>, half to each side. "Copied" means <strong>modelled but not scanned</strong>
+    (a floor copied from a similar one, a locked room), not "made with the copy button".</p>
+    <p><strong>What was built:</strong> a floor plan toolbar button, <em>Show invoicing area zones</em>, colours each floor's slab outline by the nearest room:</p>
+    <ul class="tight sans" style="font-size:15px">
+      <li><span class="key" style="background:#9ccbff"></span><strong>processed</strong>: rooms with scans of their own (captured areas)</li>
+      <li><span class="key" style="background:#ffcc99"></span><strong>copied</strong>: rooms without scans of their own, e.g. a room switched to "not measured"</li>
+      <li><span class="key" style="background:#ff9c9c"></span><strong>no room</strong>: slab area more than 1 m from any room, so nobody has decided what it is</li>
+    </ul>
+    <p>A legend gives each class in m², and the Room Book header sums the classes beside the typed fields, so a difference shows before anyone bills from them.</p>
+    <div class="pair">
+      <figure>
+        <a href="invoicing-ug01.png" title="Open full size"><img src="invoicing-ug01.png" alt="Basement plan with all rooms blue except one hatched orange room marked 'nicht aufgemessen'; legend: BGF processed 140.25 m², BGF copied 10.09 m²" loading="lazy" width="1500" height="944"></a>
+        <figcaption>UG01 of a dev test building: processed 140.25 m² + copied 10.09 m² (the locked room U1.00.04) = the 150.35 m² slab, within rounding.</figcaption>
+      </figure>
+      <figure>
+        <a href="invoicing-og01.png" title="Open full size"><img src="invoicing-og01.png" alt="Upper floor plan, mostly blue, with red strips along the outer edge and a red patch in one room; legend: BGF processed 131.70 m², BGF without room 6.18 m²" loading="lazy" width="1500" height="944"></a>
+        <figcaption>OG01: red where slab area lies more than 1 m from any room (6.18 m²). These rooms have no outline there yet; the plan makes the gap visible.</figcaption>
+      </figure>
+    </div>
+    <p class="sub">Known limits: the grey wall fill hides the wall share (counted, not seen); a chessboard of many classes takes seconds; on a floor never opened, a room whose only scans are discarded still counts as scanned.</p>
   </div>
 
   <div class="block">
@@ -170,6 +224,21 @@
       <li><strong>Client-template import:</strong> a level-mapping dialog. Import no longer stops when the template lacks the 01-Workspace view template. Since 19:55, a storey with no level of the same name, and none within 0.5 m, gets the nearest free level that keeps storeys and levels in height order. Example: Höven 170's OG01 at +2.98 m is proposed as "Level 2" at +4.00 m instead of a new level right next to it.</li>
       <li><strong>Load RCS</strong> now moves point clouds that were straightened in LumoCad. Cause: a reused file skipped the existing cloud entirely. The baseline is also reset, so Sync doesn't move room boundaries twice.</li>
     </ol>
+    <p><strong>Why an offline check:</strong> Revit on the Parallels Windows machine is very slow. That Windows runs on the Mac's ARM chip, and Revit, built only for Intel/AMD chips,
+    runs translated on top of it. So the plugin's own code ran on the Mac instead: the parts that need Revit were replaced by stand-ins, and the connection to the
+    server only reads (every write is refused). It fetched Rio's 74 walls of Höven 170 from production and applied the new corner rule to every wall end.
+    The scripts now live in the plugin repository, <code>scripts/offline-check/</code>.</p>
+    <div class="pair">
+      <figure>
+        <a href="revit-joins-eg00.png" title="Open full size"><img src="revit-joins-eg00.png" alt="Plan of EG00 of Höven 170: outer walls dark, inner walls grey; red triangles at outside corners, blue dots where inner walls meet outer walls, green squares at the curved apse, orange crosses at four ends left unjoined" loading="lazy" width="1400" height="1100"></a>
+        <figcaption>EG00: red = mitre (outside corner of two outer walls), blue = butt with the outer wall running through, green = butt (also where the straight walls meet the curved apse: no more small triangle), orange = left unjoined as saved in LumoCad.</figcaption>
+      </figure>
+      <figure>
+        <a href="revit-joins-ug01.png" title="Open full size"><img src="revit-joins-ug01.png" alt="Plan of UG01 of Höven 170: the curved basement wall drawn as a chain of short straight walls with a red mitre at every bend" loading="lazy" width="1400" height="1100"></a>
+        <figcaption>UG01: the curved basement wall is stored as a chain of short straight walls; every bend is an outside corner of two outer walls, so it is mitred, which gives one clean outer face.</figcaption>
+      </figure>
+    </div>
+    <p class="sub">Simulated outside Revit: which walls Revit joins at each end is approximated with the plugin's own distances. Whether the outer wall really runs through needs Revit (test plan row A3).</p>
   </div>
 
   <div class="block">
@@ -204,6 +273,15 @@
     <li>Facade dimensions: every jump in the facade gets its own dimension. The outer sheet line is now thin.</li>
   </ol>
 
+  <h3>Invoicing area plan (only in Milton's local checkout until it is committed)</h3>
+  <ol class="steps">
+    <li>Local app on <code>agentic-dev</code> → LumoCad → a building with rooms → floor plan → toolbar <strong>Show invoicing area zones</strong>. Each floor's slab turns blue, orange and red, with a legend in m².</li>
+    <li>Switch a room to "not measured" in the right sidebar: it turns orange (copied).</li>
+    <li>Check that processed + copied + no room add up to the BGF in the sheet's title block.</li>
+    <li>Room Book tab: the header reads "Invoice: processed · copied · no room" beside the typed building fields.</li>
+    <li>Export the PDF: the zones and the legend are in it. Switch the zones off again.</li>
+  </ol>
+
   <h3>Revit plugin</h3>
   <p>Follow <code>docs/TEST-PLAN-RIO-REVIEW-2026-12.md</code> on the plugin branch, in Revit on the Parallels Windows machine. The plan now lists the expected counts for Höven 170, notes which parts reuse the part-A project, and adds a cleanup step.</p>
 
@@ -213,7 +291,8 @@
     <li><strong>Rio feedback:</strong> typecheck clean and 1,373 tests green after merging with origin.</li>
     <li><strong>#143 on GitHub:</strong> typecheck, all 4 test shards, the Marvin browser fixtures and the static build all <span class="pill p-live">pass</span>.</li>
     <li><strong>#142 and #143 deploys:</strong> "Deploy Platform" on <code>main</code> succeeded at 11:51 and 18:06.</li>
-    <li><strong>Revit plugin, offline check on Höven 170:</strong> the join rule leaves 51 mitred wall ends (78 before) and 8 unjoined; the building has no roof-bound walls. Nothing has run inside Revit yet.</li>
+    <li><strong>Invoicing layer:</strong> <code>pnpm typecheck</code> and eslint clean; 157 test files / 1,391 tests green on the floor plan, Room Book, Marvin tools and floor plan service, plus new tests for the zones, the totals and the layer colours. Live on a dev test building through Calvin: the UG01 classes add up exactly to its slab. Not checked: the DXF opened in a CAD program.</li>
+    <li><strong>Revit plugin, offline check on Höven 170:</strong> the join rule leaves 51 mitred wall ends (78 before) and 8 unjoined; the building has no roof-bound walls. 38 unit tests pass, and the changed files work with Revit's Python 2.7. Nothing has run inside Revit yet.</li>
   </ul>
 </section>
 
@@ -224,18 +303,19 @@
     <tbody>
       <tr><td>1</td><td>—</td><td><span class="pill p-live">Done 18:06</span> PR #143 merged and deployed. Its description still says file tags and roles shipped with it; they had already gone out with #142. The PR is closed, so this only matters to someone reading it later.</td></tr>
       <tr><td>2</td><td>Milton → Rio</td><td><strong>Tell Rio that OG01 needs modelling</strong> on "43_313300-20-PF_Höven 170". The empty floor in the PDF is a data gap, not a bug.</td></tr>
-      <tr><td>3</td><td>Milton + Rio</td><td><strong>Item 8 decisions:</strong> the three BGF layers (total; invoicing split into measured / not measured / post-processed / copied; per flat), how shared walls are split (half and half?), and whether there is an Area calculation tab.</td></tr>
+      <tr><td>3</td><td>Milton → Rio</td><td><span class="pill p-live">Decided 20:55</span> Item 8: invoicing layer first, walls split evenly, zones derived. Still for Rio: confirm that a locked room bills like a copied floor (02b/03b) and that "processed" is what he called "post-processed". Also tell him that zones can't be edited by hand.</td></tr>
+      <tr><td>3a</td><td>Milton</td><td><strong>Commit the invoicing layer</strong> (waiting for your "commit"), then pull the 20 new commits from <code>origin/agentic-dev</code> and push, together with the decisions commit 2f697f762. After that comes the per-flat layer: the same split with flat labels, filling the empty BGF cell of each flat's total row.</td></tr>
       <tr><td>4</td><td>Milton</td><td><strong>Customer email on re-tag.</strong> The "Result file available" email goes out only when a file is created, so tagging an old file as Result sends nothing. Changing that needs an API change.</td></tr>
       <tr><td>5</td><td>—</td><td>The "Latest" mark in Result files compares upload days. An old IFC re-tagged today shows its old date without "Latest".</td></tr>
       <tr><td>6</td><td>Milton</td><td><strong>Test the Revit plugin branch in Revit</strong> with the updated test plan, then open a PR. Also decide on slab arcs (LumoCad stores only polylines) and the profile hole (proposal: trim to the highest ceiling of both sides, not the lowest). Arc windows and door leaves are Revit-only follow-ups.</td></tr>
       <tr><td>7</td><td>Milton → Piotr</td><td>Tell Piotr, the plugin's active developer, about the plugin branch.</td></tr>
-      <tr><td>8</td><td>Milton</td><td><strong>Housekeeping in the main checkout:</strong> local <code>agentic-dev</code> is 1 commit behind origin. The uncommitted copies of the file-tags edits can be dropped once <code>development</code> is merged back into <code>agentic-dev</code>. The Rio tracker's "Resume here" and the rio-review README don't mention #143 yet; both have uncommitted edits waiting on your say.</td></tr>
+      <tr><td>8</td><td>Milton</td><td><strong>Housekeeping in the main checkout:</strong> local <code>agentic-dev</code> is 1 commit ahead of and 20 behind origin (15 Dec, 09:20). The uncommitted copies of the file-tags edits can be dropped once <code>development</code> is merged back into <code>agentic-dev</code>. The Rio tracker's "Resume here" and the rio-review README don't mention #143 yet; both have uncommitted edits waiting on your say.</td></tr>
     </tbody>
   </table>
-  <div class="note sans">Verified from git and GitHub at 20:15: what is on <code>main</code> (<code>merge-base --is-ancestor</code>), the PR states, the CI results and the "Deploy Platform" runs. Not verified: the app clicked through in production, and any behaviour inside Revit.</div>
+  <div class="note sans">Verified from git and GitHub on 14 Dec at 20:15, re-checked on 15 Dec at 09:20: what is on <code>main</code> (still the 18:06 release), the PR states, the CI results and the "Deploy Platform" runs. The invoicing layer's results come from its tracker and the saved PDF export. Not verified: the app clicked through in production, and any behaviour inside Revit. Screenshots are from dev test buildings and the offline check; title blocks and addresses removed.</div>
 </section>
 
-<footer>Project: Lumoview-Building-Analytics-GmbH/platform (plus the Revit plugin repository lumoextensionrevit) · written 14 Dec 2026</footer>
+<footer>Project: Lumoview-Building-Analytics-GmbH/platform (plus the Revit plugin repository lumoextensionrevit) · written 14 Dec 2026, updated 15 Dec 2026</footer>
 </div>
 </body>
 </html>
