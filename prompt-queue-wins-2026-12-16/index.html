@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="project" content="Lumoview-Building-Analytics-GmbH/platform">
+<title>Prompt queue — measured wins so far (16 Dec 2026)</title>
+<style>
+  :root {
+    --paper: #f7f5f0; --ink: #1d1f22; --muted: #5d6168; --rule: #d9d5cc; --card: #fffdf8;
+    --live: #1f7a4d; --live-bg: #e3f2ea; --open: #8a5a00; --open-bg: #fbefd6;
+    --branch: #2b5c9e; --branch-bg: #e2ebf7; --todo: #a2342b; --todo-bg: #f8e3e0;
+    --accent: #0f6b6b; --before: #b9b2a3; --after: #0f6b6b;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #16181b; --ink: #e8e6e1; --muted: #a3a7ad; --rule: #33373d; --card: #1d2024;
+      --live: #6fd3a0; --live-bg: #183428; --open: #f0c060; --open-bg: #3a2e14;
+      --branch: #8fb6ee; --branch-bg: #1b2a40; --todo: #f09a90; --todo-bg: #3d1f1c;
+      --accent: #6cc9c9; --before: #5b5f66; --after: #6cc9c9;
+    }
+  }
+  body { margin: 0; background: var(--paper); color: var(--ink);
+    font: 16px/1.6 "Iowan Old Style", "Charter", Georgia, serif; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 56px 48px 96px; }
+  header { border-bottom: 2px solid var(--ink); padding-bottom: 24px; margin-bottom: 36px; }
+  .kicker { font: 600 13px/1 ui-sans-serif, -apple-system, "Helvetica Neue", sans-serif; color: var(--accent); letter-spacing: .04em; }
+  h1 { font-size: 40px; line-height: 1.15; margin: 10px 0 12px; font-weight: 700; }
+  h2 { font: 700 26px/1.2 inherit; margin: 56px 0 8px; padding-top: 18px; border-top: 1px solid var(--rule); }
+  h3 { font: 650 18px/1.3 ui-sans-serif, -apple-system, "Helvetica Neue", sans-serif; margin: 32px 0 6px; }
+  p, li { max-width: 74ch; }
+  .lead { font-size: 19px; }
+  .sub { color: var(--muted); font-size: 15px; }
+  code { font: 13.5px ui-monospace, "SF Mono", Menlo, monospace; background: color-mix(in srgb, var(--rule) 45%, transparent);
+    padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+  pre { background: var(--card); border: 1px solid var(--rule); border-radius: 6px; padding: 12px 14px; overflow-x: auto; max-width: 100%; }
+  pre code { background: none; padding: 0; }
+  a { color: var(--accent); }
+  a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+  .sans { font-family: ui-sans-serif, -apple-system, "Helvetica Neue", sans-serif; }
+
+  table { width: 100%; border-collapse: collapse; margin: 18px 0 8px; font: 14.5px/1.45 ui-sans-serif, -apple-system, "Helvetica Neue", sans-serif; }
+  th, td { padding: 10px 10px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+  thead th { font-size: 12.5px; color: var(--muted); font-weight: 600; border-bottom: 2px solid var(--ink); }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td.what { font-weight: 600; width: 27%; }
+  td.what span { display: block; font-weight: 400; color: var(--muted); font-size: 13px; }
+
+  .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font: 600 12.5px/1.6 ui-sans-serif, -apple-system, sans-serif; white-space: nowrap; }
+  .p-live { color: var(--live); background: var(--live-bg); }
+  .p-open { color: var(--open); background: var(--open-bg); }
+  .p-branch { color: var(--branch); background: var(--branch-bg); }
+  .p-todo { color: var(--todo); background: var(--todo-bg); }
+
+  /* before and after, drawn to scale */
+  .scale { background: var(--card); border: 1px solid var(--rule); border-radius: 8px; padding: 18px 22px 16px; margin: 16px 0 6px; }
+  .scale .row { display: grid; grid-template-columns: 74px 1fr 150px; align-items: center; gap: 14px; margin: 7px 0;
+    font: 14px/1.3 ui-sans-serif, -apple-system, "Helvetica Neue", sans-serif; }
+  .scale .row .lab { color: var(--muted); }
+  .scale .bar { height: 18px; border-radius: 3px; min-width: 3px; }
+  .scale .bar.before { background: var(--before); }
+  .scale .bar.after { background: var(--after); }
+  .scale .val { font-weight: 650; font-variant-numeric: tabular-nums; }
+  .scale .note { font: 13px/1.45 ui-sans-serif, -apple-system, sans-serif; color: var(--muted); margin: 10px 0 0; max-width: none; }
+  .dots { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--before); box-sizing: border-box; }
+  .dot.ok { background: var(--before); }
+  .dot.fixed { background: var(--after); border-color: var(--after); }
+  .dot.miss { border-style: dashed; border-color: var(--todo); }
+
+  /* where a pod run goes */
+  .stack { display: flex; height: 34px; border-radius: 4px; overflow: hidden; margin: 18px 0 4px; border: 1px solid var(--rule); }
+  .stack div { height: 100%; }
+  .s-model { background: color-mix(in srgb, var(--ink) 78%, var(--paper)); }
+  .s-script { background: color-mix(in srgb, var(--ink) 52%, var(--paper)); }
+  .s-open { background: color-mix(in srgb, var(--ink) 36%, var(--paper)); }
+  .s-check { background: var(--after); }
+  .s-tools { background: color-mix(in srgb, var(--ink) 22%, var(--paper)); }
+  .s-out { background: color-mix(in srgb, var(--ink) 11%, var(--paper)); }
+  .key { display: inline-block; width: 12px; height: 12px; border-radius: 2px; margin-right: 8px; vertical-align: -1px; border: 1px solid var(--rule); }
+
+  .aside { border-left: 3px solid var(--accent); padding: 2px 0 2px 16px; margin: 18px 0; color: var(--muted); font-size: 15.5px; }
+  ol.steps li, ul.tight li { margin: 6px 0; }
+  footer { margin-top: 64px; padding-top: 18px; border-top: 2px solid var(--ink); font: 13.5px/1.5 ui-sans-serif, -apple-system, sans-serif; color: var(--muted); }
+  @media print { body { background: #fff; } .wrap { padding: 24px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">Prompt queue · measured improvements · as of 16 December 2026</div>
+  <h1>Prompt queue: what we fixed, and what the numbers say</h1>
+  <p class="lead">Three fixes are built and tested. Two have a measured before and after. The third is aimed at the cloud runs and can only be measured there. Nothing is committed or pushed yet.</p>
+  <p class="sub">Follows the audit of 14 December (<a href="../platform-day-2026-12-14/">what we did on 14 Dec</a>). Written for Milton, Arne and Piotr.</p>
+</header>
+
+<section>
+  <table>
+    <thead><tr><th>Fix</th><th>Before</th><th>After</th><th>How it was measured</th><th>State</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="what">The save check sees the agent's own session<span>runner</span></td>
+        <td>Agent's snapshot found in 0 of 4 affected steps</td>
+        <td>Found in 4 of 4</td>
+        <td>Replay on the four recorded local runs</td>
+        <td><span class="pill p-live">measured</span></td>
+      </tr>
+      <tr>
+        <td class="what">Calvin stops waiting on a building that failed to load<span>Calvin, the bridge to the editor</span></td>
+        <td class="n">330.2 s</td>
+        <td class="n">12.1 s</td>
+        <td>The same call, live, on the old code and then on the new</td>
+        <td><span class="pill p-live">measured</span></td>
+      </tr>
+      <tr>
+        <td class="what">No type check inside a queue step<span>the runner's closing note to agents</span></td>
+        <td>15 and 17 minutes per cloud run</td>
+        <td>not known</td>
+        <td>Needs a cloud run on the new code</td>
+        <td><span class="pill p-open">built, not measured</span></td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>The setting, in five sentences</h2>
+  <p>The <strong>prompt queue</strong> runs a <strong>recipe</strong>: a list of steps, each handed to an AI agent that works on a building in LumoCad, our 3D editor, with nobody watching. The agent reaches the editor through <strong>Calvin</strong>, a bridge that opens the building in a browser of its own and offers the editor's tools. Between steps the <strong>runner</strong> (the program that drives the queue) records the building and checks the agent's work. Real runs happen in the cloud, in a rented container with a graphics card (the <strong>pod</strong>), with the Codex engine. Because Codex was not available on 15 December, the three baseline runs behind most numbers here ran on a Mac with Claude Opus.</p>
+</section>
+
+<section>
+  <h2>What changed</h2>
+
+  <h3>1. A ruler: one sheet of numbers per run</h3>
+  <p>Before any fix, we built the tool that says whether a fix helped. <code>scorecard.mjs</code> reads what a run left in its folder and prints one sheet: steps, checks, minutes, tokens, the state of the building at the end. Given several runs on each side, it compares them. <code>recipeLint.mjs</code> counts faults in the recipe files the same way.</p>
+  <p>Three identical baseline runs (same recipe, steps 1 to 6, same building, same model) gave these numbers:</p>
+  <table>
+    <thead><tr><th>Number</th><th class="n">Run 1</th><th class="n">Run 2</th><th class="n">Run 3</th></tr></thead>
+    <tbody>
+      <tr><td>Minutes in the steps</td><td class="n">113.6</td><td class="n">92.5</td><td class="n">74.3</td></tr>
+      <tr><td>Of that, the model at work</td><td class="n">75.0</td><td class="n">76.4</td><td class="n">56.3</td></tr>
+      <tr><td>Of that, in tool calls</td><td class="n">35.0</td><td class="n">16.3</td><td class="n">17.0</td></tr>
+      <tr><td>Tool calls that open or reload the building (minutes)</td><td class="n">12.0</td><td class="n">3.0</td><td class="n">8.4</td></tr>
+      <tr><td>Tool calls of two minutes or more</td><td class="n">1</td><td class="n">0</td><td class="n">1</td></tr>
+      <tr><td>Checks that held</td><td class="n">6</td><td class="n">3</td><td class="n">6</td></tr>
+      <tr><td>Checks that could not be read</td><td class="n">0</td><td class="n">3</td><td class="n">0</td></tr>
+      <tr><td>Tokens written</td><td class="n">452k</td><td class="n">450k</td><td class="n">342k</td></tr>
+      <tr><td>Measures of the building rated bad</td><td class="n">39</td><td class="n">38</td><td class="n">33</td></tr>
+    </tbody>
+  </table>
+  <p class="aside">The lesson of these three runs: identical runs differ a lot. The third lay outside the range of the first two in 10 of 28 numbers. So the scorecard calls a number better only when <em>every</em> run with the change beats <em>every</em> run without it, and calls it proven only at three runs against three, where that happens by chance 1 time in 20.</p>
+  <p>On 16 December the sheet gained a group, "Where the agents' time went" (rows 2 to 5 above), so each waste found has a line of its own in every future run.</p>
+
+  <h3>2. The save check sees the agent's own session</h3>
+  <p>After each step the runner loads the building fresh and compares it with the last snapshot the agent took, to prove the agent's saves arrived. It looked for that snapshot only in the session folder it had opened for the step. Calvin's manual tells agents to start a session of their own per task, and when one did, its snapshot and all its calls went into a folder the runner never looked at. The check then said "not judged" and the step's list of calls was nearly empty, with no error anywhere.</p>
+  <p>Now the runner counts every session started after the step's own to that step, except its own record sessions.</p>
+  <div class="scale" role="img" aria-label="Of 16 agent steps in four local runs, 4 were affected. Before the fix the agent's snapshot was found in none of those 4, after the fix in all 4.">
+    <div class="row"><span class="lab">before</span>
+      <span class="dots"><i class="dot ok"></i><i class="dot ok"></i><i class="dot ok"></i><i class="dot ok"></i><i class="dot ok"></i><i class="dot ok"></i><i class="dot ok"></i><i class="dot ok"></i><i class="dot ok"></i><i class="dot ok"></i><i class="dot ok"></i><i class="dot ok"></i><i class="dot miss"></i><i class="dot miss"></i><i class="dot miss"></i><i class="dot miss"></i></span>
+      <span class="val">12 of 16 found</span></div>
+    <div class="row"><span class="lab">after</span>
+      <span class="dots"><i class="dot ok"></i><i class="dot ok"></i><i class="dot ok"></i><i class="dot ok"></i><i class="dot ok"></i><i class="dot ok"></i><i class="dot ok"></i><i class="dot ok"></i><i class="dot ok"></i><i class="dot ok"></i><i class="dot ok"></i><i class="dot ok"></i><i class="dot fixed"></i><i class="dot fixed"></i><i class="dot fixed"></i><i class="dot fixed"></i></span>
+      <span class="val">16 of 16 found</span></div>
+    <p class="note">One dot per agent step of the four local runs. Dashed: the agent had started its own session, and the runner could not find its snapshot.</p>
+  </div>
+  <div class="scale" role="img" aria-label="Calvin calls listed for baseline run 2: 216 of 503 before, 503 of 503 after.">
+    <div class="row"><span class="lab">before</span><span><span class="bar before" style="display:block;width:42.9%"></span></span><span class="val">216 calls listed</span></div>
+    <div class="row"><span class="lab">after</span><span><span class="bar after" style="display:block;width:100%"></span></span><span class="val">503 calls listed</span></div>
+    <p class="note">Baseline run 2: how many of the agents' Calvin calls the steps' call lists cover. Runs 1 and 3, where no agent started its own session, come out unchanged.</p>
+  </div>
+
+  <h3>3. Calvin stops waiting on a building that failed to load</h3>
+  <p>In baseline runs 1 and 3 an agent passed the id of a <em>room</em> to <code>open</code>, which takes a building or a floor. The editor reported "Failure" within a second. Calvin's waiting loop had no case for that state, so it kept asking until its time limit ran out: 301 seconds each time, and an error that only said "timeout".</p>
+  <p>Now Calvin gives up once the failure has stood for three seconds, and the error says what <code>open</code> accepts. A normal <code>open</code> still works.</p>
+  <div class="scale" role="img" aria-label="The same wrong call took 330.2 seconds before the fix and 12.1 seconds after.">
+    <div class="row"><span class="lab">before</span><span><span class="bar before" style="display:block;width:100%"></span></span><span class="val">330.2 s</span></div>
+    <div class="row"><span class="lab">after</span><span><span class="bar after" style="display:block;width:3.7%"></span></span><span class="val">12.1 s</span></div>
+    <p class="note">The same call, made live against the test building: first on the old code (it ran to the limit given, 330 s), then on the new. The 12 seconds are the page load plus the three seconds of waiting.</p>
+  </div>
+
+  <h3>4. No type check inside a queue step</h3>
+  <p>The repository's instructions for coding agents ask for a full type check after every change to TypeScript. Agents in the cloud follow that after writing a small script for the editor. A type check of the whole repository takes three to four minutes, and nothing a step writes is committed from the run: it is kept beside the run for a person to read.</p>
+  <p>The runner's closing note, the fixed text it appends to every step, now says: run no type check, linter, unit tests or build unless the step's own text asks for one.</p>
+  <table>
+    <thead><tr><th>Cloud run</th><th class="n"><code>pnpm</code> calls</th><th class="n">Minutes</th><th>What we could read of them</th></tr></thead>
+    <tbody>
+      <tr><td>13 December</td><td class="n">4</td><td class="n">15</td><td>One command visible in the log: <code>pnpm typecheck</code></td></tr>
+      <tr><td>15 December</td><td class="n">5</td><td class="n">17</td><td>One command visible in the log: <code>pnpm typecheck</code></td></tr>
+    </tbody>
+  </table>
+  <p class="sub">Verified: the call counts and minutes, and two of the nine commands. Inferred from their duration: that the other seven are the same. The local Opus runs made no such call, so they cannot show an effect.</p>
+
+  <h3>5. Corrections to the audit of 14 December</h3>
+  <ul class="tight">
+    <li><strong>The nine "wrong film folders" are harmless.</strong> The run page shows any folder named <code>step-&lt;number&gt;-video</code>, whatever the number. The recipes were left alone.</li>
+    <li><strong>The agents' Python calls in the cloud are not a missing tool.</strong> Of 108 we could read, 85 are throwaway scripts that open one JSON result file of the run and print parts of it.</li>
+    <li><strong>The slow run page was not reproduced.</strong> Both finished cloud runs loaded in under a second. A run that is still going was not tested.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Where a cloud run's time goes</h2>
+  <p>The cloud is where real runs happen, so this is the picture that should steer what comes next. It is read from the dashboard's summary of the run of 15 December (4 hours 45 minutes), not from the run's own files, so the blocks are approximate.</p>
+  <div class="stack" role="img" aria-label="About 285 minutes: model 153, own scripts 43, opening the building 20, pnpm calls 17, other tools 24, outside the steps 28.">
+    <div class="s-model" style="width:53.7%"></div><div class="s-script" style="width:15.1%"></div><div class="s-open" style="width:7%"></div><div class="s-check" style="width:6%"></div><div class="s-tools" style="width:8.4%"></div><div class="s-out" style="width:9.8%"></div>
+  </div>
+  <table>
+    <thead><tr><th>Block</th><th class="n">Minutes</th><th>What it is</th><th>State</th></tr></thead>
+    <tbody>
+      <tr><td><i class="key s-model"></i>The model at work</td><td class="n">about 153</td><td>Mostly step 3, "Walls, doors and windows", at the highest effort setting: 141 minutes, 32 of them in tools</td><td><span class="pill p-todo">not examined</span></td></tr>
+      <tr><td><i class="key s-script"></i>Agents' own scripts</td><td class="n">43</td><td>About 360 Python calls, most of them reading JSON result files</td><td><span class="pill p-branch">understood, not fixed</span></td></tr>
+      <tr><td><i class="key s-open"></i>Opening the building</td><td class="n">about 20</td><td>1 to 6 minutes in every step</td><td><span class="pill p-todo">not examined</span></td></tr>
+      <tr><td><i class="key s-check"></i><code>pnpm</code> calls</td><td class="n">17</td><td>Type checks, see fix 4</td><td><span class="pill p-open">built, not measured</span></td></tr>
+      <tr><td><i class="key s-tools"></i>Other tool calls</td><td class="n">about 24</td><td>Includes <code>qc-comment-inspect</code>, up to 3 minutes per call</td><td><span class="pill p-todo">not examined</span></td></tr>
+      <tr><td><i class="key s-out"></i>Outside the steps</td><td class="n">about 28</td><td>Pod start and the runner's records after each step</td><td><span class="pill p-todo">not examined</span></td></tr>
+    </tbody>
+  </table>
+  <p><strong>The pod's hardware is not the limit.</strong> Arne measured it on 11 December: the pod's browser draws 30 million points in 6 ms on the graphics card, against 8 seconds without one. What decides how fast a building opens is the distance to the data in Paris: in his test from Romania a large building opened in 63 seconds with a warm cache and 200 with an empty one, from Iceland in over 360. The service already asks for the nearest data centre first. Both cloud runs landed in Sweden, fourth on that list.</p>
+  <p><strong>Honest scope of the three fixes for the pod.</strong> Fix 4 is aimed at it. Fixes 2 and 3 are in code the pod also runs, but both were found on Mac runs, and the dashboard does not show whether they occur in the cloud.</p>
+</section>
+
+<section>
+  <h2>How to test</h2>
+  <p>Everything is in the platform checkout on branch <code>agentic-dev</code>, uncommitted.</p>
+  <ol class="steps">
+    <li><strong>The queue's tests.</strong>
+      <pre><code>node --test scripts/tests/prompt-queue*.test.mjs</code></pre>
+      Expected: 282 tests. On a Mac 280 pass; the two that fail are an older quirk of the temp folder's path and pass when it is given in resolved form. New today: <code>prompt-queue-agent-sessions</code> (5), <code>prompt-queue-repo-checks</code> (3), one more in <code>prompt-queue-scorecard</code>.</li>
+    <li><strong>Calvin's tests.</strong>
+      <pre><code>pnpm test:calvin</code></pre>
+      Expected: 122 pass, six of them new (<code>bridge/readiness.test.ts</code>).</li>
+    <li><strong>The sheet of a run, and a comparison.</strong>
+      <pre><code>node tools/prompt-queue/scorecard.mjs &lt;run folder&gt;
+node tools/prompt-queue/scorecard.mjs &lt;baseline&gt; &lt;baseline&gt; &lt;baseline&gt; \
+  --candidate &lt;run&gt; &lt;run&gt; &lt;run&gt;
+node tools/prompt-queue/recipeLint.mjs</code></pre>
+      A run folder is a path, or a folder name under <code>artifacts/prompt-queue/</code>.</li>
+    <li><strong>The dead wait, live.</strong> Restart the dev server (a change to Calvin's plugin only loads then). Let Calvin open a building in its own browser, then ask <code>open</code> for the id of one of its rooms. Expected: the error <code>building_failed</code> after about 12 seconds, not a timeout after five minutes.</li>
+    <li><strong>The type check sentence, in the cloud.</strong> After these changes are on <code>agentic-dev</code>, start a cloud run and read "repository checks" in its timing report, or "Tool calls that run the repository's checks" on the scorecard. Before: 15 and 17 minutes.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>What's missing</h2>
+  <table>
+    <thead><tr><th>Open point</th><th>Why it matters</th><th>Who</th></tr></thead>
+    <tbody>
+      <tr><td class="what">Nothing is committed or pushed</td><td>Two of the changed files (<code>cli.mjs</code>, the queue's <code>README.md</code>) also hold Milton's uncommitted confidence-review work; the changes have to be separated</td><td>Milton decides the order</td></tr>
+      <tr><td class="what">Merge of upstream</td><td>The checkout is 41 commits behind <code>origin/agentic-dev</code>, and upstream changed files these fixes touch; tests need a rerun after it</td><td>Milton, with Claude</td></tr>
+      <tr><td class="what">A cloud run on the new code</td><td>The only way to measure fix 4</td><td>Arne or Milton</td></tr>
+      <tr><td class="what">The pod's run folders</td><td>The dashboard shows summaries only. With one run pulled to a PC, the scorecard gives the same per-call picture for the pod as for the Mac. Needs the queue service's address and token in the checkout</td><td>Arne</td></tr>
+      <tr><td class="what">Fixes 2 and 3 in the pod</td><td>Not known whether they occur there</td><td>Answered by the point above</td></tr>
+      <tr><td class="what">The large pod blocks</td><td>Step 3 at the highest effort, opening the building, the JSON reading, <code>qc-comment-inspect</code>: none examined yet</td><td>Open</td></tr>
+      <tr><td class="what">No full before/after runs</td><td>One local run costs about 40 % of a five-hour plan allowance, and a five-minute saving lies inside the spread of identical runs (74 to 114 minutes). The fixes were measured at the level of the call instead</td><td>By design</td></tr>
+      <tr><td class="what">A score against a trusted model</td><td>The scorecard counts what the checks found, not how close the building is to one an architect trusts. Needs a definition of "the same wall" and "the same room"</td><td>Arne, Piotr</td></tr>
+      <tr><td class="what">Manual for the scorecard</td><td>The two measuring tools are not yet described in the queue's manual</td><td>Claude, before the push</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<footer>
+  Project: Lumoview-Building-Analytics-GmbH/platform · branch <code>agentic-dev</code> · state of 16 December 2026, read from the working tree and the recorded run folders.
+  Local runs: Claude Opus on a Mac, test building <code>a9c5fdee</code>, recipe steps 1 to 6. Cloud runs: Codex, read from the LumoWave dashboard.
+</footer>
+
+</div>
+</body>
+</html>
