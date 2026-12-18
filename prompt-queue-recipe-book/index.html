@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="project" content="Lumoview-Building-Analytics-GmbH/platform">
+<title>The recipe book — how to use it (prompt queue, 18 Dec 2026)</title>
+<style>
+  :root {
+    --paper: #f7f5f0; --ink: #1d1f22; --muted: #5d6168; --rule: #d9d5cc; --card: #fffdf8;
+    --accent: #0f6b6b; --accent-bg: #e1efee;
+    --changed: #a86200; --added: #1f7a4d; --removed: #a2342b;
+    --open: #8a5a00; --open-bg: #fbefd6;
+    --code-bg: #1f2328; --code-ink: #e6e3dc; --code-muted: #9aa0a6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #16181b; --ink: #e8e6e1; --muted: #a3a7ad; --rule: #33373d; --card: #1d2024;
+      --accent: #6cc9c9; --accent-bg: #173232;
+      --changed: #f0b25a; --added: #6fd3a0; --removed: #f09a90;
+      --open: #f0c060; --open-bg: #3a2e14;
+      --code-bg: #0e1012; --code-ink: #e6e3dc; --code-muted: #8c9298;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink);
+    font: 17px/1.6 "Iowan Old Style", "Charter", Georgia, serif; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 56px 48px 96px; }
+  .sans { font-family: ui-sans-serif, -apple-system, "Helvetica Neue", sans-serif; }
+  header { border-bottom: 2px solid var(--ink); padding-bottom: 26px; margin-bottom: 34px; }
+  .kicker { font: 600 13px/1 ui-sans-serif, -apple-system, "Helvetica Neue", sans-serif; color: var(--accent); letter-spacing: .04em; }
+  h1 { font-size: 42px; line-height: 1.12; margin: 12px 0 14px; letter-spacing: -.01em; }
+  .lead { font-size: 20px; line-height: 1.55; margin: 0; max-width: 60ch; }
+  h2 { font-size: 28px; line-height: 1.2; margin: 64px 0 8px; }
+  h2 + .sub { color: var(--muted); margin: 0 0 22px; }
+  h3 { font: 600 18px/1.3 ui-sans-serif, -apple-system, "Helvetica Neue", sans-serif; margin: 0 0 6px; }
+  p { margin: 0 0 14px; }
+  a { color: var(--accent); }
+  a:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+  code, kbd { font: 14.5px/1.4 ui-monospace, "SF Mono", Menlo, monospace; overflow-wrap: anywhere; }
+  p code, li code, td code { background: var(--accent-bg); padding: 1px 5px; border-radius: 4px; }
+
+  .status { display: flex; gap: 14px; align-items: baseline; margin-top: 22px; padding: 12px 16px;
+    background: var(--open-bg); border-left: 4px solid var(--open); border-radius: 0 6px 6px 0;
+    font: 15px/1.5 ui-sans-serif, -apple-system, "Helvetica Neue", sans-serif; }
+  .status b { color: var(--open); white-space: nowrap; }
+
+  /* Four ideas, read left to right like a recipe card's margin notes. */
+  .ideas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); margin-top: 8px; }
+  .ideas > div { padding: 20px 20px 18px; border-right: 1px solid var(--rule); }
+  .ideas > div:last-child { border-right: 0; }
+  .ideas .word { font: 700 15px/1.2 ui-sans-serif, -apple-system, "Helvetica Neue", sans-serif; color: var(--accent); margin-bottom: 8px; }
+  .ideas p { font-size: 15.5px; line-height: 1.5; margin: 0; }
+
+  .places { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 28px; margin-top: 18px; }
+  .places .tag { font: 600 12px/1 ui-sans-serif, -apple-system, "Helvetica Neue", sans-serif; color: var(--muted); letter-spacing: .05em; margin-bottom: 8px; }
+  .places p { font-size: 16px; }
+
+  figure { margin: 22px 0 8px; }
+  figure img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 8px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.05), 0 8px 24px -16px rgba(0,0,0,.25); }
+  figure.narrow img { width: auto; max-width: 100%; }
+  figcaption { font: 14px/1.5 ui-sans-serif, -apple-system, "Helvetica Neue", sans-serif; color: var(--muted); margin-top: 10px; }
+
+  /* The steps: a numbered rail down the left, like the steps of a recipe. */
+  ol.steps { list-style: none; margin: 10px 0 0; padding: 0; counter-reset: step; }
+  ol.steps > li { counter-increment: step; position: relative; padding: 0 0 44px 64px; border-left: 2px solid var(--rule); margin-left: 18px; }
+  ol.steps > li:last-child { border-left-color: transparent; padding-bottom: 0; }
+  ol.steps > li::before { content: counter(step); position: absolute; left: -19px; top: -4px; width: 36px; height: 36px; border-radius: 50%;
+    background: var(--ink); color: var(--paper); font: 700 17px/36px ui-sans-serif, -apple-system, "Helvetica Neue", sans-serif; text-align: center; }
+  ol.steps h3 { font-size: 20px; margin-bottom: 8px; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 4px 0 6px; font: 15px/1.5 ui-sans-serif, -apple-system, "Helvetica Neue", sans-serif; }
+  .legend span b { font: 700 17px/1 ui-monospace, Menlo, monospace; margin-right: 6px; }
+  .c { color: var(--changed); } .a { color: var(--added); } .r { color: var(--removed); }
+
+  pre { background: var(--code-bg); color: var(--code-ink); border-radius: 8px; padding: 18px 20px; margin: 12px 0 8px;
+    font: 13.5px/1.55 ui-monospace, "SF Mono", Menlo, monospace; overflow-x: auto; white-space: pre; }
+  pre .p { color: var(--code-muted); user-select: none; }
+  pre .cm { color: var(--code-muted); }
+
+  .ask { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 28px; margin: 14px 0 0; padding: 0; list-style: none; }
+  .ask li { padding: 12px 16px; background: var(--card); border: 1px solid var(--rule); border-radius: 8px; font-size: 16px; }
+  .ask li .what { display: block; font: 13px/1.4 ui-sans-serif, -apple-system, "Helvetica Neue", sans-serif; color: var(--muted); margin-top: 4px; }
+
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; font: 15px/1.5 ui-sans-serif, -apple-system, "Helvetica Neue", sans-serif; }
+  th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--rule); }
+  th { font-weight: 600; color: var(--muted); font-size: 13px; letter-spacing: .03em; }
+  td:first-child { width: 34%; font-weight: 600; }
+  td:last-child { width: 22%; color: var(--muted); }
+
+  .good ul { margin: 8px 0 0; padding-left: 22px; }
+  .good li { margin-bottom: 8px; }
+  footer { margin-top: 72px; padding-top: 18px; border-top: 1px solid var(--rule); color: var(--muted); font: 14px/1.6 ui-sans-serif, -apple-system, "Helvetica Neue", sans-serif; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">PROMPT QUEUE · LUMOVIEW PLATFORM · 18 DEC 2026</div>
+  <h1>The recipe book</h1>
+  <p class="lead">A <strong>recipe</strong> is the list of steps the prompt queue gives Claude or Codex to build a
+  building from its scans. Until now, each new try was a copied file with a new name: 24 files, and no easy way to see
+  what changed or which one worked better. The recipe book keeps <strong>every version of a recipe in one place</strong>,
+  shows what changed between two versions, and shows how each step did in real runs.</p>
+  <div class="status"><b>Not shared yet.</b><span>Built and tested on Milton's computer (17–18 Dec 2026). The team's queue
+  page and the cloud queue get it once Milton pushes it.</span></div>
+</header>
+
+<section aria-labelledby="ideas">
+  <h2 id="ideas">Four words to know</h2>
+  <p class="sub">That is all the vocabulary the book uses.</p>
+  <div class="ideas">
+    <div><div class="word">Version</div><p>A saved copy of a recipe: v1, v2, v3… Once saved it never changes. A new idea becomes a new version.</p></div>
+    <div><div class="word">Draft and current</div><p>A new version starts as a <em>draft</em>. A person picks the one that is <em>current</em>: the one new runs use. Calvin and Marvin can only make drafts.</p></div>
+    <div><div class="word">Changes</div><p>Between two versions, step by step: which steps changed, were added, removed or moved to another place.</p></div>
+    <div><div class="word">Track record</div><p>How one step went in every run, version by version: done or failed, and how many minutes it took.</p></div>
+  </div>
+</section>
+
+<section aria-labelledby="where">
+  <h2 id="where">Where to find it</h2>
+  <p class="sub">Three doors into the same book.</p>
+  <div class="places">
+    <div><div class="tag">THE QUEUE PAGE</div>
+      <p>With the dev server running, open <code>localhost:5173/__prompt-queue/</code> and click
+      <strong>Recipe book</strong> in the left column, just under the runs.</p></div>
+    <div><div class="tag">THE TERMINAL</div>
+      <p><code>pnpm prompt-queue book list</code> and its friends: the same book as text. Making a version current there
+      asks you to type its number.</p></div>
+    <div><div class="tag">CALVIN AND MARVIN</div>
+      <p>Ask in plain words (examples further down). They read the book, compare versions and propose drafts, never
+      make one current.</p></div>
+  </div>
+  <figure>
+    <img src="where.png" width="1100" height="430" alt="The prompt queue page. In the left column, under the folded Runs section, the entry 'Recipe book — versions and track records' is selected; on the right the recipe book lists its recipes.">
+    <figcaption>The <strong>Recipe book</strong> entry sits between the runs and the queues.</figcaption>
+  </figure>
+</section>
+
+<section aria-labelledby="how">
+  <h2 id="how">How to use it</h2>
+  <p class="sub">Five things you will do, in the order you will meet them.</p>
+  <ol class="steps">
+    <li>
+      <h3>Open a recipe</h3>
+      <p>The book lists every recipe with its number of versions, which one is current and the latest one. Your 24 old
+      recipe files were read in as history and left untouched: they became 9 recipes. "A building from its scans" alone
+      has 14 versions, from its very first test to "rooms first" on 4 Dec.</p>
+      <figure>
+        <img src="list.png" width="980" height="664" loading="lazy" alt="The recipe book list: nine recipes such as 'A building from its scans' with 14 versions, each row saying 'none current' and the latest version.">
+        <figcaption>"none current" means nobody has picked a current version yet: everything imported starts as a draft.</figcaption>
+      </figure>
+    </li>
+    <li>
+      <h3>See what changed between two versions</h3>
+      <p>On the left, every version, newest first, with its note, who saved it, when, and which version it came from.
+      Click one, and the right side compares it with the one before. <strong>Changes from</strong> lets you compare it
+      with any other version instead.</p>
+      <div class="legend">
+        <span><b class="c">~</b>the step changed (its prompt, its group or its settings)</span>
+        <span><b class="a">+</b>a new step</span>
+        <span><b class="r">−</b>a step taken out</span>
+        <span><b>11 → 5</b>the step moved from place 11 to place 5</span>
+      </div>
+      <figure>
+        <img src="recipe.png" width="1150" height="855" loading="lazy" alt="Recipe 'A building from its scans', v14 selected. Versions v14 down to v7 on the left; on the right, 'Changes from v13 (parent) to v14': 8 changed, 4 added, 1 removed, 3 moved, with one row per step.">
+        <figcaption>v14 against v13: the inner boundary step moved from place 11 to 5, door and window steps were added, one floor step was taken out.</figcaption>
+      </figure>
+    </li>
+    <li>
+      <h3>See how a step did in real runs</h3>
+      <p>Click a step in that list: below it, its <strong>track record</strong> in every run of the recipe. Above it, the
+      runs of the two versions side by side. To call one version better, the book wants <strong>3 runs of each, every one
+      better</strong>; until then it says how many runs are still missing, so nobody declares a winner after one lucky run.</p>
+      <figure>
+        <img src="track.png" width="790" height="149" loading="lazy" alt="Runs: v9 against v10. 0 runs of v9, 1 of v10. Proof wants 3 more runs of v9 and 2 more of v10. Step 'remove-all-positions-and-everything-built' in every run: v10, 1 of 1 done, median 7.9 min.">
+        <figcaption>Each run now remembers which version it ran, so the record spans every version of the recipe.</figcaption>
+      </figure>
+    </li>
+    <li>
+      <h3>Make a version current</h3>
+      <p>When a draft has earned it, press <strong>Make current</strong>. The button asks once more and says what will
+      happen; click again to do it, or press Esc. Only a person can do this. On the terminal,
+      <code>pnpm prompt-queue book promote &lt;recipe&gt; &lt;number&gt;</code> asks you to type the number, so an agent's
+      shell cannot do it by accident.</p>
+      <figure class="narrow">
+        <img src="confirm.png" width="786" height="150" loading="lazy" alt="The 'Make current' button turned red and reads 'Make v14 current'; below it: 'New runs from the book will run v14. Click again to do it; Esc leaves it.'">
+      </figure>
+    </li>
+    <li>
+      <h3>Save a new version</h3>
+      <p>Edit a recipe file as you do today, then save it into the book as a draft with a short note. It becomes the
+      next number, with the current version as its parent (or the one you name).</p>
+<pre><span class="p">$ </span>pnpm prompt-queue book save building-from-scans my-new.queue.md --note "doors before windows"
+<span class="p">$ </span>pnpm prompt-queue book diff building-from-scans 14 15   <span class="cm"># what your draft changed</span></pre>
+      <p>Calvin and Marvin can propose a draft too: they show you the changes first and save only what you saw.</p>
+    </li>
+  </ol>
+</section>
+
+<section aria-labelledby="terminal">
+  <h2 id="terminal">The terminal, in one look</h2>
+  <p class="sub">Real output from the book on Milton's computer (run names shortened).</p>
+<pre><span class="p">$ </span>pnpm prompt-queue book list
+building-from-scans          recipe  none current  latest v14  A building from its scans
+building-from-scans-fable    recipe  none current  latest v1   A building from its scans, on Fable 5.2
+resolve-qc-issues            recipe  none current  latest v2   Resolve the QC issues
+<span class="cm">…  9 recipes</span>
+
+<span class="p">$ </span>pnpm prompt-queue book diff building-from-scans 13 14
+8 changed, 4 added, 1 removed, 3 moved, 27 the same; the shared text changed
+  ~ inner-boundary-of-every-measured-room (prompt, group +2 −0) 11 → 5
+  + door-observations-of-every-room at 6
+  + window-observations-of-every-room at 7
+  - each-floor-the-outside-and-the-ground-fl was 5
+<span class="cm">…</span>
+
+<span class="p">$ </span>pnpm prompt-queue book track building-from-scans-fable each-room
+Step each-room:
+  v1: 3 run(s), 3 done, 0 failed, median 19.2 min, 3 check(s) held
+    run of 15 Dec 16:51   step 3  done  19.2 min  1 try  check held
+    run of 15 Dec 21:38   step 3  done  19.5 min  1 try  check held
+    run of 16 Dec 01:52   step 3  done  17.8 min  1 try  check held</pre>
+  <p class="sans" style="font-size:15px;color:var(--muted)">Also: <code>log</code> (the versions of a recipe),
+  <code>show</code> (a version as written), <code>compare</code> (the runs of two versions), <code>export</code>, and
+  <code>--remote</code> to use the cloud queue's book instead of your computer's.</p>
+</section>
+
+<section aria-labelledby="calvin">
+  <h2 id="calvin">Asking Calvin or Marvin</h2>
+  <p class="sub">In a chat, in plain words. Five new tools do the work behind these.</p>
+  <ul class="ask">
+    <li>"What recipes are in the book, and which version is current?"<span class="what">reads the book (<code>queue-book</code>)</span></li>
+    <li>"What changed in <em>A building from its scans</em> between v13 and v14?"<span class="what">step-by-step changes (<code>queue-book-diff</code>)</span></li>
+    <li>"How has the step <em>each-room</em> gone in every run?"<span class="what">the step's track record (<code>queue-step-track</code>)</span></li>
+    <li>"Propose a draft with the door step before the window step."<span class="what">shows the changes first, then saves a draft once you agree (<code>queue-book-propose-preview</code>, <code>-apply</code>)</span></li>
+  </ul>
+</section>
+
+<section aria-labelledby="good" class="good">
+  <h2 id="good">Good to know</h2>
+  <ul>
+    <li><strong>Steps keep their name.</strong> Every step has a short id taken from its title (<code>each-room</code>). A
+    recipe can point at another step by that id, and the pointer still finds it when steps are added before it. Before,
+    hand-typed step numbers went wrong as soon as a step was added.</li>
+    <li><strong>Shared text is written once.</strong> Rules used by several recipes can live in one shared part instead
+    of being copied into each file.</li>
+    <li><strong>One book per place.</strong> Your computer has its own book, and so does each cloud queue. Moving a version between them is <code>export</code> then <code>save --remote</code>.</li>
+    <li><strong>Old files stay.</strong> Nothing in <code>tools/prompt-queue/queues/</code> was changed or deleted; the queue
+    page still runs them as before.</li>
+  </ul>
+</section>
+
+<section aria-labelledby="missing">
+  <h2 id="missing">What is not ready yet</h2>
+  <table>
+    <thead><tr><th scope="col">What</th><th scope="col">Why it matters</th><th scope="col">Who</th></tr></thead>
+    <tbody>
+      <tr><td>Push the work</td><td>Until then the book exists only on Milton's computer.</td><td>Milton</td></tr>
+      <tr><td>Recipe book screens in Wave</td><td>The cloud queue already answers the book's questions; Wave needs its own screens to show them.</td><td>Arne (LumoWave)</td></tr>
+      <tr><td>Who may make a version current in the cloud</td><td>Today only a person logged in to Wave can; the list of other allowed names is not set anywhere yet.</td><td>Milton and Arne</td></tr>
+      <tr><td>First versions in the cloud books</td><td>The 24 old files were read into Milton's book only; the cloud books start empty.</td><td>Milton</td></tr>
+      <tr><td>Check how the 24 files were grouped</td><td>They became 9 recipes; the Fable 5.2 copy, for one, is a recipe of its own.</td><td>Milton</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<footer>
+  Project: Lumoview-Building-Analytics-GmbH/platform, branch <code>agentic-dev</code>. Built with checks agreed before the
+  work (30 examples and 6 rules, all passing, plus every older queue test and the typecheck). Not measured: whether the
+  team finds the history useful, and whether drafts that agents propose are any good. Screenshots from the local queue
+  page, 18 Dec 2026.
+</footer>
+
+</div>
+</body>
+</html>
