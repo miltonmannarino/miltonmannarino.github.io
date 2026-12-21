@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="project" content="Lumoview-Building-Analytics-GmbH/lumoplan">
+<title>LumoPlan ↔ LumoApp: flats, visits and how to connect</title>
+<style>
+  :root {
+    --ink: #1f2328;
+    --soft: #59636e;
+    --line: #e3e0da;
+    --paper: #fbfaf7;
+    --card: #ffffff;
+    --red: #b8432e;
+    --red-soft: #f8e9e5;
+    --green: #2f6b4f;
+    --green-soft: #e6f1eb;
+    --amber: #8a5a00;
+    --amber-soft: #fbf1dc;
+    --code: #f3f1ec;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ink: #e9e6e1;
+      --soft: #a7a199;
+      --line: #3a3732;
+      --paper: #1b1a18;
+      --card: #24221f;
+      --red: #e07a63;
+      --red-soft: #3a2621;
+      --green: #7fc3a0;
+      --green-soft: #1f3129;
+      --amber: #e3b45c;
+      --amber-soft: #352b18;
+      --code: #2d2b27;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 17px/1.6 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  }
+  main { max-width: 900px; margin: 0 auto; padding: 56px 40px 96px; }
+  h1, h2, h3, .label, nav, table, .flow, .pill {
+    font-family: ui-sans-serif, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  }
+  h1 { font-size: 34px; line-height: 1.2; margin: 6px 0 14px; letter-spacing: -0.01em; }
+  h2 { font-size: 23px; margin: 56px 0 10px; padding-top: 20px; border-top: 1px solid var(--line); }
+  h3 { font-size: 17px; margin: 28px 0 6px; }
+  p { margin: 10px 0; }
+  a { color: var(--red); }
+  a:focus-visible, summary:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; border-radius: 3px; }
+  .label { font-size: 13px; color: var(--soft); }
+  .lead { font-size: 20px; line-height: 1.55; }
+  code, pre { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 14px; }
+  code { background: var(--code); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+  pre { background: var(--code); padding: 14px 16px; border-radius: 8px; overflow-x: auto; line-height: 1.45; margin: 10px 0 16px; }
+  pre code { background: none; padding: 0; }
+  ul, ol { padding-left: 22px; }
+  li { margin: 5px 0; }
+  .answer {
+    background: var(--card); border: 1px solid var(--line); border-left: 5px solid var(--red);
+    border-radius: 10px; padding: 20px 24px; margin: 26px 0;
+  }
+  .answer ol { margin: 8px 0 0; }
+  nav { font-size: 14px; display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 18px 0 0; }
+  nav a { text-decoration: none; }
+  nav a:hover { text-decoration: underline; }
+
+  /* The wiring picture */
+  .flow { display: grid; grid-template-columns: 1fr 210px 1fr; gap: 0; align-items: stretch; margin: 26px 0 8px; }
+  .box { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+  .box h3 { margin: 0 0 6px; font-size: 16px; }
+  .box p { font-size: 14px; margin: 4px 0; color: var(--soft); font-family: inherit; }
+  .wires { display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 0 10px; }
+  .wire { font-size: 13px; position: relative; text-align: center; }
+  .wire span { display: block; font-weight: 600; }
+  .wire small { color: var(--soft); }
+  .wire::after {
+    content: ""; display: block; height: 2px; margin-top: 4px;
+    background: linear-gradient(90deg, var(--red), var(--red));
+  }
+  .wire.left::before, .wire.right::before {
+    position: absolute; bottom: -7px; font-size: 13px; color: var(--red);
+  }
+  .wire.right::before { content: "▶"; right: -4px; }
+  .wire.left::before { content: "◀"; left: -4px; }
+  .num {
+    display: inline-flex; width: 20px; height: 20px; border-radius: 50%; background: var(--red); color: #fff;
+    font-size: 12px; align-items: center; justify-content: center; margin-right: 4px; vertical-align: 1px;
+  }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 12px 0 18px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--soft); font-weight: 600; font-size: 13px; }
+  td code { white-space: nowrap; }
+  .pill { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 99px; }
+  .pill.live { background: var(--green-soft); color: var(--green); }
+  .pill.todo { background: var(--amber-soft); color: var(--amber); }
+  .pill.ask { background: var(--red-soft); color: var(--red); }
+  .note { background: var(--amber-soft); border-radius: 8px; padding: 12px 16px; font-size: 15px; margin: 14px 0; }
+  .step { display: grid; grid-template-columns: 44px 1fr; gap: 6px 14px; margin: 30px 0 0; }
+  .step .big {
+    width: 36px; height: 36px; border-radius: 50%; background: var(--red); color: #fff; display: flex;
+    align-items: center; justify-content: center; font: 600 17px ui-sans-serif, -apple-system, Helvetica, Arial, sans-serif;
+  }
+  .step h3 { margin: 4px 0 4px; font-size: 19px; }
+  details { margin: 8px 0; }
+  summary { cursor: pointer; font-family: ui-sans-serif, -apple-system, Helvetica, Arial, sans-serif; font-size: 14px; color: var(--soft); }
+  dl { display: grid; grid-template-columns: 170px 1fr; gap: 8px 18px; margin: 12px 0; }
+  dt { font-family: ui-sans-serif, -apple-system, Helvetica, Arial, sans-serif; font-weight: 600; font-size: 15px; }
+  dd { margin: 0; }
+  footer { margin-top: 64px; font-size: 13px; color: var(--soft); font-family: ui-sans-serif, -apple-system, Helvetica, Arial, sans-serif; }
+  @media print { nav { display: none; } body { background: #fff; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="label">Project: Lumoview-Building-Analytics-GmbH/lumoplan · For Arne · As of 21.12.2026</div>
+  <h1>Flats, visits and contacts in LumoPlan — and how LumoApp plugs in</h1>
+  <p class="lead">
+    Planners now prepare every flat of a building in LumoPlan: which LumoApp unit it is, when the team
+    comes, who to call. It is <strong>live in prod</strong> (PR #84, 19.12.2026). The LumoPlan side
+    is done. LumoApp now needs to <strong>read</strong> the day's flats and contacts, and
+    <strong>send back</strong> what happened at each door.
+  </p>
+
+  <div class="answer">
+    <strong>In one breath — LumoApp needs three calls to LumoPlan:</strong>
+    <ol>
+      <li><strong>Get today's list</strong> — which buildings and flats this measurer visits today, with times. No names.</li>
+      <li><strong>Get the contacts</strong> — names and phone numbers for those flats, only around the visit day.</li>
+      <li><strong>Send each visit</strong> — "nobody home", "measured", "refused"… one record per knock on the door.</li>
+    </ol>
+    <p style="margin:12px 0 0">All three use the login LumoApp already has (please confirm, see <a href="#login">Login</a>).</p>
+  </div>
+
+  <nav aria-label="On this page">
+    <a href="#picture">The picture</a>
+    <a href="#words">Words used here</a>
+    <a href="#what">What LumoPlan has now</a>
+    <a href="#login">Login</a>
+    <a href="#calls">The three calls</a>
+    <a href="#test">How to test</a>
+    <a href="#missing">What's missing</a>
+  </nav>
+
+  <h2 id="picture">The picture</h2>
+  <div class="flow" role="img" aria-label="LumoPlan planners prepare flats. LumoApp reads today's list and contacts from LumoPlan and sends visits back.">
+    <div class="box">
+      <h3>LumoPlan (office)</h3>
+      <p>Planner sets up flats on <em>Hourly Planning</em>, links each flat to its LumoApp unit, books times, adds contacts.</p>
+      <p>Sees every visit LumoApp sends, live.</p>
+    </div>
+    <div class="wires">
+      <div class="wire right"><span><span class="num">1</span>Today's list</span><small>flats, times, unit link</small></div>
+      <div class="wire right"><span><span class="num">2</span>Contacts</span><small>only near visit day</small></div>
+      <div class="wire left"><span><span class="num">3</span>Visits</span><small>what happened</small></div>
+    </div>
+    <div class="box">
+      <h3>LumoApp (phone, on site)</h3>
+      <p>Measurer opens "today", sees flats and times, calls the tenant if needed.</p>
+      <p>After each door: records the result, even offline, and uploads later.</p>
+    </div>
+  </div>
+  <p class="label">LumoPlan never writes into the building model. It only <em>reads</em> the units (IfcGroups) LumoApp already shows.</p>
+
+  <h2 id="words">Words used here</h2>
+  <dl>
+    <dt>Flat</dt><dd>One apartment, as the planner set it up in LumoPlan (floor + position, e.g. "EG · Flat 2", or a unit number like "WE 02"). Has a stable id: <code>flatId</code>.</dd>
+    <dt>Unit</dt><dd>The flat as LumoApp knows it: an <strong>IfcGroup</strong> in the building model. LumoPlan stores its <code>_id</code> on the flat as <code>unitGroupId</code>. <em>That is the link between the two apps.</em></dd>
+    <dt>Appointment</dt><dd>When the team comes to a flat (date, start, end). If a time the tenant was already told changes, the old one is kept as "superseded" — nothing is overwritten.</dd>
+    <dt>Visit</dt><dd>One knock on the door and its result. Visits are only ever added, never edited or deleted.</dd>
+    <dt>Contact</dt><dd>A name and phone/email for a flat (tenant, caretaker, owner…). Private data: only planners see them always; a measurer sees them only around their visit day.</dd>
+    <dt>Measurer</dt><dd>An employee with an entry on LumoPlan's <em>Measurement Skills</em> page, assigned to the building on the <em>Measurements</em> timeline that day.</dd>
+    <dt>Planner</dt><dd>A coordinator (or someone on the skills list). Can see and change everything.</dd>
+  </dl>
+
+  <h2 id="what">What LumoPlan has now</h2>
+  <p>All on the <strong>Hourly Planning</strong> page (plan.lumoview.com → Hourly Planning → pick a building):</p>
+  <table>
+    <thead><tr><th>Area</th><th>What the planner can do</th><th>State</th></tr></thead>
+    <tbody>
+      <tr><td>Unit link</td><td>Pick the LumoApp unit for each flat. One unit = one flat. Header shows "Units 12/20".</td><td><span class="pill live">Live</span></td></tr>
+      <tr><td>Flat details</td><td>Unit number, entrance, staircase, where on the floor ("links", "rechts"), occupied / vacant.</td><td><span class="pill live">Live</span></td></tr>
+      <tr><td>Appointments</td><td>Date and time per flat, "told to tenant", "tenant confirmed", history of changes. Book many flats in a row at once.</td><td><span class="pill live">Live</span></td></tr>
+      <tr><td>Visits</td><td>Record "No answer", "Measured", "Refused", "Partly measured", who opened the door. Same records LumoApp will send.</td><td><span class="pill live">Live</span></td></tr>
+      <tr><td>Contacts</td><td>Several per flat, one primary. Locked down on the server (see call 2).</td><td><span class="pill live">Live</span></td></tr>
+      <tr><td>Deleting private data</td><td>Names and phones are due for deletion 6 months after the building was delivered. A planner can preview and delete by hand.</td><td><span class="pill live">Live</span> by hand · <span class="pill todo">Open</span> automatic</td></tr>
+      <tr><td>Import</td><td>Paste or upload an Excel/CSV list of flats from the customer.</td><td><span class="pill live">Live</span></td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="login">Login</h2>
+  <p>
+    Every call sends the user's Auth0 token, like any other API:
+    <code>Authorization: Bearer &lt;access token&gt;</code>.
+    LumoPlan accepts tokens from <code>lumoview.eu.auth0.com</code> with the audience
+    <code>capture-v2</code>.
+  </p>
+  <div class="note">
+    <strong>Please confirm:</strong> we believe LumoApp's tokens already use that audience — then
+    LumoApp needs no new login at all. If LumoApp uses a different audience, tell Milton and he adds it.
+  </div>
+  <p>
+    LumoPlan then finds <em>who</em> is calling: first by the Auth0 user id, then by email
+    (from the token, or Auth0 if the token has none). That person must exist in LumoPlan's employee
+    list. For calls 1 and 2 they must be a <strong>measurer</strong> (see <a href="#words">words</a>).
+  </p>
+  <p>Server address: <code>https://plan.lumoview.com</code>. All three addresses are live (we checked: without a token they answer <code>401</code>, as they should).</p>
+
+  <h2 id="calls">The three calls</h2>
+
+  <div class="step">
+    <div class="big" aria-hidden="true">1</div>
+    <div>
+      <h3>Get today's list</h3>
+      <pre><code>GET https://plan.lumoview.com/server/field-visits?date=2027-01-12</code></pre>
+      <p>Leave out <code>date</code> and you get today (Berlin time). You get the buildings this person is assigned to that day, and in each building the flats that have an appointment, sorted by time. <strong>No names, no phone numbers.</strong></p>
+      <pre><code>{
+  "date": "2027-01-12",
+  "employeeId": "123456",
+  "buildings": [{
+    "buildingId": "c9c564a1-…",
+    "cycleIndex": 0,                       // 0 = first measurement, 1+ = follow-up
+    "flats": [{
+      "flatId": "1fdded65-…",              // use this id in call 3
+      "floor": "OG1", "flatIndex": 0,      // position as set up in LumoPlan
+      "unitNumber": "WE 05",
+      "unitGroupId": "64f0…",              // the IfcGroup _id → the unit in LumoApp
+      "entrance": "Haus A", "staircase": null, "orientation": "links",
+      "occupancy": "occupied",             // occupied | vacant | unknown | null
+      "appointment": { "id": "d259cccb-…", "date": "2027-01-12",
+                       "startTime": "09:00", "endTime": "09:30",
+                       "status": "scheduled", "communicated": true },
+      "visits": { "count": 1, "lastMeasurement": "pending",
+                  "completed": false, "revisitRequested": false },
+      "filter": "unsuccessful"             // upcoming | completed | unsuccessful
+    }]
+  }]
+}</code></pre>
+      <p><strong>The key field is <code>unitGroupId</code>.</strong> It is the <code>_id</code> of the IfcGroup from the platform's <code>GET /building/:id/children</code> (the <code>meta</code> list) — the same units LumoApp already lists. So LumoApp can show "Today: WE 05, 09:00" right on the unit. If it is <code>null</code>, the planner hasn't linked a unit yet: show floor + position instead.</p>
+      <details><summary>Answers you may get</summary>
+        <p><code>401</code> no or bad token · <code>403</code> this person is not a measurer, or no employee is linked to the login · <code>400</code> date not <code>yyyy-MM-dd</code>.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="big" aria-hidden="true">2</div>
+    <div>
+      <h3>Get the contacts</h3>
+      <pre><code>GET https://plan.lumoview.com/server/tenant-contacts?buildingId=c9c564a1-…</code></pre>
+      <p>A list of contacts. A measurer only gets contacts:</p>
+      <ul>
+        <li>of buildings they are assigned to,</li>
+        <li>for flats with an appointment that day,</li>
+        <li>from <strong>18:00 the evening before</strong> the visit until the <strong>end of the visit day</strong> (Berlin time). Outside that window: <code>403</code>.</li>
+      </ul>
+      <pre><code>[{ "id": "…", "buildingId": "c9c564a1-…", "flatId": "1fdded65-…",
+   "name": "…", "phone": "+49 …", "email": "…",
+   "role": "tenant",            // tenant | caretaker | owner | property_manager | other
+   "isPrimary": true, "notes": "…" }]</code></pre>
+      <div class="note">
+        This is private data. On the phone: keep it encrypted (Keychain / Keystore), delete it after the
+        visit day, never log it, and hide these screens in session replay. LumoApp only reads contacts;
+        planners edit them in LumoPlan.
+      </div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="big" aria-hidden="true">3</div>
+    <div>
+      <h3>Send each visit</h3>
+      <pre><code>POST https://plan.lumoview.com/server/visit-attempts
+Content-Type: application/json</code></pre>
+      <pre><code>[{
+  "id": "6b1c…",                 // make a new UUID on the phone, once per visit
+  "buildingId": "c9c564a1-…",
+  "flatId": "1fdded65-…",        // from call 1
+  "appointmentId": "d259cccb-…", // from call 1, or null
+  "cycleId": null,               // null = first measurement
+  "at": "2027-01-12T09:07:00+01:00",   // when it happened (phone time)
+  "attendance": "no_answer",     // present | confirmed_absent | no_answer | unknown
+  "access": "unavailable",       // granted | refused | unavailable | third_party
+  "accessProvidedBy": null,      // e.g. "Caretaker" — a role, never a name
+  "measurement": "pending",      // pending | partial | completed | unsuccessful
+  "revisitRequested": false,
+  "correctionRequested": false,
+  "note": null,                  // short, no personal data, max 500 characters
+  "source": "lumoapp",
+  "createdAt": "2027-01-12T09:07:00+01:00"
+}]</code></pre>
+      <p>You can send one visit or a whole list (up to 500) in one go — handy after being offline.</p>
+      <p><strong>Safe to retry.</strong> The <code>id</code> you made on the phone is the key: if the same
+      visit arrives twice, LumoPlan stores it once. So: save the visit with its id on the phone, upload when
+      online, retry on failure, never change the id.</p>
+      <p>Visits are never edited or deleted. To correct one, send a new visit with
+      <code>correctionRequested: true</code>. If the planner moved the appointment while the phone was offline,
+      the visit is still stored, and LumoPlan flags the difference for the planner.</p>
+      <p>Who may send: planners, and measurers assigned to that building (any day — late uploads are fine).</p>
+      <details><summary>Common combinations</summary>
+        <table>
+          <thead><tr><th>At the door</th><th>attendance</th><th>access</th><th>measurement</th></tr></thead>
+          <tbody>
+            <tr><td>Nobody home</td><td>no_answer</td><td>unavailable</td><td>pending</td></tr>
+            <tr><td>Tenant let us in, all measured</td><td>present</td><td>granted</td><td>completed</td></tr>
+            <tr><td>Caretaker let us in, all measured</td><td>unknown</td><td>third_party (+ accessProvidedBy "Caretaker")</td><td>completed</td></tr>
+            <tr><td>Tenant refused</td><td>present</td><td>refused</td><td>unsuccessful</td></tr>
+            <tr><td>Only some rooms</td><td>unknown</td><td>granted</td><td>partial</td></tr>
+          </tbody>
+        </table>
+      </details>
+    </div>
+  </div>
+
+  <h2 id="test">How to test</h2>
+  <ol>
+    <li><strong>Make yourself a measurer.</strong> In LumoPlan, open <em>Measurement Skills</em> and make sure your employee has an entry. On the <em>Measurements</em> timeline, assign yourself to a test building for a day.</li>
+    <li><strong>Prepare flats.</strong> Open <em>Hourly Planning</em>, pick that building, click a flat number to open the side panel. Link a unit, set a date and time (the same day), add a contact.</li>
+    <li><strong>Call 1:</strong> <code>GET /server/field-visits?date=&lt;that day&gt;</code> with your token → the flat appears with its <code>unitGroupId</code> and time.</li>
+    <li><strong>Call 2:</strong> from 18:00 the evening before → the contact appears. Earlier → <code>403</code>.</li>
+    <li><strong>Call 3:</strong> POST a "No answer" visit. In LumoPlan the flat's panel now shows "Visits (1)". Send the same id again → still 1.</li>
+  </ol>
+  <div class="note">Use a <strong>test building</strong>: visits can't be deleted, by design. Please don't press "Remove tenant data now" on real buildings yet.</div>
+  <p>Already checked on our side: type check, 2,461 automated tests, page tests, and a full browser run on the dev database (book, reschedule, visits, contacts, import, list call). That run found and fixed two bugs before shipping.</p>
+
+  <h2 id="missing">What's missing</h2>
+  <h3>For LumoApp to build <span class="pill todo">Arne</span></h3>
+  <ul>
+    <li>A "Today" screen from call 1, showing the time on each unit (via <code>unitGroupId</code>).</li>
+    <li>Recording visits offline with a phone-made id, uploading with call 3, retrying safely.</li>
+    <li>Contacts from call 2: encrypted on the phone, deleted after the visit day, hidden in session replay.</li>
+  </ul>
+  <h3>Decisions we need from you <span class="pill ask">Arne</span></h3>
+  <ol>
+    <li><strong>Names on units?</strong> The ticket's last line asks for tenant name, time and orientation on the LumoApp units. Its privacy part says names must stay out of the building model. We built it with <em>nothing</em> written to units: names stay in LumoPlan contacts, the rest comes through call 1. OK?</li>
+    <li><strong>Separate login for contacts?</strong> Today the scanner token could read contacts (the server still checks role and time window). The ticket wants a second Auth0 audience just for tenant data. Who sets it up, and when?</li>
+    <li><strong>Daily delete job.</strong> Deleting private data 6 months after delivery works by hand. To run it every night we need a scheduler and a service login. Where should it run?</li>
+    <li><strong>Create missing units?</strong> If a flat has no unit in LumoApp yet, LumoPlan does not create one (that would write the building model). Wanted?</li>
+    <li><strong>Room progress.</strong> Should LumoPlan show LumoApp's "rooms captured" next to each flat? Needs a way to read that from the platform.</li>
+  </ol>
+  <p>All open questions (also for Hendrik) are in the LumoPlan repo: <code>docs/unit-link-questions-2026-12-19.md</code>. The full tracker: <code>docs/unit-link-2026-12-18.md</code>.</p>
+
+  <footer>
+    Written for Arne by Milton, 21.12.2026. Source: LumoPlan code on <code>main</code> (PR #84) —
+    <code>src/routes/server/field-visits.ts</code>, <code>tenant-contacts.ts</code>, <code>visit-attempts.ts</code>.
+    Example ids are shortened and made up.
+  </footer>
+</main>
+</body>
+</html>
