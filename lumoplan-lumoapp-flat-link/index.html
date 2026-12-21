@@ -131,18 +131,18 @@
   <div class="answer">
     <strong>In one breath — LumoApp needs three calls to LumoPlan:</strong>
     <ol>
-      <li><strong>Get today's list</strong> — which buildings and flats this measurer visits today, with times. No names.</li>
+      <li><strong>Get today's list</strong> — which buildings and flats this person visits today, with times. No names.</li>
       <li><strong>Get the contacts</strong> — names and phone numbers for those flats, only around the visit day.</li>
       <li><strong>Send each visit</strong> — "nobody home", "measured", "refused"… one record per knock on the door.</li>
     </ol>
-    <p style="margin:12px 0 0">All three use the login LumoApp already has (please confirm, see <a href="#login">Login</a>).</p>
+    <p style="margin:12px 0 0">All three use LumoApp's normal login token and live on <code>https://plan.lumoview.com</code>.</p>
   </div>
 
   <nav aria-label="On this page">
     <a href="#picture">The picture</a>
     <a href="#words">Words used here</a>
     <a href="#what">What LumoPlan has now</a>
-    <a href="#login">Login</a>
+    <a href="#who">Who gets the data</a>
     <a href="#calls">The three calls</a>
     <a href="#test">How to test</a>
     <a href="#missing">What's missing</a>
@@ -162,7 +162,7 @@
     </div>
     <div class="box">
       <h3>LumoApp (phone, on site)</h3>
-      <p>Measurer opens "today", sees flats and times, calls the tenant if needed.</p>
+      <p>Team member opens "today", sees flats and times, calls the tenant if needed.</p>
       <p>After each door: records the result, even offline, and uploads later.</p>
     </div>
   </div>
@@ -174,9 +174,8 @@
     <dt>Unit</dt><dd>The flat as LumoApp knows it: an <strong>IfcGroup</strong> in the building model. LumoPlan stores its <code>_id</code> on the flat as <code>unitGroupId</code>. <em>That is the link between the two apps.</em></dd>
     <dt>Appointment</dt><dd>When the team comes to a flat (date, start, end). If a time the tenant was already told changes, the old one is kept as "superseded" — nothing is overwritten.</dd>
     <dt>Visit</dt><dd>One knock on the door and its result. Visits are only ever added, never edited or deleted.</dd>
-    <dt>Contact</dt><dd>A name and phone/email for a flat (tenant, caretaker, owner…). Private data: only planners see them always; a measurer sees them only around their visit day.</dd>
-    <dt>Measurer</dt><dd>An employee with an entry on LumoPlan's <em>Measurement Skills</em> page, assigned to the building on the <em>Measurements</em> timeline that day.</dd>
-    <dt>Planner</dt><dd>A coordinator (or someone on the skills list). Can see and change everything.</dd>
+    <dt>Contact</dt><dd>A name and phone/email for a flat (tenant, caretaker, owner…). Private data: planners always; the assigned team member only around their visit day.</dd>
+    <dt>Planner</dt><dd>A coordinator in LumoPlan. Can see and change everything.</dd>
   </dl>
 
   <h2 id="what">What LumoPlan has now</h2>
@@ -194,23 +193,14 @@
     </tbody>
   </table>
 
-  <h2 id="login">Login</h2>
-  <p>
-    Every call sends the user's Auth0 token, like any other API:
-    <code>Authorization: Bearer &lt;access token&gt;</code>.
-    LumoPlan accepts tokens from <code>lumoview.eu.auth0.com</code> with the audience
-    <code>capture-v2</code>.
-  </p>
-  <div class="note">
-    <strong>Please confirm:</strong> we believe LumoApp's tokens already use that audience — then
-    LumoApp needs no new login at all. If LumoApp uses a different audience, tell Milton and he adds it.
-  </div>
-  <p>
-    LumoPlan then finds <em>who</em> is calling: first by the Auth0 user id, then by email
-    (from the token, or Auth0 if the token has none). That person must exist in LumoPlan's employee
-    list. For calls 1 and 2 they must be a <strong>measurer</strong> (see <a href="#words">words</a>).
-  </p>
-  <p>Server address: <code>https://plan.lumoview.com</code>. All three addresses are live (we checked: without a token they answer <code>401</code>, as they should).</p>
+  <h2 id="who">Who gets the data</h2>
+  <p>No new roles. Someone gets LumoApp's day list, the contacts and may send visits for a building when:</p>
+  <ul>
+    <li>they are on the <strong>Lumoview team</strong> — the Auth0 <code>admin</code> role (LumoPlan reads <code>building:*</code> from the token), and</li>
+    <li>they are <strong>assigned to that building</strong> on LumoPlan's <em>Measurements</em> timeline (that day, for calls 1 and 2).</li>
+  </ul>
+  <p>Clients (<code>user</code> + LumoCad roles) never get any of it. Planners always do.</p>
+  <div class="note"><strong>Release note:</strong> this rule is ready in LumoPlan but goes live with the next release. Until then prod also asks for a <em>Measurement Skills</em> entry in LumoPlan.</div>
 
   <h2 id="calls">The three calls</h2>
 
@@ -244,7 +234,7 @@
 }</code></pre>
       <p><strong>The key field is <code>unitGroupId</code>.</strong> It is the <code>_id</code> of the IfcGroup from the platform's <code>GET /building/:id/children</code> (the <code>meta</code> list) — the same units LumoApp already lists. So LumoApp can show "Today: WE 05, 09:00" right on the unit. If it is <code>null</code>, the planner hasn't linked a unit yet: show floor + position instead.</p>
       <details><summary>Answers you may get</summary>
-        <p><code>401</code> no or bad token · <code>403</code> this person is not a measurer, or no employee is linked to the login · <code>400</code> date not <code>yyyy-MM-dd</code>.</p>
+        <p><code>401</code> no or bad token · <code>403</code> not on the Lumoview team, or the login is not in LumoPlan's employee list · <code>400</code> date not <code>yyyy-MM-dd</code>.</p>
       </details>
     </div>
   </div>
@@ -254,7 +244,7 @@
     <div>
       <h3>Get the contacts</h3>
       <pre><code>GET https://plan.lumoview.com/server/tenant-contacts?buildingId=c9c564a1-…</code></pre>
-      <p>A list of contacts. A measurer only gets contacts:</p>
+      <p>A list of contacts. A team member only gets contacts:</p>
       <ul>
         <li>of buildings they are assigned to,</li>
         <li>for flats with an appointment that day,</li>
@@ -302,7 +292,7 @@ Content-Type: application/json</code></pre>
       <p>Visits are never edited or deleted. To correct one, send a new visit with
       <code>correctionRequested: true</code>. If the planner moved the appointment while the phone was offline,
       the visit is still stored, and LumoPlan flags the difference for the planner.</p>
-      <p>Who may send: planners, and measurers assigned to that building (any day — late uploads are fine).</p>
+      <p>Who may send: planners, and team members assigned to that building (any day — late uploads are fine).</p>
       <details><summary>Common combinations</summary>
         <table>
           <thead><tr><th>At the door</th><th>attendance</th><th>access</th><th>measurement</th></tr></thead>
@@ -320,7 +310,7 @@ Content-Type: application/json</code></pre>
 
   <h2 id="test">How to test</h2>
   <ol>
-    <li><strong>Make yourself a measurer.</strong> In LumoPlan, open <em>Measurement Skills</em> and make sure your employee has an entry. On the <em>Measurements</em> timeline, assign yourself to a test building for a day.</li>
+    <li><strong>Assign yourself.</strong> On LumoPlan's <em>Measurements</em> timeline, assign yourself to a test building for a day. (You are already on the Lumoview team.)</li>
     <li><strong>Prepare flats.</strong> Open <em>Hourly Planning</em>, pick that building, click a flat number to open the side panel. Link a unit, set a date and time (the same day), add a contact.</li>
     <li><strong>Call 1:</strong> <code>GET /server/field-visits?date=&lt;that day&gt;</code> with your token → the flat appears with its <code>unitGroupId</code> and time.</li>
     <li><strong>Call 2:</strong> from 18:00 the evening before → the contact appears. Earlier → <code>403</code>.</li>
@@ -339,7 +329,7 @@ Content-Type: application/json</code></pre>
   <h3>Decisions we need from you <span class="pill ask">Arne</span></h3>
   <ol>
     <li><strong>Names on units?</strong> The ticket's last line asks for tenant name, time and orientation on the LumoApp units. Its privacy part says names must stay out of the building model. We built it with <em>nothing</em> written to units: names stay in LumoPlan contacts, the rest comes through call 1. OK?</li>
-    <li><strong>Separate login for contacts?</strong> Today the scanner token could read contacts (the server still checks role and time window). The ticket wants a second Auth0 audience just for tenant data. Who sets it up, and when?</li>
+    <li><strong>Separate login for contacts?</strong> Today the normal LumoApp token can read contacts (the server still checks team, assignment and time window). The ticket wants a second Auth0 audience just for tenant data. Who sets it up, and when?</li>
     <li><strong>Daily delete job.</strong> Deleting private data 6 months after delivery works by hand. To run it every night we need a scheduler and a service login. Where should it run?</li>
     <li><strong>Create missing units?</strong> If a flat has no unit in LumoApp yet, LumoPlan does not create one (that would write the building model). Wanted?</li>
     <li><strong>Room progress.</strong> Should LumoPlan show LumoApp's "rooms captured" next to each flat? Needs a way to read that from the platform.</li>
