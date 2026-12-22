@@ -215,9 +215,11 @@
       text; the comment takes what is left. When a room does not fit on A4 portrait, the page turns to A4 landscape, then
       A3 landscape. Only text too long even for A3 ends in &ldquo;&hellip;&rdquo;.</li>
     <li><span class="d">D5</span><b>One language, German.</b> &ldquo;Building Total&rdquo; is now &ldquo;Objekt Total&rdquo; in PDF and
-      Excel, and the Excel note on where the gross floor area (BGF) comes from is German. Floors print as the storeys are named in
-      the model (EG00, OG01): a Room Book saying &ldquo;Floor 1&rdquo; means the storey carries that name.
-      The table inside LumoCad stays English like the rest of the app; only the files are German.</li>
+      Excel, and the Excel note on where the gross floor area (BGF) comes from is German. The table inside LumoCad stays
+      English like the rest of the app; only the files are German. <i>Not yet on production (22 Dec):</i> floors still
+      print as the storey is named, so a building straight from processing reads &ldquo;Floor -1&rdquo; and
+      &ldquo;Ungrouped Total&rdquo;. The fix that prints the Geschoss code (UG01, EG00, OG01) and &ldquo;Übrige
+      Räume Total&rdquo; is committed and waits for the next release.</li>
     <li><span class="d">D2</span><b>The date is optional.</b> A new switch <span class="ui">Date</span> in the Room Book view (on by
       default). Off leaves out &ldquo;Stand&rdquo; and &ldquo;Raumbuch erstellt am&rdquo;, so a revision does not carry one more date.</li>
   </ul>
@@ -443,6 +445,9 @@ logo</span> is saved on the server.</p>
     <tr><td><b>ProEco&rsquo;s logo is not uploaded</b> <span class="open">open</span></td><td>No company had a logo at release time. Until the upload, both switches print without it and show &ldquo;no logo&rdquo;.</td><td class="owner">Milton</td></tr>
     <tr><td><b>No browser check on production yet</b> <span class="open">open</span></td><td>The switches, the logo from LumoPlan read back by LumoCad, the canvas title block and the Excel in Excel have only been checked in tests and local renders. Steps A–C above.</td><td class="owner">Milton, then Rio</td></tr>
     <tr><td><b>DXF export for ProEco</b> <span class="open">not started</span></td><td>Rio&rsquo;s most critical open item: needed in the first week of January.</td><td class="owner">Milton</td></tr>
+    <tr><td><b>Floors print &ldquo;Floor -1&rdquo; on production</b> <span class="open">fixed, not released</span></td><td>Found on 22 Dec. Commit <code>2e31dfba3</code> prints the Geschoss code (UG01, EG00, OG01) and &ldquo;Übrige Räume Total&rdquo; instead of &ldquo;Ungrouped Total&rdquo;; it needs a push and a release.</td><td class="owner">Milton</td></tr>
+    <tr><td><b>Column titles on one line</b> <span class="open">to decide</span></td><td>ProEco&rsquo;s template has one-line titles; ours stack two or three lines. One-line titles do not fit the verifiable Room Book on A4 landscape in any wording, so it would print on A3. Choice: ProEco-style titles (unit &ldquo;m²&rdquo; in the cells) or the current wording on one line.</td><td class="owner">Milton, Rio</td></tr>
+    <tr><td><b>&ldquo;Verifiable&rdquo; resets</b></td><td>The switch is off again whenever the Room Book view reopens, so an export can quietly come out without the deduction columns. Date and Client layout are remembered; Verifiable is not yet.</td><td class="owner">Milton</td></tr>
     <tr><td><b>Column labels in question (D3)</b></td><td>&ldquo;true / false&rdquo;, &ldquo;gif MFG&rdquo; and similar labels were not changed; Rio looks at them with Silvan first.</td><td class="owner">Rio, Silvan</td></tr>
     <tr><td><b>Still English in the Excel</b></td><td>The &ldquo;Validation&rdquo; sheet (an internal list of check messages) stays English. Say if the client should not see it.</td><td class="owner">to decide</td></tr>
     <tr><td><b>Quick PDF button and DXF have no client logo</b></td><td>Only the <span class="ui">Download floor-plan PDF</span> menu, the plan set export and the canvas print it. Matters once ProEco gets DXF plans.</td><td class="owner">with the DXF work</td></tr>
