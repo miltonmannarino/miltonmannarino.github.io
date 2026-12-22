@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="project" content="general">
+<meta name="robots" content="noindex, nofollow">
+<title>Amigo invisible 2026</title>
+<meta property="og:title" content="Tu amigo invisible 🎁">
+<meta property="og:description" content="Abrilo a solas: se muestra una sola vez.">
+<style>
+  :root {
+    --bg: #0f2c23;
+    --bg-dot: rgba(247, 241, 227, 0.06);
+    --paper: #f7f1e3;
+    --paper-edge: #e4d9c1;
+    --ink: #221d17;
+    --muted: #6f6556;
+    --red: #b3332b;
+    --red-dark: #8e241e;
+    --gold: #d9b45f;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 130px 24px 64px;
+    background-color: var(--bg);
+    background-image: radial-gradient(var(--bg-dot) 1.2px, transparent 1.6px);
+    background-size: 28px 28px;
+    color: var(--paper);
+    font: 17px/1.55 var(--sans);
+  }
+  [hidden] { display: none !important; }
+  main { width: 100%; display: grid; justify-items: center; }
+  #s-card { user-select: none; -webkit-user-select: none; }
+
+  /* The gift tag */
+  .tag {
+    position: relative;
+    width: min(460px, 100%);
+    background: var(--paper);
+    color: var(--ink);
+    border-radius: 22px;
+    padding: 66px 44px 40px;
+    box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.7), 0 10px 24px -12px rgba(0, 0, 0, 0.5);
+    animation: rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .tag::before { /* punched hole */
+    content: "";
+    position: absolute;
+    top: 22px;
+    left: 50%;
+    width: 18px;
+    height: 18px;
+    margin-left: -9px;
+    border-radius: 50%;
+    background: var(--bg);
+    box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.45), 0 0 0 4px var(--paper-edge);
+  }
+  .tag::after { /* string */
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% - 31px);
+    width: 2px;
+    height: 140px;
+    margin-left: -1px;
+    background: var(--red);
+    transform: rotate(7deg);
+    transform-origin: 50% 100%;
+  }
+
+  .eyebrow {
+    margin: 0 0 18px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 650;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--red);
+  }
+  h1 {
+    margin: 0 0 14px;
+    font: 600 40px/1.1 var(--serif);
+    text-align: center;
+    letter-spacing: -0.01em;
+  }
+  p { margin: 0 0 12px; }
+  .lead { text-align: center; color: var(--muted); }
+  .warn {
+    margin: 22px 0 26px;
+    padding: 14px 16px;
+    border-left: 3px solid var(--red);
+    background: rgba(179, 51, 43, 0.07);
+    border-radius: 4px 10px 10px 4px;
+  }
+  .warn p:last-child { margin: 0; }
+  .small { font-size: 14px; color: var(--muted); text-align: center; margin: 0; }
+
+  .btn {
+    display: block;
+    width: 100%;
+    padding: 15px 20px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--red);
+    color: #fff8ec;
+    font: 600 17px/1 var(--sans);
+    cursor: pointer;
+    transition: background 0.15s, transform 0.15s;
+  }
+  .btn:hover { background: var(--red-dark); }
+  .btn:active { transform: scale(0.98); }
+  .link {
+    display: block;
+    margin: 14px auto 0;
+    padding: 4px 8px;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font: 14px var(--sans);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .btn:focus-visible, .link:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+
+  /* Scratch card */
+  .for { text-align: center; margin-bottom: 16px; }
+  .reveal {
+    position: relative;
+    height: 150px;
+    display: grid;
+    place-items: center;
+    border-radius: 14px;
+    background: #fffaf0;
+    border: 1.5px dashed #d6c8aa;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .name {
+    padding: 0 12px;
+    font: 600 54px/1 var(--serif);
+    text-align: center;
+    overflow-wrap: anywhere;
+    transition: filter 0.6s, opacity 0.6s;
+  }
+  .reveal.closed .name { filter: blur(16px); opacity: 0; }
+  .reveal canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    cursor: grab;
+    transition: opacity 0.7s ease;
+  }
+  .reveal canvas.gone { opacity: 0; pointer-events: none; }
+  .hint { text-align: center; font-size: 14px; color: var(--muted); margin: 14px 0 0; }
+  .after { margin-top: 20px; }
+  .timer { display: flex; justify-content: space-between; font-size: 14px; color: var(--muted); margin-bottom: 8px; }
+  .bar { height: 4px; margin-bottom: 20px; border-radius: 2px; background: #e8dfcc; overflow: hidden; }
+  .bar > i { display: block; height: 100%; background: var(--red); transform-origin: left; }
+
+  /* Opened stamp */
+  .stamp {
+    width: max-content;
+    margin: 0 auto 22px;
+    padding: 6px 16px;
+    border: 3px solid var(--red);
+    border-radius: 8px;
+    color: var(--red);
+    font: 700 22px/1 var(--sans);
+    letter-spacing: 0.2em;
+    transform: rotate(-6deg);
+    opacity: 0.85;
+  }
+  .wait { color: var(--paper); opacity: 0.7; }
+
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<main lang="es">
+
+  <p id="s-wait" class="wait">Abriendo…</p>
+
+  <section id="s-none" class="tag" hidden>
+    <p class="eyebrow">Amigo invisible · 2026</p>
+    <h1>Falta tu link</h1>
+    <p class="lead">Este sorteo funciona con links personales. Abrí el link que te mandaron por privado.</p>
+  </section>
+
+  <section id="s-bad" class="tag" hidden>
+    <p class="eyebrow">Amigo invisible · 2026</p>
+    <h1>Link roto</h1>
+    <p class="lead">Este link no es válido. Puede que se haya cortado al copiarlo: pedí que te lo reenvíen.</p>
+  </section>
+
+  <section id="s-intro" class="tag" hidden>
+    <p class="eyebrow">Amigo invisible · 2026</p>
+    <h1>Hola, <span data-from></span>.</h1>
+    <p class="lead">Adentro de esta tarjeta está el nombre de la persona a la que le vas a regalar.</p>
+    <div class="warn">
+      <p><strong>Se muestra una sola vez.</strong> Cuando empieces a raspar, la tarjeta queda abierta y este link ya no la vuelve a mostrar.</p>
+      <p>Antes de seguir, fijate que nadie esté mirando tu pantalla.</p>
+    </div>
+    <button id="btn-open" class="btn" type="button">Estoy a solas, mostrar la tarjeta</button>
+  </section>
+
+  <section id="s-card" class="tag" hidden>
+    <p class="eyebrow">Amigo invisible · 2026</p>
+    <p class="for"><strong data-from></strong>, te toca regalarle a:</p>
+    <div id="reveal" class="reveal">
+      <span id="to-name" class="name"></span>
+      <canvas id="foil" aria-label="Capa para raspar"></canvas>
+    </div>
+    <div id="before">
+      <p class="hint">Raspá la capa dorada con el mouse o con el dedo.</p>
+      <button id="btn-quick" class="link" type="button">Prefiero revelarlo de una</button>
+    </div>
+    <div id="after" class="after" hidden>
+      <div class="timer"><span>Memorizalo: se borra solo</span><span id="left">30 s</span></div>
+      <div class="bar"><i id="bar"></i></div>
+      <button id="btn-done" class="btn" type="button">Listo, ya lo memoricé</button>
+    </div>
+  </section>
+
+  <section id="s-gone" class="tag" hidden>
+    <p class="stamp">ABIERTO</p>
+    <h1>Tarjeta abierta</h1>
+    <p class="lead"><span data-from></span>, ya viste tu amigo invisible. Este link no lo vuelve a mostrar, así que ojalá lo hayas memorizado.</p>
+    <p class="small">Shhh. No se lo cuentes a nadie.</p>
+  </section>
+
+</main>
+<script>
+(() => {
+  "use strict";
+  const KEY = "aIwYIDujxeDpNFe2uyVpvQ";
+  const SEP = "\u001f";
+  const SHOW_SECONDS = 30;
+  const SCREENS = ["s-wait", "s-none", "s-bad", "s-intro", "s-card", "s-gone"];
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const $ = (id) => document.getElementById(id);
+
+  const show = (id) => { for (const s of SCREENS) $(s).hidden = s !== id; };
+
+  const fromB64u = (s) => {
+    s = s.replace(/-/g, "+").replace(/_/g, "/");
+    s += "=".repeat((4 - (s.length % 4)) % 4);
+    return Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  };
+
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch { /* storage blocked */ } },
+  };
+
+  async function decode(token) {
+    const raw = fromB64u(token);
+    if (raw.length < 12 + 16 + 3) throw new Error("short");
+    const key = await crypto.subtle.importKey("raw", fromB64u(KEY), "AES-GCM", false, ["decrypt"]);
+    const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: raw.slice(0, 12) }, key, raw.slice(12));
+    const [from, to] = new TextDecoder().decode(plain).split(SEP);
+    if (!from || !to) throw new Error("bad");
+    return { from, to };
+  }
+
+  function paintFoil(ctx, w, h, dpr) {
+    const g = ctx.createLinearGradient(0, 0, w, h);
+    g.addColorStop(0, "#a7802f");
+    g.addColorStop(0.3, "#e8cd84");
+    g.addColorStop(0.5, "#c39a46");
+    g.addColorStop(0.72, "#f0dca0");
+    g.addColorStop(1, "#9d7629");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.10)";
+    ctx.lineWidth = dpr;
+    for (let x = -h; x < w; x += 6 * dpr) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + h, h); ctx.stroke();
+    }
+    const specks = (w * h) / (90 * dpr * dpr);
+    for (let i = 0; i < specks; i++) {
+      ctx.fillStyle = Math.random() < 0.5 ? "rgba(255, 248, 220, 0.35)" : "rgba(90, 60, 10, 0.18)";
+      ctx.fillRect(Math.random() * w, Math.random() * h, dpr, dpr);
+    }
+    ctx.fillStyle = "rgba(70, 48, 10, 0.78)";
+    ctx.font = `600 ${15 * dpr}px system-ui, -apple-system, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("✦  RASPÁ ACÁ  ✦", w / 2, h / 2);
+  }
+
+  // Returns a function that reveals everything at once.
+  function setupScratch(onFirstTouch, onRevealed) {
+    const cv = $("foil");
+    const ctx = cv.getContext("2d", { willReadFrequently: true });
+    const dpr = Math.max(1, window.devicePixelRatio || 1);
+    const box = $("reveal").getBoundingClientRect();
+    cv.width = Math.round(box.width * dpr);
+    cv.height = Math.round(box.height * dpr);
+    paintFoil(ctx, cv.width, cv.height, dpr);
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 46 * dpr;
+    ctx.fillStyle = "#000";
+    ctx.strokeStyle = "#000";
+
+    let touched = false, drawing = false, done = false, last = null, moves = 0;
+    const pos = (e) => {
+      const b = cv.getBoundingClientRect();
+      return { x: (e.clientX - b.left) * dpr, y: (e.clientY - b.top) * dpr };
+    };
+    const touch = () => { if (!touched) { touched = true; onFirstTouch(); } };
+    const check = () => {
+      const { data } = ctx.getImageData(0, 0, cv.width, cv.height);
+      let clear = 0, total = 0;
+      for (let i = 3; i < data.length; i += 64) { total++; if (data[i] < 40) clear++; }
+      if (clear / total > 0.5) finish();
+    };
+    const finish = () => {
+      if (done) return;
+      done = true;
+      touch();
+      cv.classList.add("gone");
+      onRevealed();
+    };
+
+    cv.addEventListener("pointerdown", (e) => {
+      if (done) return;
+      e.preventDefault();
+      cv.setPointerCapture(e.pointerId);
+      drawing = true;
+      touch();
+      last = pos(e);
+      ctx.beginPath(); ctx.arc(last.x, last.y, ctx.lineWidth / 2, 0, Math.PI * 2); ctx.fill();
+    });
+    cv.addEventListener("pointermove", (e) => {
+      if (!drawing || done) return;
+      const p = pos(e);
+      ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+      last = p;
+      if (++moves % 6 === 0) check();
+    });
+    const end = () => { if (!drawing) return; drawing = false; if (!done) check(); };
+    cv.addEventListener("pointerup", end);
+    cv.addEventListener("pointercancel", end);
+    return finish;
+  }
+
+  function startTimer(onEnd) {
+    const total = SHOW_SECONDS * 1000;
+    const end = Date.now() + total;
+    let raf = 0;
+    const tick = () => {
+      const ms = end - Date.now();
+      if (ms <= 0) { onEnd(); return; }
+      $("left").textContent = Math.ceil(ms / 1000) + " s";
+      $("bar").style.transform = `scaleX(${ms / total})`;
+      raf = requestAnimationFrame(tick);
+    };
+    tick();
+    return () => cancelAnimationFrame(raf);
+  }
+
+  async function main() {
+    const token = location.hash.slice(1).trim();
+    if (!token) { show("s-none"); return; }
+
+    let pair;
+    try { pair = await decode(token); } catch { show("s-bad"); return; }
+
+    const lockKey = "amigo-invisible-2026:" + token.slice(-24);
+    document.querySelectorAll("[data-from]").forEach((el) => { el.textContent = pair.from; });
+
+    if (store.get(lockKey)) { show("s-gone"); return; }
+    $("to-name").textContent = pair.to;
+    show("s-intro");
+
+    window.addEventListener("pageshow", (e) => {
+      if (e.persisted && store.get(lockKey)) show("s-gone");
+    });
+
+    $("btn-open").addEventListener("click", () => {
+      show("s-card");
+      let stopTimer = () => {};
+      let closed = false;
+      const close = () => {
+        if (closed) return;
+        closed = true;
+        stopTimer();
+        $("reveal").classList.add("closed");
+        setTimeout(() => show("s-gone"), reducedMotion ? 0 : 650);
+      };
+      const revealAll = setupScratch(
+        () => store.set(lockKey, String(Date.now())),
+        () => {
+          $("before").hidden = true;
+          $("after").hidden = false;
+          $("btn-done").focus({ preventScroll: true });
+          stopTimer = startTimer(close);
+        }
+      );
+      $("btn-quick").addEventListener("click", revealAll);
+      $("btn-done").addEventListener("click", close);
+    }, { once: true });
+  }
+
+  window.addEventListener("hashchange", () => location.reload());
+  main();
+})();
+</script>
+</body>
+</html>
