@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="project" content="Lumoview-Building-Analytics-GmbH/platform">
+<title>Room Book on one line and in German, and the client logo for ProEco</title>
+<style>
+  :root {
+    --paper: #f7f6f2; --ink: #1d1f22; --muted: #5d6168; --rule: #d9d6ce; --panel: #ffffff;
+    --lumo: #c8372d; --client: #1f6f6a; --good: #2f7d4f; --warn: #a86300; --chip: #ecebe6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #16181b; --ink: #e8e6e1; --muted: #a3a7ad; --rule: #33363b; --panel: #1e2124;
+      --lumo: #f0776c; --client: #6cc6bd; --good: #6fcf97; --warn: #f0b35a; --chip: #2a2d31;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink);
+    font: 16px/1.6 "Inter", "Segoe UI", system-ui, -apple-system, sans-serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 56px 48px 96px; }
+  a { color: inherit; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); text-underline-offset: 3px; }
+  a:focus-visible { outline: 2px solid var(--client); outline-offset: 2px; border-radius: 3px; }
+  header { border-bottom: 2px solid var(--ink); padding-bottom: 28px; margin-bottom: 36px; }
+  .kicker { font: 600 13px/1 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .04em; color: var(--muted); }
+  h1 { font-size: 40px; line-height: 1.15; margin: 14px 0 16px; letter-spacing: -.01em; max-width: 920px; }
+  .meta { color: var(--muted); font-size: 16.5px; max-width: 880px; margin: 0; }
+  h2 { font-size: 28px; margin: 72px 0 8px; padding-top: 14px; border-top: 2px solid var(--ink); }
+  h2 .num { font: 700 15px/1 ui-monospace, Menlo, monospace; color: var(--muted); margin-right: 12px; vertical-align: 4px; }
+  h3 { font-size: 20px; margin: 48px 0 6px; line-height: 1.3; }
+  h3 .sw { font: 600 12.5px/1 ui-monospace, Menlo, monospace; vertical-align: 3px; margin-left: 10px; padding: 3px 7px;
+    border-radius: 3px; border: 1px solid currentColor; white-space: nowrap; }
+  .sw-all { color: var(--muted); } .sw-client { color: var(--client); }
+  h4 { font-size: 15px; margin: 0 0 8px; color: var(--muted); font-weight: 600; }
+  p { margin: 0 0 12px; max-width: 78ch; }
+  .lead { font-size: 18px; max-width: 80ch; }
+  code { font: 14px ui-monospace, Menlo, monospace; background: var(--chip); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+  .ui { font-weight: 650; white-space: nowrap; }
+  .note { font-size: 14px; color: var(--muted); }
+
+  /* In short */
+  .short { display: grid; grid-template-columns: 1.15fr 1fr; gap: 0 56px; }
+  .short ol, .short ul { margin: 0; padding-left: 22px; }
+  .short li { margin-bottom: 9px; }
+  .live { display: inline-block; font: 700 12px/1 ui-monospace, Menlo, monospace; color: var(--good);
+    border: 1px solid currentColor; border-radius: 3px; padding: 4px 7px; margin-bottom: 14px; }
+
+  /* Terms */
+  dl.terms { display: grid; grid-template-columns: 210px 1fr; gap: 10px 28px; margin: 18px 0 0; max-width: 1000px; }
+  dl.terms dt { font-weight: 650; }
+  dl.terms dd { margin: 0; color: var(--ink); }
+  dl.terms dd .de { color: var(--muted); }
+
+  /* Change lists */
+  .change { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); gap: 0 44px; align-items: start; margin-top: 14px; }
+  .change.wide { grid-template-columns: minmax(0, 1fr); }
+  ul.items { list-style: none; padding: 0; margin: 0; }
+  ul.items li { padding: 12px 0 12px 58px; position: relative; border-bottom: 1px solid var(--rule); }
+  ul.items li:first-child { border-top: 1px solid var(--rule); }
+  ul.items li .d { position: absolute; left: 0; top: 13px; font: 700 13px/1 ui-monospace, Menlo, monospace; color: var(--muted); }
+  ul.items li b { display: block; margin-bottom: 2px; }
+
+  /* Paper sketches: always white paper, whatever the page theme */
+  .sketches { display: grid; gap: 16px; }
+  .sketch { margin: 0; }
+  .sketch figcaption { font-size: 13.5px; color: var(--muted); margin-top: 7px; line-height: 1.45; }
+  .tag { font: 700 11px/1 ui-monospace, Menlo, monospace; letter-spacing: .03em; padding: 3px 6px; border-radius: 3px; display: inline-block; margin-bottom: 6px; }
+  .tag.before { background: var(--chip); color: var(--muted); }
+  .tag.after { background: color-mix(in srgb, var(--good) 16%, transparent); color: var(--good); }
+  .sheet { background: #fff; color: #1b1b1b; border: 1px solid #cfccc4; border-radius: 3px; padding: 14px 16px 12px;
+    font: 10px/1.35 Helvetica, Arial, sans-serif; box-shadow: 0 1px 0 rgba(0,0,0,.04); overflow: hidden; }
+  .sheet table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  .sheet th, .sheet td { padding: 3px 4px; text-align: left; vertical-align: top; }
+  .sheet th { white-space: nowrap; }
+  .sheet td.n, .sheet th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .sheet td { border-bottom: 1px solid #ecebe7; }
+  .sheet .one { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sheet .com { color: #6b6b6b; }
+  .sheet tr.total td { font-weight: 700; border-bottom: 0; border-top: 1px solid #1b1b1b; }
+  .sheet thead.bar th { background: #000; color: #fff; font-weight: 700; }
+  .sheet thead.rule th { font-weight: 700; border-bottom: 1.4px solid #000; }
+  .sheet .mark { background: #fff3c4; }
+  .sheet-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .logo { display: inline-flex; align-items: center; justify-content: center; font: 700 9px/1.1 ui-monospace, Menlo, monospace;
+    text-align: center; border-radius: 2px; flex: none; }
+  .logo.lumo { width: 46px; height: 34px; border: 1.5px solid #c8372d; color: #c8372d; }
+  .logo.client { width: 74px; height: 34px; border: 1.5px dashed #1f6f6a; color: #1f6f6a; background: #eef7f6; }
+  .redrule { height: 2px; background: #f03932; margin: 0 0 8px; }
+  .stand { margin-left: auto; color: #555; }
+  .objekt { font-weight: 700; font-size: 12px; }
+  .foot { display: grid; grid-template-columns: 0.9fr 1.15fr 1.5fr 1fr; gap: 10px; margin-top: 12px; padding-top: 8px; border-top: 1px solid #1b1b1b; }
+  .foot b { display: block; }
+  .foot .par { border-left: 1px solid #ddd; padding-left: 8px; color: #555; }
+  .foot .withlogo { display: flex; gap: 6px; align-items: flex-start; }
+  .foot .logo.lumo { width: 30px; height: 22px; font-size: 7px; }
+  .hinweis { margin-top: 8px; color: #555; }
+  .hinweis b { color: #1b1b1b; }
+
+  /* Title block sketch */
+  .tb-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .tb { background: #fff; color: #1b1b1b; border: 1.4px solid #1b1b1b; font: 10.5px/1.3 Helvetica, Arial, sans-serif; }
+  .tb .row { display: grid; grid-template-columns: 64px 1fr; border-top: 1px solid #1b1b1b; min-height: 40px; }
+  .tb .row:first-child { border-top: 0; }
+  .tb .row.nologo { grid-template-columns: 1fr; }
+  .tb .cell { padding: 5px 7px; }
+  .tb .cell + .cell { border-left: 1px solid #1b1b1b; }
+  .tb .lab { color: #666; font-size: 9.5px; display: block; }
+  .tb .logo { margin: 3px auto; }
+  .tb .logo.lumo { width: 44px; height: 30px; }
+  .tb .logo.client { width: 50px; height: 30px; font-size: 8px; }
+  .tb .moved { background: #eef7f6; }
+
+  /* Logo route */
+  .route { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin: 22px 0 8px; }
+  .step { position: relative; padding: 16px 22px 16px 18px; background: var(--panel); border: 1px solid var(--rule); border-left: 4px solid var(--client); }
+  .step + .step { margin-left: 18px; }
+  .step + .step::before { content: "→"; position: absolute; left: -17px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 16px; }
+  .step .where { font: 700 11.5px/1 ui-monospace, Menlo, monospace; color: var(--client); display: block; margin-bottom: 8px; }
+  .step p { font-size: 14.5px; margin: 0; }
+  .step code { font-size: 12.5px; }
+
+  /* Tables */
+  .tablewrap { overflow-x: auto; }
+  table.data { border-collapse: collapse; width: 100%; font-size: 15px; margin: 16px 0 8px; }
+  table.data th, table.data td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  table.data th { font-size: 13px; color: var(--muted); font-weight: 600; }
+  table.data td.mono { font: 13.5px ui-monospace, Menlo, monospace; white-space: nowrap; }
+  .ok { color: var(--good); font-weight: 650; white-space: nowrap; }
+  .open { color: var(--warn); font-weight: 650; white-space: nowrap; }
+  .owner { white-space: nowrap; font-weight: 600; }
+
+  /* Test steps */
+  .tests { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 36px; margin-top: 12px; }
+  .tests section { border-top: 3px solid var(--ink); padding-top: 12px; }
+  .tests section.tA { border-top-color: var(--client); }
+  .tests h4 { color: var(--ink); font-size: 16.5px; margin-bottom: 2px; }
+  .tests .where { font-size: 13.5px; color: var(--muted); margin-bottom: 12px; }
+  .tests ol { padding-left: 20px; margin: 0; }
+  .tests li { margin-bottom: 11px; font-size: 15px; }
+  .expect { display: block; color: var(--muted); font-size: 14px; margin-top: 3px; }
+  .expect::before { content: "Expect: "; font-weight: 650; color: var(--good); }
+  .callout { border-left: 3px solid var(--warn); padding: 4px 0 4px 14px; margin: 18px 0 0; max-width: 90ch; }
+  ul.plain { padding-left: 20px; margin: 8px 0 0; max-width: 92ch; }
+  ul.plain li { margin-bottom: 8px; }
+
+  footer { margin-top: 72px; padding-top: 20px; border-top: 2px solid var(--ink); font-size: 14px; color: var(--muted); }
+  footer p { max-width: none; }
+  @media print { .change, .tests section, .route { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <div class="kicker">Lumoview-Building-Analytics-GmbH/platform · release of 21 Dec 2026 · as of 22 Dec 2026</div>
+  <h1>The Room Book on one line and in German, and ProEco&rsquo;s logo on the Room Book and the plans</h1>
+  <p class="meta">What came out of Rio&rsquo;s call on 21 December 2026, built and released the same day. ProEco, a new
+  client, starts in the second week of January and wants to work in LumoCad from day one, with its own logo on what we
+  deliver. Four repositories changed; all four are live on production since 21 Dec, 13:12 UTC.</p>
+</header>
+
+<div class="short">
+  <div>
+    <span class="live">LIVE ON PRODUCTION</span>
+    <h4>What changed, in four lines</h4>
+    <ol>
+      <li><b>Every Room Book export</b> looks cleaner: no black header bar, every room on one line, all in German, and the date can be left out.</li>
+      <li><b>A client layout for the Room Book</b>, switched on per building: the client&rsquo;s logo on top, Lumoview lower down in a footer that says when the building was measured and when and by whom the Room Book was made.</li>
+      <li><b>A client logo in the plan&rsquo;s title block</b>, switched on per building: the client&rsquo;s section moves up under Lumoview&rsquo;s and carries the client&rsquo;s logo, name and address.</li>
+      <li><b>The logo lives on the client&rsquo;s company record</b> in LumoPlan, uploaded once, so any client can get this later without a code change.</li>
+    </ol>
+  </div>
+  <div>
+    <h4>What happens next</h4>
+    <ol>
+      <li>Upload ProEco&rsquo;s logo on its company in LumoPlan. Until then both switches print without a logo and say &ldquo;no logo&rdquo;. <span class="note">(Milton: it is a write to production data.)</span></li>
+      <li>Check it in the browser on a ProEco building, following <a href="#test">How to test</a>, then show Rio.</li>
+      <li>Start the <b>DXF export for ProEco</b>: Rio&rsquo;s most critical item, needed in the first week of January, not started.</li>
+    </ol>
+  </div>
+</div>
+
+<h2 id="terms"><span class="num">0</span>Words used on this page</h2>
+<dl class="terms">
+  <dt>Room Book <span class="de">(Raumbuch)</span></dt>
+  <dd>The room-by-room area list of a building: floor, room number, room name, the areas after DIN 277 and the living
+  area after WoFlV, and a comment. LumoCad exports it as PDF and Excel from its <span class="ui">Room Book</span> view;
+  clients use it to check and bill areas. The <span class="ui">Verifiable</span> variant lists every living-area deduction
+  in a column of its own.</dd>
+  <dt>Title block <span class="de">(Schriftfeld)</span></dt>
+  <dd>The box in the corner of every plan sheet: who drew the plan (<i>Planverfasser</i>, Lumoview), who ordered it
+  (<i>Auftraggeber</i>, the client), the project, and what the sheet shows (<i>Planinhalt</i>).</dd>
+  <dt>LumoPlan</dt>
+  <dd>Lumoview&rsquo;s operations app, where offers, invoices, projects and client companies are kept. A building belongs
+  to a project there, and a project to a client organization.</dd>
+  <dt>Company record</dt>
+  <dd>A client organization in LumoPlan. An organization is either a <i>company</i> or a looser <i>group</i>; for a group,
+  LumoCad uses the company of the same name.</dd>
+  <dt>types, API</dt>
+  <dd><code>types</code> is the shared package that describes every database record and checks what may be stored in it;
+  the API is the server that reads and writes the records. A new field on a record has to be added to <code>types</code>
+  and reach the API before LumoPlan can save it.</dd>
+</dl>
+
+<h2 id="changed"><span class="num">1</span>What changed</h2>
+<p class="lead">Grouped by what you see. The labels D1 to D8 are the items of Rio&rsquo;s call as the tracker records them.</p>
+
+<h3>Every Room Book export <span class="sw sw-all">no switch, always</span></h3>
+<div class="change">
+  <ul class="items">
+    <li><span class="d">D1</span><b>A clean header row.</b> Column titles are bold over a thin rule instead of white on a
+      heavy black bar. The same in the PDF, its gif MFG page (rentable area for commercial buildings) and the Excel sheets.</li>
+    <li><span class="d">D4</span><b>One line per room, never wrapped.</b> Floor, room number and room name are as wide as their
+      text; the comment takes what is left. When a room does not fit on A4 portrait, the page turns to A4 landscape, then
+      A3 landscape. Only text too long even for A3 ends in &ldquo;&hellip;&rdquo;.</li>
+    <li><span class="d">D5</span><b>One language, German.</b> &ldquo;Building Total&rdquo; is now &ldquo;Objekt Total&rdquo; in PDF and
+      Excel, and the Excel note on where the gross floor area (BGF) comes from is German. Floors print as the storeys are named in
+      the model (EG00, OG01): a Room Book saying &ldquo;Floor 1&rdquo; means the storey carries that name.
+      The table inside LumoCad stays English like the rest of the app; only the files are German.</li>
+    <li><span class="d">D2</span><b>The date is optional.</b> A new switch <span class="ui">Date</span> in the Room Book view (on by
+      default). Off leaves out &ldquo;Stand&rdquo; and &ldquo;Raumbuch erstellt am&rdquo;, so a revision does not carry one more date.</li>
+  </ul>
+  <div class="sketches" aria-label="Sketch of the Room Book table before and after">
+    <figure class="sketch">
+      <span class="tag before">BEFORE</span>
+      <div class="sheet" role="img" aria-label="Old Room Book: black header bar, a long room name wrapped onto two lines, Building Total in English">
+        <table>
+          <colgroup><col style="width:14%"><col style="width:12%"><col style="width:31%"><col style="width:11%"><col style="width:12%"><col style="width:20%"></colgroup>
+          <thead class="bar"><tr><th>Stockwerk</th><th>Raum-Nr.</th><th>Raumname</th><th class="n">NRF m²</th><th class="n">WoFlV m²</th><th>Kommentar</th></tr></thead>
+          <tbody>
+            <tr><td>EG00</td><td>0.01</td><td class="mark">Wohnen / Essen mit<br>Küche</td><td class="n">32,40</td><td class="n">32,40</td><td class="com">Whg. 1</td></tr>
+            <tr><td>EG00</td><td>0.02</td><td>Bad</td><td class="n">6,15</td><td class="n">6,15</td><td class="com">Whg. 1</td></tr>
+            <tr class="total"><td colspan="3" class="mark">Building Total</td><td class="n">38,55</td><td class="n">38,55</td><td></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </figure>
+    <figure class="sketch">
+      <span class="tag after">NOW</span>
+      <div class="sheet" role="img" aria-label="New Room Book: bold titles over a thin rule, each room on one line, Objekt Total in German">
+        <table>
+          <colgroup><col style="width:14%"><col style="width:12%"><col style="width:31%"><col style="width:11%"><col style="width:12%"><col style="width:20%"></colgroup>
+          <thead class="rule"><tr><th>Stockwerk</th><th>Raum-Nr.</th><th>Raumname</th><th class="n">NRF m²</th><th class="n">WoFlV m²</th><th>Kommentar</th></tr></thead>
+          <tbody>
+            <tr><td>EG00</td><td>0.01</td><td class="one mark">Wohnen / Essen mit Küche</td><td class="n">32,40</td><td class="n">32,40</td><td class="com one">Whg. 1</td></tr>
+            <tr><td>EG00</td><td>0.02</td><td class="one">Bad</td><td class="n">6,15</td><td class="n">6,15</td><td class="com one">Whg. 1</td></tr>
+            <tr class="total"><td colspan="3" class="mark">Objekt Total</td><td class="n">38,55</td><td class="n">38,55</td><td></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figcaption>Sketch, not a real export: example rooms, fewer columns than the real PDF (which also has DIN 277 BGF).
+      Yellow marks what changed.</figcaption>
+    </figure>
+  </div>
+</div>
+
+<h3>The client layout for the Room Book <span class="sw sw-client">switch &ldquo;Client layout&rdquo;, off by default</span></h3>
+<div class="change">
+  <ul class="items">
+    <li><span class="d">D6</span><b>The client on top.</b> The client&rsquo;s logo top left and &ldquo;Raumbuch für Objekt:&rdquo; with
+      the building&rsquo;s address in bold. No Lumoview logo and no red line at the top.</li>
+    <li><span class="d">D6</span><b>Lumoview in the footer, under the table.</b> <i>Aufmaßdatum</i> (the survey date planned
+      on the building in LumoPlan; the line is left out when there is none), <i>Raumbuch erstellt am</i> (left out when
+      <span class="ui">Date</span> is off), and <i>Raumbuch erstellt durch</i> with Lumoview&rsquo;s address and logo. With
+      <span class="ui">Verifiable</span> on, the § 2 WoFlV list stands on the right, followed by the liability note and the reading notes.</li>
+    <li><span class="d">D6</span><b>The Excel follows.</b> The client&rsquo;s logo in cell A1, &ldquo;Raumbuch für Objekt:&rdquo; beside it,
+      and the same footer lines under the table.</li>
+    <li><span class="d">&nbsp;</span><b>Only for a client who asked for it.</b> The switch is per building. Hovering it names the
+      client company LumoCad found. When that company has no logo yet, an amber <span class="ui">no logo</span> badge appears
+      and the export keeps the rest of the layout.</li>
+  </ul>
+  <figure class="sketch">
+    <span class="tag after">CLIENT LAYOUT</span>
+    <div class="sheet" role="img" aria-label="Client layout of the Room Book: client logo and Raumbuch für Objekt on top; footer with survey date, creation date, created by Lumoview with its logo, and the WoFlV list">
+      <div class="sheet-head">
+        <span class="logo client">client<br>logo</span>
+        <span class="objekt">Raumbuch für Objekt: Musterstraße 1, 12345 Musterstadt</span>
+      </div>
+      <table>
+        <colgroup><col style="width:14%"><col style="width:12%"><col style="width:31%"><col style="width:11%"><col style="width:12%"><col style="width:20%"></colgroup>
+        <thead class="rule"><tr><th>Stockwerk</th><th>Raum-Nr.</th><th>Raumname</th><th class="n">NRF m²</th><th class="n">WoFlV m²</th><th>Kommentar</th></tr></thead>
+        <tbody>
+          <tr><td>EG00</td><td>0.01</td><td class="one">Wohnen / Essen mit Küche</td><td class="n">32,40</td><td class="n">32,40</td><td class="com one">Whg. 1</td></tr>
+          <tr class="total"><td colspan="3">Objekt Total</td><td class="n">32,40</td><td class="n">32,40</td><td></td></tr>
+        </tbody>
+      </table>
+      <div class="foot">
+        <div><b>Aufmaßdatum:</b>02.12.2026</div>
+        <div><b>Raumbuch erstellt am:</b>22.12.2026</div>
+        <div class="withlogo"><span class="logo lumo">LUMO</span><div><b>Raumbuch erstellt durch:</b>Lumoview Building Analytics GmbH</div></div>
+        <div class="par"><b>§ 2 WoFlV</b>only with <i>Verifiable</i> on</div>
+      </div>
+      <div class="hinweis"><b>Hinweise zu diesem Raumbuch</b> · <b>Hinweise</b> …</div>
+    </div>
+    <figcaption>Sketch of the PDF&rsquo;s first page with an invented address and dates. In the standard layout the top
+    instead shows Lumoview&rsquo;s logo, a red line and &ldquo;Stand&rdquo; with the date.</figcaption>
+  </figure>
+</div>
+
+<h3>The client logo in the plan&rsquo;s title block <span class="sw sw-client">switch &ldquo;Client logo&rdquo;, off by default</span></h3>
+<div class="change">
+  <ul class="items">
+    <li><span class="d">D8</span><b>The client&rsquo;s section moves up and gets its logo.</b> The Auftraggeber row moves
+      directly under the Planverfasser row, and the client&rsquo;s logo gets a cell of its own under Lumoview&rsquo;s, so
+      the two logos sit together. Lumoview&rsquo;s logo stays where it was.</li>
+    <li><span class="d">D8</span><b>Name and address are filled in.</b> When the Auftraggeber name or address fields are empty,
+      the company&rsquo;s name and address from LumoPlan are printed. Text typed in the fields still wins.</li>
+    <li><span class="d">D8</span><b>Where it prints.</b> The <span class="ui">Download floor-plan PDF</span> menu, the plan set
+      export that Calvin and Marvin use, and the sheet outline on the canvas. The quick PDF button and the DXF do not draw it.
+      With the switch off the title block is exactly as before.</li>
+    <li><span class="d">&nbsp;</span><b>Saved with the building for everyone.</b> Unlike the Room Book switches, this one is saved
+      with the building&rsquo;s sheet settings on the server, so every colleague sees it on.</li>
+    <li><span class="d">fix</span><b>Addresses stay on one line.</b> Title block lines are now measured with Helvetica&rsquo;s real
+      letter widths instead of an average, which had pushed an address that fits beside the logo onto a second line.</li>
+  </ul>
+  <div class="tb-pair" aria-label="Sketch of the plan title block before and with the client logo">
+    <figure class="sketch">
+      <span class="tag before">SWITCH OFF (AS BEFORE)</span>
+      <div class="tb" role="img" aria-label="Title block rows: Planverfasser with Lumoview logo, Projekt, Auftraggeber, Planinhalt">
+        <div class="row"><div class="cell"><span class="logo lumo">LUMO</span></div><div class="cell"><span class="lab">Planverfasser:in</span>Lumoview Building Analytics GmbH</div></div>
+        <div class="row nologo"><div class="cell"><span class="lab">Projekt</span>Musterstraße 1</div></div>
+        <div class="row nologo"><div class="cell"><span class="lab">Auftraggeber:in</span>—</div></div>
+        <div class="row nologo"><div class="cell"><span class="lab">Planinhalt</span>Grundriss EG00</div></div>
+      </div>
+    </figure>
+    <figure class="sketch">
+      <span class="tag after">CLIENT LOGO ON</span>
+      <div class="tb" role="img" aria-label="Title block rows: Planverfasser with Lumoview logo, then Auftraggeber with the client logo, name and address, then Projekt, Planinhalt">
+        <div class="row"><div class="cell"><span class="logo lumo">LUMO</span></div><div class="cell"><span class="lab">Planverfasser:in</span>Lumoview Building Analytics GmbH</div></div>
+        <div class="row moved"><div class="cell"><span class="logo client">client</span></div><div class="cell"><span class="lab">Auftraggeber:in</span>Client company<br>Street 1, 12345 Town</div></div>
+        <div class="row nologo"><div class="cell"><span class="lab">Projekt</span>Musterstraße 1</div></div>
+        <div class="row nologo"><div class="cell"><span class="lab">Planinhalt</span>Grundriss EG00</div></div>
+      </div>
+      <figcaption>Sketch with invented text. Green marks the row that moved up.</figcaption>
+    </figure>
+  </div>
+</div>
+
+<h3 id="logo">Where the logo comes from <span class="sw sw-all">D7</span></h3>
+<p>The logo is stored once, on the client&rsquo;s company record, rather than as a ProEco file inside the app (your choice
+on 21 Dec). The next client who wants its logo only needs an upload. This is why four repositories changed.</p>
+<div class="route" role="list" aria-label="Route of the logo from LumoPlan to LumoCad">
+  <div class="step" role="listitem"><span class="where">LUMOPLAN</span><p><span class="ui">Edit company</span> dialog, new
+    <span class="ui">Logo</span> field: <span class="ui">Upload…</span>, <span class="ui">Replace…</span>, <span class="ui">Remove</span>.
+    PNG or JPEG, at most 350 KB.</p></div>
+  <div class="step" role="listitem"><span class="where">TYPES + API</span><p>The organization record gains
+    <code>logo</code>, kept as an image in text form. <code>types</code> refuses anything else and anything too large; the API
+    needed only the new <code>types</code> version.</p></div>
+  <div class="step" role="listitem"><span class="where">LUMOCAD FINDS THE CLIENT</span><p>Building → its first project → that
+    project&rsquo;s organization → for a group, the company of the same name.</p></div>
+  <div class="step" role="listitem"><span class="where">LUMOCAD PRINTS IT</span><p>Room Book with <span class="ui">Client
+    layout</span> on; plan title block with <span class="ui">Client logo</span> on. Both off by default.</p></div>
+</div>
+
+<div class="tablewrap">
+<table class="data">
+  <thead><tr><th>Repository</th><th>What it got</th><th>How it was released</th><th>Production</th></tr></thead>
+  <tbody>
+    <tr><td><b>types</b></td><td>Optional <code>logo</code> on the organization, with its check (PNG or JPEG, about 350 KB at most). Version 1.1.74.</td><td class="mono">tag v1.1.74 (641839e)</td><td class="ok">published 21 Dec</td></tr>
+    <tr><td><b>api</b></td><td>Only the <code>types</code> version bump: its organization route takes the record and its checks straight from <code>types</code>.</td><td class="mono">PR #68 → 4f670ba</td><td class="ok">deployed 21 Dec</td></tr>
+    <tr><td><b>lumoplan</b></td><td>The <span class="ui">Logo</span> field in the company dialog, with a preview, the file checks, unit tests and a section in its page guide.</td><td class="mono">PR #86 → 16a967f</td><td class="ok">deployed 21 Dec, 13:10 UTC</td></tr>
+    <tr><td><b>platform</b></td><td>The Room Book changes (D1, D2, D4, D5, D6) and the title block client logo (D8), the LumoCad side of D7, and the tracker.</td><td class="mono">PR #155 → c991d8587</td><td class="ok">deployed 21 Dec, 13:12 UTC</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="note">Release PR #155 also carried work that was already on <code>development</code>: the building checks fixes of
+PR #153 and some prompt-queue recipe commits. The three Room Book and plan commits went to <code>development</code> as
+copies (cherry-picks) because PR #154 (<code>agentic-dev</code> → <code>development</code>) had red tests that day; #154 has
+since been merged into <code>development</code> (21 Dec, 16:11 UTC) and is not on production.</p>
+
+<h2 id="test"><span class="num">2</span>How to test</h2>
+<p class="lead">Test on production (cloud.lumoview.com and LumoPlan) with a building whose project&rsquo;s client is ProEco.
+Any building whose project has a client company works too: the switches name the company they found.</p>
+
+<div class="tests">
+  <section class="tA">
+    <h4>A · Upload the logo</h4>
+    <div class="where">LumoPlan, production. A real data write.</div>
+    <ol>
+      <li>Open <span class="ui">Offers</span> or <span class="ui">Invoices</span>, then ProEco&rsquo;s <span class="ui">Edit company</span> dialog.</li>
+      <li>Under <span class="ui">Logo</span> click <span class="ui">Upload…</span> and pick ProEco&rsquo;s PNG (a transparent PNG prints best).
+        <span class="expect">a preview of the logo; a file over 350 KB or not PNG or JPEG is refused with a message.</span></li>
+      <li>Save, then open the dialog again.
+        <span class="expect">the logo is still there, with Replace… and Remove.</span></li>
+    </ol>
+  </section>
+  <section>
+    <h4>B · Room Book</h4>
+    <div class="where">LumoCad, the ProEco building, <span class="ui">Room Book</span> view.</div>
+    <ol>
+      <li>Find <span class="ui">Date</span> and <span class="ui">Client layout</span> beside <span class="ui">gif MFG</span> and <span class="ui">Verifiable</span>. Hover <span class="ui">Client layout</span>.
+        <span class="expect">the tooltip names ProEco&rsquo;s company and there is no &ldquo;no logo&rdquo; badge.</span></li>
+      <li>With <span class="ui">Client layout</span> off, click <span class="ui">PDF</span> and <span class="ui">Excel</span>.
+        <span class="expect">bold titles over a thin rule, no black bar; every room on one line; &ldquo;Objekt Total&rdquo;; a wide Room Book on landscape paper.</span></li>
+      <li>Switch <span class="ui">Date</span> off and export the PDF again.
+        <span class="expect">no &ldquo;Stand&rdquo; top right. After a reload the switch is still off for this building.</span></li>
+      <li>Switch <span class="ui">Client layout</span> on and export the PDF, then again with <span class="ui">Verifiable</span> on.
+        <span class="expect">ProEco&rsquo;s logo top left, &ldquo;Raumbuch für Objekt:&rdquo;, the footer with Aufmaßdatum, erstellt am, erstellt durch and Lumoview&rsquo;s logo; with Verifiable, the § 2 list on the right.</span></li>
+      <li>Export the <span class="ui">Excel</span> and open it in Microsoft Excel.
+        <span class="expect">the logo in A1, the footer lines under the table, the file opens without a repair message.</span></li>
+    </ol>
+  </section>
+  <section>
+    <h4>C · Plan title block</h4>
+    <div class="where">LumoCad, the same building, <span class="ui">Floor Plan Preparation</span> view.</div>
+    <ol>
+      <li>Click <span class="ui">Edit sheet settings</span> in the toolbar (tooltip &ldquo;Sheet (…) — paper size, scale, title block&rdquo;). Under <span class="ui">Title block</span> switch <span class="ui">Client logo</span> on.
+        <span class="expect">a note &ldquo;Prints the logo of ProEco beside the Auftraggeber row…&rdquo;; the empty client fields show ProEco&rsquo;s name and address in grey.</span></li>
+      <li>Look at the sheet outline on the canvas.
+        <span class="expect">Auftraggeber right under Planverfasser, ProEco&rsquo;s logo under Lumoview&rsquo;s, the address on one line.</span></li>
+      <li>Export with <span class="ui">Download floor-plan PDF</span>.
+        <span class="expect">the same title block in the PDF. Typing a client name in the field replaces the company&rsquo;s.</span></li>
+      <li>Switch <span class="ui">Client logo</span> off.
+        <span class="expect">the title block is back to how it always was.</span></li>
+    </ol>
+  </section>
+</div>
+
+<p class="callout"><b>Note:</b> the Room Book&rsquo;s <span class="ui">Date</span> and <span class="ui">Client layout</span>
+are remembered per building <i>in this browser only</i>. A colleague on another computer, or a fresh browser, sees them in
+their default state and must switch <span class="ui">Client layout</span> on again. The plan&rsquo;s <span class="ui">Client
+logo</span> is saved on the server.</p>
+
+<h4 style="margin-top:36px; color: var(--ink); font-size: 17px;">Automated checks that ran</h4>
+<ul class="plain">
+  <li><b>22 Dec, on the released code:</b> the 6 test files this work touched (Room Book exports, Room Book view, title
+    block client logo, title block layout, sheet settings storage, plan PDF writer): <b>102 tests pass</b>.</li>
+  <li><b>21 Dec, before the release:</b> the full platform typecheck; the lab tools suite (440 pass); LumoPlan&rsquo;s
+    typecheck and its 2,475 unit tests; on GitHub, CI on <code>development</code> green (typecheck and tooling, 4 test
+    shards, Marvin fixtures) and every deploy workflow successful (API, LumoPlan, platform); cloud.lumoview.com answering.</li>
+  <li><b>By eye, on local renders:</b> Room Book PDFs and the title block drawn with ProEco&rsquo;s real logo. A client PDF is
+    73 KB (it was 2 MB before the image was compressed).</li>
+  <li><b>Not run:</b> LumoPlan&rsquo;s browser tests. On Milton&rsquo;s Mac 79 of 83 fail the same way before and after this
+    change (the app stays on its loading screen in the test profile), so they say nothing about it.</li>
+</ul>
+
+<h2 id="missing"><span class="num">3</span>What&rsquo;s missing</h2>
+<div class="tablewrap">
+<table class="data">
+  <thead><tr><th style="width:30%">Item</th><th>Why it matters</th><th style="width:14%">Who</th></tr></thead>
+  <tbody>
+    <tr><td><b>ProEco&rsquo;s logo is not uploaded</b> <span class="open">open</span></td><td>No company had a logo at release time. Until the upload, both switches print without it and show &ldquo;no logo&rdquo;.</td><td class="owner">Milton</td></tr>
+    <tr><td><b>No browser check on production yet</b> <span class="open">open</span></td><td>The switches, the logo from LumoPlan read back by LumoCad, the canvas title block and the Excel in Excel have only been checked in tests and local renders. Steps A–C above.</td><td class="owner">Milton, then Rio</td></tr>
+    <tr><td><b>DXF export for ProEco</b> <span class="open">not started</span></td><td>Rio&rsquo;s most critical open item: needed in the first week of January.</td><td class="owner">Milton</td></tr>
+    <tr><td><b>Column labels in question (D3)</b></td><td>&ldquo;true / false&rdquo;, &ldquo;gif MFG&rdquo; and similar labels were not changed; Rio looks at them with Silvan first.</td><td class="owner">Rio, Silvan</td></tr>
+    <tr><td><b>Still English in the Excel</b></td><td>The &ldquo;Validation&rdquo; sheet (an internal list of check messages) stays English. Say if the client should not see it.</td><td class="owner">to decide</td></tr>
+    <tr><td><b>Quick PDF button and DXF have no client logo</b></td><td>Only the <span class="ui">Download floor-plan PDF</span> menu, the plan set export and the canvas print it. Matters once ProEco gets DXF plans.</td><td class="owner">with the DXF work</td></tr>
+    <tr><td><b>Room Book switches stay in one browser</b></td><td>Each person must switch <span class="ui">Client layout</span> on for a ProEco building themselves. Saving it with the building would need a stored building setting.</td><td class="owner">if it bothers</td></tr>
+    <tr><td><b>Marvin cannot switch the plan&rsquo;s client logo</b></td><td>Its tool description is shared with the separate Marvin service and was not changed; Calvin&rsquo;s lab tool can.</td><td class="owner">marvin repo first</td></tr>
+  </tbody>
+</table>
+</div>
+
+<footer>
+  <p>Source: the tracker <code>manuals/lumocad-plans/floorplan/rio-feedback-2026-12-10.md</code> (sections &ldquo;Call with Rio,
+  2026-12-21&rdquo; and &ldquo;Resume here&rdquo;) and git. Platform commits: <code>52f1f4afa</code> Room Book, <code>0d6f095ac</code>
+  title block, <code>54d11ed6c</code> tracker, on <code>main</code> through PR #155 (<code>c991d8587</code>). Sketches are
+  drawn by hand with invented rooms, addresses and dates; no customer document or logo is shown.</p>
+</footer>
+
+</main>
+</body>
+</html>
