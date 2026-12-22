@@ -102,6 +102,7 @@
   }
   .warn p:last-child { margin: 0; }
   .small { font-size: 14px; color: var(--muted); text-align: center; margin: 0; }
+  .small.under { margin-top: 14px; }
 
   .btn {
     display: block;
@@ -212,10 +213,11 @@
     <h1>Hola, <span data-from></span>.</h1>
     <p class="lead">Adentro de esta tarjeta está el nombre de la persona a la que le vas a regalar.</p>
     <div class="warn">
-      <p><strong>Se muestra una sola vez.</strong> Cuando empieces a raspar, la tarjeta queda abierta y este link ya no la vuelve a mostrar.</p>
+      <p><strong>Se muestra una sola vez.</strong> Cuando empieces a raspar, la tarjeta queda abierta, este link ya no la vuelve a mostrar y este dispositivo ya no puede abrir ninguna otra.</p>
       <p>Antes de seguir, fijate que nadie esté mirando tu pantalla.</p>
     </div>
-    <button id="btn-open" class="btn" type="button">Estoy a solas, mostrar la tarjeta</button>
+    <button id="btn-open" class="btn" type="button">Soy <span data-from></span>, mostrar mi tarjeta</button>
+    <p class="small under">¿No sos <span data-from></span>? Este link no es el tuyo: cerralo sin raspar.</p>
   </section>
 
   <section id="s-card" class="tag" hidden>
@@ -243,6 +245,13 @@
     <p class="small">Shhh. No se lo cuentes a nadie.</p>
   </section>
 
+  <section id="s-denied" class="tag" hidden>
+    <p class="stamp">DENEGADO</p>
+    <h1>Este no es tu link</h1>
+    <p class="lead">Desde este dispositivo ya se abrió una tarjeta. Cada persona puede abrir una sola: la suya.</p>
+    <p class="small">Y no vale espiar la de los demás.</p>
+  </section>
+
 </main>
 <script>
 (() => {
@@ -250,7 +259,8 @@
   const KEY = "aIwYIDujxeDpNFe2uyVpvQ";
   const SEP = "\u001f";
   const SHOW_SECONDS = 30;
-  const SCREENS = ["s-wait", "s-none", "s-bad", "s-intro", "s-card", "s-gone"];
+  const SCREENS = ["s-wait", "s-none", "s-bad", "s-intro", "s-card", "s-gone", "s-denied"];
+  const PREFIX = "amigo-invisible-2026:";
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const $ = (id) => document.getElementById(id);
 
@@ -383,18 +393,27 @@
     let pair;
     try { pair = await decode(token); } catch { show("s-bad"); return; }
 
-    const lockKey = "amigo-invisible-2026:" + token.slice(-24);
+    const lockKey = PREFIX + token.slice(-24);
+    // One card per device: any other card already scratched here blocks this one.
+    const otherOpened = () => {
+      try { return Object.keys(localStorage).some((k) => k.startsWith(PREFIX) && k !== lockKey); }
+      catch { return false; }
+    };
+    const blocked = () => {
+      if (store.get(lockKey)) { show("s-gone"); return true; }
+      if (otherOpened()) { $("to-name").textContent = ""; show("s-denied"); return true; }
+      return false;
+    };
     document.querySelectorAll("[data-from]").forEach((el) => { el.textContent = pair.from; });
 
-    if (store.get(lockKey)) { show("s-gone"); return; }
+    if (blocked()) return;
     $("to-name").textContent = pair.to;
     show("s-intro");
 
-    window.addEventListener("pageshow", (e) => {
-      if (e.persisted && store.get(lockKey)) show("s-gone");
-    });
+    window.addEventListener("pageshow", (e) => { if (e.persisted) blocked(); });
 
     $("btn-open").addEventListener("click", () => {
+      if (blocked()) return;
       show("s-card");
       let stopTimer = () => {};
       let closed = false;
