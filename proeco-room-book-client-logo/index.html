@@ -216,10 +216,9 @@
       A3 landscape. Only text too long even for A3 ends in &ldquo;&hellip;&rdquo;.</li>
     <li><span class="d">D5</span><b>One language, German.</b> &ldquo;Building Total&rdquo; is now &ldquo;Objekt Total&rdquo; in PDF and
       Excel, and the Excel note on where the gross floor area (BGF) comes from is German. The table inside LumoCad stays
-      English like the rest of the app; only the files are German. <i>Not yet on production (22 Dec):</i> floors still
-      print as the storey is named, so a building straight from processing reads &ldquo;Floor -1&rdquo; and
-      &ldquo;Ungrouped Total&rdquo;. The fix that prints the Geschoss code (UG01, EG00, OG01) and &ldquo;Übrige
-      Räume Total&rdquo; is committed and waits for the next release.</li>
+      English like the rest of the app; only the files are German. <i>Since 22 Dec:</i> floors print by their Geschoss
+      code (UG01, EG00, OG01), so a building straight from processing no longer reads &ldquo;Floor -1&rdquo;, and the
+      rooms of no flat total as &ldquo;Übrige Räume Total&rdquo;.</li>
     <li><span class="d">D2</span><b>The date is optional.</b> A new switch <span class="ui">Date</span> in the Room Book view (on by
       default). Off leaves out &ldquo;Stand&rdquo; and &ldquo;Raumbuch erstellt am&rdquo;, so a revision does not carry one more date.</li>
   </ul>
@@ -366,6 +365,14 @@ on 21 Dec). The next client who wants its logo only needs an upload. This is why
   </tbody>
 </table>
 </div>
+<h3>Follow-ups of 22 Dec <span class="sw sw-all">live since 22 Dec, 11:02 UTC</span></h3>
+<ul class="plain">
+  <li><b>Floors by Geschoss code.</b> UG01, EG00, OG01, DG01 instead of the stored storey name (&ldquo;Floor 0&rdquo; from processing prints EG00); rooms of no flat total as &ldquo;Übrige Räume&rdquo;.</li>
+  <li><b>The Room Book tab shows the PDF.</b> It opens on <span class="ui">Preview</span>: every page of the PDF the <span class="ui">PDF</span> button saves, redrawn when a switch changes. <span class="ui">Full page</span> shows it over the window; <span class="ui">Preview | Table</span> keeps the editable table for flats.</li>
+  <li><b>Column titles on one line</b> in the current wording (&ldquo;DIN 277 NRF m²&rdquo;, &ldquo;Nicht anrechenbar 0 % m²&rdquo;). The verifiable Room Book now always prints on A3 landscape: its nine one-line titles do not fit A4.</li>
+</ul>
+<p class="note">Released as PR #158 into <code>main</code> (merge <code>364b7d299</code>) and PR #157 into <code>development</code> (merge <code>25e4f3000</code>), the same three commits; CI green on both, both deploys successful.</p>
+
 <p class="note">Release PR #155 also carried work that was already on <code>development</code>: the building checks fixes of
 PR #153 and some prompt-queue recipe commits. The three Room Book and plan commits went to <code>development</code> as
 copies (cherry-picks) because PR #154 (<code>agentic-dev</code> → <code>development</code>) had red tests that day; #154 has
@@ -445,8 +452,7 @@ logo</span> is saved on the server.</p>
     <tr><td><b>ProEco&rsquo;s logo is not uploaded</b> <span class="open">open</span></td><td>No company had a logo at release time. Until the upload, both switches print without it and show &ldquo;no logo&rdquo;.</td><td class="owner">Milton</td></tr>
     <tr><td><b>No browser check on production yet</b> <span class="open">open</span></td><td>The switches, the logo from LumoPlan read back by LumoCad, the canvas title block and the Excel in Excel have only been checked in tests and local renders. Steps A–C above.</td><td class="owner">Milton, then Rio</td></tr>
     <tr><td><b>DXF export for ProEco</b> <span class="open">not started</span></td><td>Rio&rsquo;s most critical open item: needed in the first week of January.</td><td class="owner">Milton</td></tr>
-    <tr><td><b>Floors print &ldquo;Floor -1&rdquo; on production</b> <span class="open">fixed, not released</span></td><td>Found on 22 Dec. Commit <code>2e31dfba3</code> prints the Geschoss code (UG01, EG00, OG01) and &ldquo;Übrige Räume Total&rdquo; instead of &ldquo;Ungrouped Total&rdquo;; it needs a push and a release.</td><td class="owner">Milton</td></tr>
-    <tr><td><b>Column titles on one line</b> <span class="open">to decide</span></td><td>ProEco&rsquo;s template has one-line titles; ours stack two or three lines. One-line titles do not fit the verifiable Room Book on A4 landscape in any wording, so it would print on A3. Choice: ProEco-style titles (unit &ldquo;m²&rdquo; in the cells) or the current wording on one line.</td><td class="owner">Milton, Rio</td></tr>
+    <tr><td><b>Plans print &ldquo;Floor 1&rdquo;</b></td><td>The Room Book prints Geschoss codes since 22 Dec; a plan&rsquo;s Geschoss cell still prints the storey name as typed.</td><td class="owner">to decide</td></tr>
     <tr><td><b>&ldquo;Verifiable&rdquo; resets</b></td><td>The switch is off again whenever the Room Book view reopens, so an export can quietly come out without the deduction columns. Date and Client layout are remembered; Verifiable is not yet.</td><td class="owner">Milton</td></tr>
     <tr><td><b>Column labels in question (D3)</b></td><td>&ldquo;true / false&rdquo;, &ldquo;gif MFG&rdquo; and similar labels were not changed; Rio looks at them with Silvan first.</td><td class="owner">Rio, Silvan</td></tr>
     <tr><td><b>Still English in the Excel</b></td><td>The &ldquo;Validation&rdquo; sheet (an internal list of check messages) stays English. Say if the client should not see it.</td><td class="owner">to decide</td></tr>
